@@ -1,0 +1,97 @@
+---
+import YAML from 'yaml';
+import config from '../../.pages.yml?raw';
+import data from '../../innhold/lop.json';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/barlow-condensed/700-italic.css';
+import '../admin.css';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fields = YAML.parse(config).content.find((x: {name:string}) => x.name === 'lop').fields;
+const cms = 'https://app.pagescms.org/github/morothon-no/nettside';
+---
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <title>Rediger utkast · Søgne Morothon</title>
+</head>
+<body data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href={base} aria-label="Gå til Morothon">Søgne <strong>Morothon</strong></a>
+    <div class="actions">
+      <a href={base} class="back">Se nettsiden</a>
+      <button id="preview" class="primary">Forhåndsvis</button>
+      <button id="share" class="transfer">Ta med utkast</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Slå på JavaScript i nettleseren for å redigere utkast.</noscript>
+  <div class="heading">
+    <div>
+      <span class="eyebrow">Nettsideredaktør · Lokalt utkast</span>
+      <h1 id="title">Morothon</h1>
+      <p id="saved" role="status">Endringene lagres i denne nettleseren. Ingen andre ser dem.</p>
+    </div>
+    <button id="edition">Ny utgave</button>
+  </div>
+  <div class="layout">
+    <aside>
+      <label class="mobile">Velg innhold<select id="sections"></select></label>
+      <nav id="nav" aria-label="Rediger innhold"></nav>
+    </aside>
+    <section class="paper" aria-labelledby="section">
+      <div class="headrow"><h2 id="section" tabindex="-1">Årets løp</h2><button class="quiet" id="reset">Forkast utkast</button></div>
+      <p id="hint"></p>
+      <div id="editor"></div>
+    </section>
+  </div>
+</main>
+<dialog id="view" aria-labelledby="viewtitle">
+  <div class="bar toolbar">
+    <h2 id="viewtitle">Forhåndsvisning</h2>
+    <div class="actions">
+      <button id="phone">Mobil</button><button id="desktop">PC</button>
+      <a href={base+'?utkast=1'} target="_blank" rel="noopener">Egen fane</a>
+      <button data-close>Lukk</button>
+    </div>
+  </div>
+  <div id="screen"><iframe title="Utkast til Morothons nettside" id="site" src="about:blank"></iframe></div>
+</dialog>
+<dialog id="new" aria-labelledby="newtitle">
+  <form id="newform">
+    <span class="eyebrow">Kopier årets oppsett</span>
+    <h2 id="newtitle">Ny utgave</h2>
+    <p>Din lokale kladd erstattes med en kopi for neste løp. Datoer flyttes i takt med løpsdatoen. Vi fjerner påmeldingslenker, startliste, nyheter og beskjeder fra forrige utgave.</p>
+    <label>Ny løpsdato<input required type="date" id="raceDate" /></label>
+    <p>Kontroller priser, datoer, løypekart og program før du legger til nye lenker.</p>
+    <div class="actions"><button type="button" data-close>Avbryt</button><button class="dark">Opprett utkast</button></div>
+  </form>
+</dialog>
+<dialog id="export" aria-labelledby="exporttitle">
+  <div class="headrow"><h2 id="exporttitle">Ta med utkast</h2><button data-close>Lukk</button></div>
+  <p>Utkastet er bare lagret her. Du må ha redigeringstilgang for å endre nettsiden for andre.</p>
+  <div id="issues"></div>
+  <h3>Rediger i Pages CMS</h3>
+  <p>Åpne Morothon og overfør endringene til de samme feltene. Last opp nye bilder og kart der. En lagring i Pages CMS kan oppdatere testsiden for alle.</p>
+  <a class="btn dark" href={cms} target="_blank" rel="noopener noreferrer">Åpne Pages CMS</a>
+  <h3>Ta vare på en kopi</h3>
+  <div class="actions"><button id="download">Last ned JSON</button><button id="copy">Kopier JSON</button></div>
+  <p role="status" id="copyfeedback"></p>
+  <details>
+    <summary>Overfør hele utkastet via GitHub</summary>
+    <p>Kopier JSON, åpne filen og sammenlign med gjeldende innhold først. Lim inn hele teksten og kontroller endringene før du lagrer. Da kan testsiden oppdateres.</p>
+    <a target="_blank" rel="noopener noreferrer" href="https://github.com/morothon-no/nettside/edit/main/innhold/lop.json">Rediger lop.json på GitHub</a>
+    <textarea id="json" aria-label="Innhold i JSON-format" rows="5" readonly></textarea>
+  </details>
+</dialog>
+<dialog id="ask" aria-labelledby="question">
+  <h2 id="question">Forkaste utkastet?</h2><p id="explanation"></p>
+  <form method="dialog" class="actions"><button value="cancel" autofocus>Avbryt</button><button value="ok" id="accept" class="danger">Forkast</button></form>
+</dialog>
+<script src="../admin.js"></script>
+</body>
+</html>

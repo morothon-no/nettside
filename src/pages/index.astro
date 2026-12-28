@@ -1,0 +1,26 @@
+---
+import '@fontsource-variable/dm-sans'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import './site.css'
+import innhold from '../../innhold/lop.json'
+import {render} from '../visning.mjs'
+const base=import.meta.env.BASE_URL
+---
+<!DOCTYPE html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#031f23" />
+    <meta name="robots" content="noindex,nofollow,noarchive"/>
+    <meta name="description" content={innhold.forside.slagord+' Finn løypa di, sjekk programmet og meld deg på terrengløpet i Søgne.'}/>
+    <title>{innhold.arrangement.navn} {innhold.arrangement.dato.slice(0,4)} · Terrengløp</title>
+    <link rel="icon" type="image/webp" href={base+'bilder/loper.webp'} />
+  </head>
+  <body id="topp" style={'--skog:url('+base+'bilder/skog.webp)'}>
+    <div id="side" set:html={render(innhold,base)}/>
+    <script>
+      import '../site.mjs'
+    </script>
+  </body>
+</html>

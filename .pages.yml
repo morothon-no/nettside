@@ -1,0 +1,385 @@
+# Pages CMS for Morothon. Filene ligger i public og lagres med relative stier.
+media:
+  - name: bilder
+    label: Bilder og logoer
+    input: public/bilder
+    output: bilder
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+  - name: kart
+    label: Løypekart og GPX-spor
+    input: public/kart
+    output: kart
+    extensions: [jpg, jpeg, png, webp, avif, gpx]
+    rename: safe
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: lop
+    label: Morothon
+    type: file
+    path: innhold/lop.json
+    format: json
+    operations: false
+    fields:
+      - name: arrangement
+        label: Årets løp
+        type: object
+        required: true
+        collapsible:
+          collapsed: false
+          summary: "{navn} · {dato}"
+        fields:
+          - name: navn
+            label: Navn på arrangementet
+            type: string
+            required: true
+          - name: dato
+            label: Løpsdato
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+          - name: utgave
+            label: Utgavenummer
+            type: number
+            required: true
+            options: { min: 1 }
+          - name: sted
+            label: Start og mål
+            type: string
+            required: true
+          - name: paameldingFra
+            label: Første påmeldingsdag
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+          - name: paameldingTil
+            label: Siste påmeldingsdag
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+            description: Husk å oppdatere lenker, starttider og priser når du endrer løpsåret.
+
+      - name: lenker
+        label: Påmelding, startliste og andre lenker
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - name: paamelding
+            label: Påmeldingsside hos EQ Timing
+            type: string
+            required: true
+            description: Bruk siden for årets løp. Oppdater også lenkene under hver distanse.
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: startliste
+            label: Årets startliste
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: historikk
+            label: Morothon-historikk
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: rekorder
+            label: Rekorder
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: resultater
+            label: Resultater
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: lisens
+            label: Lisens hos Norges Friidrettsforbund
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: kart
+            label: Veibeskrivelse til stadion
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: facebook
+            label: Morothon på Facebook
+            type: string
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+          - name: klubb
+            label: Søgne Friidrett
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+          - name: skiklubb
+            label: Søgne Skiklubb
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+
+      - name: forside
+        label: Forside og løypefiler
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - name: slagord
+            label: Slagord
+            type: string
+            required: true
+          - name: bilde
+            label: Hovedbilde
+            type: image
+            required: true
+            options: { media: bilder }
+            description: Velg et liggende bilde som dere har tillatelse til å bruke.
+          - name: bildetekst
+            label: Bildetekst
+            type: string
+          - name: fase
+            label: Hva skal forsiden vise?
+            type: select
+            required: true
+            default: auto
+            description: Velg automatisk for å la datoene styre forsiden. De øvrige valgene gjelder til du endrer dem.
+            options:
+              values:
+                - { value: auto, label: Automatisk etter dato }
+                - { value: for, label: Før påmeldingen åpner }
+                - { value: apen, label: Påmelding åpen }
+                - { value: snart, label: Rett før løpet }
+                - { value: lopsdag, label: Løpsdagen }
+                - { value: etter, label: Etter løpet }
+          - name: melding
+            label: Viktig beskjed
+            type: text
+            description: Tøm feltet når beskjeden ikke lenger gjelder.
+          - name: karttekst
+            label: Tekst om løypekartene
+            type: text
+          - name: kartKort
+            label: Løypekart for Kortmoro
+            type: file
+            required: true
+            options: { media: kart, extensions: [jpg, jpeg, png, webp, avif] }
+          - name: kartLang
+            label: Løypekart for Langmoro
+            type: file
+            required: true
+            options: { media: kart, extensions: [jpg, jpeg, png, webp, avif] }
+          - name: kartJunior
+            label: Løypekart for Juniormoro
+            type: file
+            required: true
+            options: { media: kart, extensions: [jpg, jpeg, png, webp, avif] }
+          - name: sporKort
+            label: GPX-spor for Kortmoro
+            type: file
+            required: true
+            description: Bruk et løypespor uten personlige treningsdata.
+            options: { media: kart, extensions: [gpx] }
+          - name: sporLang
+            label: GPX-spor for Langmoro
+            type: file
+            required: true
+            description: Bruk et løypespor uten personlige treningsdata.
+            options: { media: kart, extensions: [gpx] }
+
+      - name: distanser
+        label: Distanser
+        type: object
+        required: true
+        list:
+          min: 4
+          max: 4
+          collapsible: { collapsed: true, summary: "{navn} · {distanse}" }
+        fields:
+          - name: id
+            type: string
+            label: Løypekode
+            hidden: true
+            readonly: true
+            required: true
+            pattern: '^(lang|kort|junior|barn)$'
+          - name: navn
+            label: Navn på løpet
+            type: string
+            required: true
+          - name: distanse
+            label: Distanse med enhet
+            type: string
+            required: true
+          - name: beskrivelse
+            label: Kort om løpet
+            type: text
+            required: true
+          - name: start
+            label: Starttid
+            type: string
+            required: true
+            description: Oppdater også programmet dersom tidspunktet endres.
+          - name: alder
+            label: Aldersgruppe
+            type: string
+          - name: drikkestasjoner
+            label: Antall drikkestasjoner
+            type: string
+            pattern: { regex: '^[0-9]*$', message: Skriv et helt tall eller la feltet stå tomt. }
+          - name: paamelding
+            label: Direkte lenke til påmelding
+            type: string
+            description: La feltet stå tomt ved påmelding på stedet.
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+
+      - name: starttider
+        label: Program og starttider
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible: { collapsed: true, summary: "{tid} · {tekst}" }
+        fields:
+          - name: tid
+            label: Klokkeslett
+            type: string
+            required: true
+            description: Skriv for eksempel 09.00 eller ca. 10.15.
+          - name: tekst
+            label: Hva skjer?
+            type: string
+            required: true
+
+      - name: priser
+        label: Startkontingent og lisens
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible: { collapsed: true, summary: "{navn} · {alder} · {pris} kr + {lisens} kr" }
+        fields:
+          - name: navn
+            label: Navn på prisperioden
+            type: string
+            required: true
+          - name: alder
+            label: Aldersgruppe
+            type: string
+            required: true
+          - name: fra
+            label: Fra og med
+            type: date
+            required: true
+            default: ""
+            options: { format: yyyy-MM-dd }
+          - name: til
+            label: Til og med
+            type: date
+            required: true
+            default: ""
+            options: { format: yyyy-MM-dd }
+          - name: pris
+            label: Startkontingent i kroner uten lisens
+            type: number
+            required: true
+            options: { min: 0 }
+          - name: lisens
+            label: Lisens i kroner
+            type: number
+            required: true
+            options: { min: 0 }
+
+      - name: praktisk
+        label: Praktisk informasjon
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{sporsmal}" }
+        fields:
+          - name: sporsmal
+            label: Spørsmål
+            type: string
+            required: true
+          - name: svar
+            label: Svar
+            type: text
+            required: true
+
+      - name: nyheter
+        label: Nyheter
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{dato} · {tittel}" }
+        fields:
+          - name: dato
+            label: Dato
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+          - name: tittel
+            label: Overskrift
+            type: string
+            required: true
+          - name: tekst
+            label: Nyhetstekst
+            type: text
+            required: true
+          - name: url
+            label: Lenke til mer informasjon
+            type: string
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+
+      - name: sponsorer
+        label: Sponsorer
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{navn}" }
+        fields:
+          - name: navn
+            label: Navn på sponsor
+            type: string
+            required: true
+          - name: bilde
+            label: Logo
+            type: image
+            required: true
+            options: { media: bilder }
+          - name: url
+            label: Sponsorens nettside
+            type: string
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+
+      - name: om
+        label: Om Morothon
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - name: tittel
+            label: Overskrift
+            type: string
+            required: true
+          - name: tekst
+            label: Historien om løpet
+            type: text
+            required: true
+            description: Bruk en tom linje mellom avsnitt.
+
+      - name: kontakt
+        label: Kontakt
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible: { collapsed: true, summary: "{navn}" }
+        fields:
+          - name: navn
+            label: Lenketekst
+            type: string
+            required: true
+          - name: url
+            label: Kontaktlenke
+            type: string
+            required: true
+            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }

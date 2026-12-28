@@ -1,0 +1,204 @@
+{
+  "arrangement": {
+    "navn": "Søgne Morothon",
+    "dato": "2027-11-13",
+    "utgave": 36,
+    "sted": "Søgne stadion",
+    "paameldingFra": "2026-11-14",
+    "paameldingTil": "2027-11-13"
+  },
+  "lenker": {
+    "paamelding": "https://signup.eqtiming.com/morothon-2027/g295.61451?Event=Sogne_Morothon",
+    "startliste": "https://signup.eqtiming.com/participants?Event=Sogne_Morothon&uid=84737",
+    "historikk": "https://historikk.morothon.no/",
+    "rekorder": "https://historikk.morothon.no/#rekorder",
+    "resultater": "https://historikk.morothon.no/#aar",
+    "lisens": "https://www.friidrett.no/lisens/",
+    "facebook": "https://www.facebook.com/morothon",
+    "klubb": "https://sogneil.no/friidrett",
+    "skiklubb": "https://www.sogne-skiklubb.no/",
+    "kart": "https://www.google.com/maps/search/?api=1&query=S%C3%B8gne%20stadion%2C%20S%C3%B8gne%2C%20Norge"
+  },
+  "distanser": [
+    {
+      "id": "kort",
+      "navn": "Kortmoro",
+      "distanse": "10 km",
+      "beskrivelse": "Halvparten så langt som Langmoro, med rikelig med skog og motbakker. Du velger selv om du vil ha tidtaking.",
+      "start": "09.00 eller 10.00",
+      "alder": "",
+      "drikkestasjoner": "2",
+      "paamelding": "https://signup.eqtiming.com/kortmoro-10-km-2027/i932267?Event=Sogne_Morothon"
+    },
+    {
+      "id": "lang",
+      "navn": "Langmoro",
+      "distanse": "20 km",
+      "beskrivelse": "Den lengste turen gjennom Søgneskogene. Ta deg tid i motbakkene, eller se hvor fort du kommer tilbake til stadion.",
+      "start": "09.00 eller 10.00",
+      "alder": "",
+      "drikkestasjoner": "3",
+      "paamelding": "https://signup.eqtiming.com/langmoro-20-km-2027/i932268?Event=Sogne_Morothon"
+    },
+    {
+      "id": "junior",
+      "navn": "Juniormoro",
+      "distanse": "3,1 km",
+      "beskrivelse": "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «3 km – Ungdom».",
+      "start": "10.05",
+      "alder": "10–17 år",
+      "drikkestasjoner": "",
+      "paamelding": "https://signup.eqtiming.com/3-km-ungdom/i932265?Event=Sogne_Morothon"
+    },
+    {
+      "id": "barn",
+      "navn": "Barneløp",
+      "distanse": "400 m til 1,5 km",
+      "beskrivelse": "Meld barna på ved start og mål på løpsdagen. De løper ved stadion etter de andre startene. Alle barna får premie.",
+      "start": "Ca. 10.15",
+      "alder": "For de yngste",
+      "drikkestasjoner": "",
+      "paamelding": ""
+    }
+  ],
+  "starttider": [
+    {
+      "tid": "09.00",
+      "tekst": "Tidlig start for 10 og 20 km, med eller uten tidtaking"
+    },
+    {
+      "tid": "10.00",
+      "tekst": "Hovedstart for 10 og 20 km"
+    },
+    {
+      "tid": "10.05",
+      "tekst": "Juniormoro, 3,1 km"
+    },
+    {
+      "tid": "Ca. 10.15",
+      "tekst": "Barneløp ved stadion"
+    }
+  ],
+  "priser": [
+    {
+      "navn": "Tidlig påmelding",
+      "fra": "2026-11-14",
+      "til": "2026-11-30",
+      "alder": "Fra 18 år",
+      "pris": 200,
+      "lisens": 30
+    },
+    {
+      "navn": "Ordinær pris",
+      "fra": "2026-12-01",
+      "til": "2027-11-07",
+      "alder": "Fra 18 år",
+      "pris": 350,
+      "lisens": 40
+    },
+    {
+      "navn": "Siste påmeldingsperiode",
+      "fra": "2027-11-08",
+      "til": "2027-11-13",
+      "alder": "Fra 18 år",
+      "pris": 500,
+      "lisens": 50
+    },
+    {
+      "navn": "Ungdom",
+      "fra": "2026-11-14",
+      "til": "2027-11-13",
+      "alder": "10–17 år",
+      "pris": 100,
+      "lisens": 30
+    }
+  ],
+  "praktisk": [
+    {
+      "sporsmal": "Hvor er start og mål?",
+      "svar": "Alle løpene starter og slutter på Søgne stadion."
+    },
+    {
+      "sporsmal": "Hvilken pulje bør jeg velge?",
+      "svar": "På 10 og 20 km går hovedstarten kl. 10.00. Tror du at du vil bruke mer enn 3–3,5 timer, anbefaler vi å starte kl. 09.00."
+    },
+    {
+      "sporsmal": "Kan jeg løpe uten tidtaking?",
+      "svar": "Ja. Velg puljen uten tidtaking kl. 09.00 på 10 eller 20 km. Da publiserer vi ikke resultatet ditt."
+    },
+    {
+      "sporsmal": "Er løypene merket?",
+      "svar": "Ja, vi merker løypene. Du kan også laste ned GPX-sporene for Kortmoro og Langmoro."
+    },
+    {
+      "sporsmal": "Hvor kan jeg få drikke?",
+      "svar": "Du passerer tre drikkestasjoner på Langmoro og to på Kortmoro. Lever avfallet ditt der. Det er ikke tillatt å kaste søppel langs løypa."
+    },
+    {
+      "sporsmal": "Hvordan melder jeg på barn og ungdom?",
+      "svar": "Barneløpet har påmelding på stadion på løpsdagen. For Juniormoro melder du på deltakere mellom 10 og 17 år hos EQ Timing. Velg «3 km – Ungdom»."
+    },
+    {
+      "sporsmal": "Hva er lisensen?",
+      "svar": "Lisensen går til Norges Friidrettsforbund og kommer i tillegg til startkontingenten. Se lisensordningen hos forbundet for detaljer."
+    },
+    {
+      "sporsmal": "Blir det stafett?",
+      "svar": "Vi vurderer en stafett på 20 km fordelt på fire etapper. Påmeldingen til stafetten er foreløpig ikke åpnet."
+    }
+  ],
+  "om": {
+    "tittel": "Den gangen vi måtte finne veien hjem",
+    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på Søgne stadion. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
+  },
+  "kontakt": [
+    {
+      "navn": "Spør arrangøren",
+      "url": "https://signup.eqtiming.com/sporsmal-om-arrangement/a19866?articlegroupchain=1&Event=Sogne_Morothon"
+    },
+    {
+      "navn": "Hjelp med påmelding og betaling",
+      "url": "https://signup.eqtiming.com/pamelding-eller-betaling/a1?articlegroupchain=1&Event=Sogne_Morothon"
+    },
+    {
+      "navn": "Morothon på Facebook",
+      "url": "https://www.facebook.com/morothon"
+    }
+  ],
+  "forside": {
+    "slagord": "Motbakker, moro og mestring.",
+    "bilde": "bilder/skogssti.webp",
+    "bildetekst": "To terrengløpere på skogssti i høstsol. KI-generert illustrasjon.",
+    "fase": "auto",
+    "melding": "",
+    "karttekst": "GPS-sporene er fra 2023. Kart og høydeprofiler er veiledende for 2027.",
+    "kartKort": "kart/kort.webp",
+    "kartLang": "kart/lang.webp",
+    "kartJunior": "kart/junior.jpg",
+    "sporKort": "kart/kort.gpx",
+    "sporLang": "kart/lang.gpx"
+  },
+  "nyheter": [],
+  "sponsorer": [
+    {
+      "navn": "Repstad Eiendom",
+      "bilde": "bilder/partner-6.webp",
+      "url": ""
+    },
+    {
+      "navn": "Søgne og Greipstad Sparebank",
+      "bilde": "bilder/partner-7.webp",
+      "url": ""
+    },
+    {
+      "navn": "Tangvall Arena",
+      "bilde": "bilder/partner-8.webp",
+      "url": ""
+    },
+    {
+      "navn": "Löplabbet",
+      "bilde": "bilder/partner-9.webp",
+      "url": ""
+    }
+  ]
+}

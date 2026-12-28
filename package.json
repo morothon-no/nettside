@@ -1,0 +1,1 @@
+{"name":"sogne-morothon","type":"module","private":true,"version":"1.0.0","scripts":{"build":"node scripts/sjekk.mjs && astro build","dev":"astro dev","test":"node --test scripts/test.mjs"},"dependencies":{"@fontsource-variable/dm-sans":"^5.2.5","@fontsource/barlow-condensed":"^5.2.5","astro":"5.18.2","yaml":"^2.8.1"}}

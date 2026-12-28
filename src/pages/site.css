@@ -1,0 +1,213 @@
+*{box-sizing:border-box}
+:root{--natt:#031e22;--hav:#05292d;--mint:#22f1df;--gronn:#006e67;--papir:#f4f8f6;--linje:#cddedb;--tekst:#34585a;--max:1376px;--bredde:90%;--skrift:'Barlow Condensed',Impact,sans-serif;font:100%/1.55 'DM Sans Variable',system-ui,sans-serif;color:var(--hav);scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+body,figure,h1,h2,h3,p{margin:0}
+body{overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:.24em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none}
+button,a,summary{touch-action:manipulation}
+:focus-visible{outline:3px solid #f19724;outline-offset:4px}
+[hidden],.kunmobil,.menyknapp{display:none!important}
+.skip{position:fixed;top:10px;left:10px;z-index:10;transform:translateY(-200%);background:white;color:var(--hav);padding:12px}
+.skip:focus{transform:translateY(0)}
+.inn{width:min(var(--bredde),var(--max));margin:auto}
+.ikon{flex:none;vertical-align:middle}
+h1,h2,.brand,.valg b,.barnmerke h3{font-family:var(--skrift);font-style:italic;font-weight:700;text-transform:uppercase;line-height:.95}
+h2{font-size:clamp(2.8rem,4.5vw,4.6rem);letter-spacing:-.02em}
+h3{font-size:1.25rem}
+.etikett{font:750 .86rem/1.4 'DM Sans Variable',system-ui,sans-serif;color:var(--gronn);letter-spacing:.126em;text-transform:uppercase}
+.etikett+h2{margin:.7rem 0 1rem}
+header,footer{background:var(--natt);color:white}
+header{position:relative;z-index:5}
+.topp,.hovedmeny,.navknapp,.brand,.knapper,.knapp,.fakta,.fakta>*,.linjer,.linjer>*{display:flex;align-items:center}
+.topp{min-height:clamp(76px,6.4vw,96px);justify-content:space-between;gap:1.25rem}
+.brand{text-decoration:none;font-size:1.1rem;line-height:.95;gap:.32rem;flex:none}
+.brand img{width:3rem;height:auto;display:block}
+.brand b{display:block;color:var(--mint);font-size:1.82rem;font-weight:700}
+.hovedmeny{gap:clamp(1.4rem,3.7vw,4.4rem);font-weight:650;font-size:clamp(1rem,1.2vw,1.18rem)}
+.hovedmeny a{text-decoration:none}
+.hovedmeny a:hover,footer a:hover,.fakta a:hover{color:var(--mint);text-decoration:underline}
+.knapper,.linjer,.fakta{flex-wrap:wrap}
+.knapper{gap:1rem}
+.knapp{min-height:3.32rem;padding:.87rem clamp(1.25rem,2.2vw,2.6rem);font-weight:750;text-align:center;line-height:1.25;justify-content:center;text-decoration:none;border-radius:6px;border:1.5px solid transparent;background:var(--mint);color:var(--natt);transition:background .16s ease,color .16s ease}
+.knapp:hover{background:#adfff6}
+.knapp.ramme{border-color:#93b8b8;color:white;background:transparent}
+.knapp.ramme:hover{background:#ffffff21;border-color:white}
+.knapp.mork{color:white;background:var(--hav)}
+.knapp.mork:hover{background:var(--gronn)}
+.melding,.preview{padding:.75rem 0;font-weight:650;text-align:center;color:var(--natt);background:#c2fff4;white-space:pre-line}
+.preview{background:#fcdf91}
+.helt,.historie{background:linear-gradient(90deg,rgba(2,27,30,.56),rgba(3,28,32,.43)),var(--skog) center/cover,var(--natt);color:white}
+.helt{position:relative;isolation:isolate}
+.helt .etikett,.historie .etikett{color:var(--mint)}
+.helt .etikett span{margin:0 .5rem}
+.fotokant,.foto{position:absolute;right:0;top:0;height:100%;width:100%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);object-fit:cover}
+.fotokant{width:52.6%;background:var(--mint);z-index:-1;overflow:hidden}
+.foto{clip-path:polygon(17.7% 0,100% 0,100% 100%,.85% 100%);object-position:49% 35%}
+.hero-inn{padding:clamp(2.7rem,3.7vw,4.3rem) 0 clamp(2.9rem,4.2vw,4.8rem)}
+h1{font-size:clamp(6.2rem,10.45vw,10rem);line-height:.84;letter-spacing:-.025em;color:var(--mint);margin:.8rem 0 1.15rem -.035em;max-width:52%}
+h1 span{color:white;display:block;font-size:.775em;line-height:.99}
+.slag{font-size:clamp(1.38rem,2.1vw,2.2rem);line-height:1.22;font-weight:700;max-width:47%;letter-spacing:-.02em}
+.fakta{font-weight:620;gap:.6rem clamp(1.15rem,2.6vw,3.5rem);margin:clamp(1rem,1.7vw,1.75rem) 0 clamp(1.45rem,2.3vw,2.4rem);font-size:clamp(1rem,1.35vw,1.25rem);max-width:47.5%}
+.fakta>*{gap:.52rem;text-decoration:none}
+.fakta svg{color:var(--mint)}
+.hero-inn .knapper{max-width:46%}
+.hero-inn .knapp{font-size:clamp(1rem,1.35vw,1.25rem);min-height:3.55rem;min-width:clamp(10rem,14.7vw,15rem)}
+.velger{background:var(--papir);padding:2rem 0 2.5rem;border-bottom:1px solid var(--linje)}
+.velger h2{color:#436265}
+.valgmeny{display:grid;grid-template-columns:repeat(4,1fr);margin:1.45rem -2vw 0}
+.valg{padding:0 2vw;display:block;text-decoration:none;min-width:0;border-left:1px solid var(--linje)}
+.valg:first-child{border:0}
+.valg span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(1rem,1.5vw,1.35rem);font-weight:750;color:var(--gronn)}
+.valg i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid #aac9c4;transition:background .2s}
+.valg i svg{width:17px;height:17px}
+.valg b{display:block;font-size:clamp(1.95rem,2.85vw,3rem);margin:.45rem 0 .7rem}
+.valg small{font-size:clamp(.9rem,1.15vw,1.13rem);color:var(--tekst);line-height:1.35;display:block}
+.valg[aria-current] i,.valg:hover i{background:var(--mint);border-color:var(--mint);color:var(--natt)}
+.valg[aria-current] i svg path{d:path('M4 12h16')}
+.valg:hover b{color:var(--gronn)}
+.rute,.program,.infogrid,.histGrid,.om{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;padding-block:clamp(3.5rem,6vw,6.5rem)}
+.rute{scroll-margin-top:1rem}
+.ruteinfo p,.om p,.nyheter p,details p,.lead,.barnmerke p,.historie p{font-size:clamp(1.05rem,1.3vw,1.25rem);line-height:1.6;color:var(--tekst);max-width:52ch;white-space:pre-line}
+.linjer{gap:1rem 1.5rem;color:var(--gronn);font-weight:680;margin-top:1.35rem}
+.linjer>*{gap:.5rem}
+.rute .knapper{margin-top:1.75rem}
+.prislenke{font-weight:720;line-height:1.3;text-decoration:none}
+.prislenke:hover{text-decoration:underline}
+.prislenke small,.pris small{display:block;font-size:.9rem;color:var(--tekst);font-weight:450}
+.graf{padding-top:3px}
+.graflabel,.aksen{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.graflabel b{font-size:1.2rem}
+.graflabel span,.aksen,.fint{color:var(--tekst);font-size:.93rem}
+.graflabel svg{color:var(--gronn);margin-right:.2rem}
+.graf>svg{display:block;width:100%;height:clamp(9rem,14vw,15rem)}
+.kartmini img{width:100%;height:240px;object-fit:contain}
+.fint{margin:.75rem 0 0;line-height:1.52}
+.barnmerke svg{width:62px;height:62px;color:var(--gronn)}
+.barnmerke h3{font-size:2rem;margin:.6rem 0}
+.program{border-top:1px solid var(--linje)}
+.tidliste>div,.pris,summary{display:flex;align-items:center;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--linje)}
+.tidliste>div:first-child{border-top:1px solid var(--linje)}
+.tidliste b{color:var(--gronn);min-width:7.2rem;font-size:1.25rem}
+.tidliste span{font-size:1.1rem}
+.info{background:var(--papir)}
+.infogrid,.om{align-items:start}
+.pris,summary{justify-content:space-between}
+.pris div:last-child{text-align:right;flex:none}
+.pris strong,summary{font-size:1.08rem;font-weight:680}
+.pris b{font-size:1.2rem;color:var(--gronn)}
+.info .knapp{margin-top:1.6rem;width:fit-content}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{color:var(--gronn)}
+details[open] summary{border-bottom:none;color:var(--gronn)}
+details[open] summary svg{transform:rotate(45deg)}
+details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje)}
+.histGrid{grid-template-columns:1.23fr 1fr;gap:3%}
+.historie h2 em{color:var(--mint)}
+.historie p{color:white;margin:1.4rem 0}
+.historie figure div{display:flex;align-items:center}
+.historie figure img{width:37%;height:auto;filter:drop-shadow(0 7px 8px #021d2180)}
+.historie figure img+img{margin-left:-6%}
+.historie figcaption{text-align:center;color:#c4efea;margin-top:1rem}
+.tekstlenke{font-weight:650}
+.om p+p{margin-top:.8rem}
+.nyheter{border-bottom:1px solid var(--linje);padding-block:3rem}
+.nyheter article{margin-top:1.8rem}
+.nyheter p{max-width:72ch}
+.partnere{border-top:1px solid var(--linje);padding:2.3rem 0 4rem}
+.partnere>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17%,280px),1fr));gap:1.2rem;margin-top:1.4rem}
+.partnere img{display:block;width:100%;max-height:200px;height:auto;object-fit:contain;border-radius:6px}
+.bunn,.fotnote{display:flex;justify-content:space-between;gap:2rem;align-items:flex-start;flex-wrap:wrap}
+.bunn{padding:3.4rem 0}
+.bunn h3{color:var(--mint);margin-bottom:.7rem;font-size:1rem}
+.bunn>div a{display:block;text-decoration:none;padding:.25rem 0}
+.fotnote{border-top:1px solid #345558;color:#b7d7d4;font-size:.9rem;padding:1.4rem 0}
+.kart{padding:0;border:0;border-radius:10px;max-width:94%;max-height:94dvh;overflow:auto}
+.kart::backdrop{background:#031e22de}
+.kart div{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:white;position:sticky;top:0;color:var(--gronn);padding:.65rem 1rem}
+.kart .knapp{min-height:44px;padding:.6rem 1rem}
+.kart img{display:block;max-width:100%;max-height:calc(93dvh - 74px);object-fit:contain;margin:auto}
+.stopp{overflow:hidden}
+@media(min-width:1650px){.fotokant{width:51%}.hero-inn{padding-block:5rem}}
+@media(max-width:1080px){
+ .hovedmeny{gap:1.15rem;font-size:.95rem}
+ .brand img{width:2.35rem}.brand b{font-size:1.5rem}.brand{font-size:.93rem}
+ .knapp{padding-inline:1.1rem}
+ .hero-inn .knapper{gap:.6rem;max-width:48%}
+ .hero-inn .knapp{min-width:0}
+ .fakta{gap:.6rem 1rem;max-width:48%;font-size:.95rem}
+ .fakta svg{width:19px}
+ .valg i{width:1.6rem;height:1.6rem}
+}
+@media(max-width:900px){
+ .hovedmeny{display:none;position:absolute;top:100%;inset-inline:0;padding:0 5vw 1.3rem;background:var(--natt);box-shadow:0 1rem 1.5rem #001b242b}
+ .hovedmeny.vis,.kunmobil{display:block!important}
+ .hovedmeny a{display:block;padding:.78rem 0;border-top:1px solid #345558;font-size:1.05rem}
+ .menyknapp{display:grid!important;place-items:center;width:44px;height:44px;color:white;margin-right:-.6rem}
+ .menyknapp svg{width:27px;height:27px}
+ .menyknapp[aria-expanded=false] svg+svg,.menyknapp[aria-expanded=true] svg:first-child{display:none}
+ .navknapp{gap:.8rem}.navknapp .knapp{min-height:44px}
+ .fotokant{width:49%}
+ .fakta,.slag,.hero-inn .knapper{max-width:51%}
+ h1{font-size:11vw}
+ .fakta{flex-direction:column;align-items:flex-start}
+ .hero-inn .knapp{padding:.65rem .9rem;min-height:3rem;font-size:.95rem}
+ .valgmeny{grid-template-columns:repeat(2,1fr);row-gap:1.8rem}
+ .valg:nth-child(odd){border:0}
+ .valg b{font-size:2.1rem}
+ .infogrid,.program,.rute,.histGrid,.om{gap:2.5rem;grid-template-columns:1fr}
+ .graf>svg{height:11rem}
+ .historie figure{max-width:490px;margin:auto}
+ .om{gap:.7rem}
+ .histGrid h2 br{display:none}.histGrid h2 em::before{content:' '}
+ .partnere>div{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+ :root{--bredde:89%;scroll-padding-top:.25rem}
+ .topp{min-height:66px;gap:.3rem}
+ .brand img{width:2.15rem}
+ .navknapp .knapp{min-height:40px;padding:.5rem .8rem;font-size:.88rem}
+ .navknapp{gap:.5rem}
+ .fotokant,.foto{position:relative;display:block;clip-path:none;width:100%}
+ .fotokant{height:clamp(155px,53vw,309px);border-bottom:4px solid var(--mint)}
+ .foto{object-position:50% 36%}
+ .hero-inn{padding:1.55rem 0 1.85rem}
+ .etikett{font-size:.8rem}
+ h1{display:block;max-width:100%;font-size:12.25vw;line-height:1;margin:.4rem 0 .5rem}
+ h1 span{display:inline;font-size:1em}
+ .slag{font-size:1.2rem;max-width:100%}
+ .fakta{max-width:100%;font-size:.94rem;flex-direction:row;flex-wrap:wrap;gap:.4rem 1.1rem;margin:1rem 0 1.25rem}
+ .hero-inn .knapper{max-width:100%;display:grid;grid-template-columns:auto auto}
+ .hero-inn .knapp{min-height:48px;padding:.65rem .4rem}
+ .velger{padding:1.55rem 0 1.75rem}
+ .valgmeny{margin:1.3rem -4vw 0;gap:1.4rem 0}
+ .valg{padding-inline:4vw}
+ .valg b{font-size:clamp(1.6rem,6.7vw,2.15rem);margin:.36rem 0}
+ .valg i{width:1.45rem;height:1.45rem}
+ .valg span{font-size:.96rem;gap:.15rem}
+ .valg small{font-size:.89rem}
+ .rute,.program,.infogrid,.histGrid,.om{padding-block:2.6rem}
+ .linjer{gap:.8rem 1.15rem}
+ .knapper{gap:.8rem}
+ .rute .knapper{flex-wrap:wrap}
+ .tidliste>div{gap:.8rem}.tidliste b{min-width:5.35rem;font-size:1.04rem}.tidliste span{font-size:1rem}
+ .graflabel b{font-size:1rem}.graflabel span, .fint{font-size:.89rem}
+ .historie .knapper a.knapp{flex:1 1 9rem;padding-inline:.65rem}
+ .histGrid h2 br{display:block}.histGrid h2 em::before{content:''}
+ .histGrid h2{font-size:10.5vw}
+ .partnere>div{gap:.65rem}
+ .bunn,.fotnote{gap:1.5rem;flex-direction:column}
+ .bunn{padding-block:2.2rem}
+ .fotnote{gap:.8rem}
+ .pris strong{font-size:1rem}
+}
+@media(max-width:370px){
+ .navknapp .knapp{display:none}
+ .valg i{display:none}
+ .hero-inn .knapp{font-size:.88rem}
+ .hovedmeny.vis{padding-bottom:.5rem}
+ .valg span{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
