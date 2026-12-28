@@ -14,10 +14,23 @@
     "rekorder": "https://historikk.morothon.no/#rekorder",
     "resultater": "https://historikk.morothon.no/#aar",
     "lisens": "https://www.friidrett.no/lisens/",
+    "kart": "https://www.google.com/maps/search/?api=1&query=S%C3%B8gne%20stadion%2C%20S%C3%B8gne%2C%20Norge",
     "facebook": "https://www.facebook.com/morothon",
     "klubb": "https://sogneil.no/friidrett",
-    "skiklubb": "https://www.sogne-skiklubb.no/",
-    "kart": "https://www.google.com/maps/search/?api=1&query=S%C3%B8gne%20stadion%2C%20S%C3%B8gne%2C%20Norge"
+    "skiklubb": "https://www.sogne-skiklubb.no/"
+  },
+  "forside": {
+    "slagord": "Motbakker, moro og mestring.",
+    "bilde": "bilder/skogssti.webp",
+    "bildetekst": "To terrengløpere på skogssti i høstsol. KI-generert illustrasjon.",
+    "fase": "auto",
+    "melding": "",
+    "karttekst": "Kartene er veiledende. GPS-sporene og høydeprofilene for 10 og 20 km bygger på turer fra 2023.",
+    "kartKort": "kart/kort.webp",
+    "kartLang": "kart/lang.webp",
+    "kartJunior": "kart/junior.jpg",
+    "sporKort": "kart/kort.gpx",
+    "sporLang": "kart/lang.gpx"
   },
   "distanser": [
     {
@@ -82,33 +95,33 @@
   "priser": [
     {
       "navn": "Tidlig påmelding",
+      "alder": "Fra 18 år",
       "fra": "2026-11-14",
       "til": "2026-11-30",
-      "alder": "Fra 18 år",
       "pris": 200,
       "lisens": 30
     },
     {
       "navn": "Ordinær pris",
+      "alder": "Fra 18 år",
       "fra": "2026-12-01",
       "til": "2027-11-07",
-      "alder": "Fra 18 år",
       "pris": 350,
       "lisens": 40
     },
     {
       "navn": "Siste påmeldingsperiode",
+      "alder": "Fra 18 år",
       "fra": "2027-11-08",
       "til": "2027-11-13",
-      "alder": "Fra 18 år",
       "pris": 500,
       "lisens": 50
     },
     {
       "navn": "Ungdom",
+      "alder": "10–17 år",
       "fra": "2026-11-14",
       "til": "2027-11-13",
-      "alder": "10–17 år",
       "pris": 100,
       "lisens": 30
     }
@@ -147,37 +160,6 @@
       "svar": "Vi vurderer en stafett på 20 km fordelt på fire etapper. Påmeldingen til stafetten er foreløpig ikke åpnet."
     }
   ],
-  "om": {
-    "tittel": "Den gangen vi måtte finne veien hjem",
-    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på Søgne stadion. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
-  },
-  "kontakt": [
-    {
-      "navn": "Spør arrangøren",
-      "url": "https://signup.eqtiming.com/sporsmal-om-arrangement/a19866?articlegroupchain=1&Event=Sogne_Morothon"
-    },
-    {
-      "navn": "Hjelp med påmelding og betaling",
-      "url": "https://signup.eqtiming.com/pamelding-eller-betaling/a1?articlegroupchain=1&Event=Sogne_Morothon"
-    },
-    {
-      "navn": "Morothon på Facebook",
-      "url": "https://www.facebook.com/morothon"
-    }
-  ],
-  "forside": {
-    "slagord": "Motbakker, moro og mestring.",
-    "bilde": "bilder/skogssti.webp",
-    "bildetekst": "To terrengløpere på skogssti i høstsol. KI-generert illustrasjon.",
-    "fase": "auto",
-    "melding": "",
-    "karttekst": "GPS-sporene er fra 2023. Kart og høydeprofiler er veiledende for 2027.",
-    "kartKort": "kart/kort.webp",
-    "kartLang": "kart/lang.webp",
-    "kartJunior": "kart/junior.jpg",
-    "sporKort": "kart/kort.gpx",
-    "sporLang": "kart/lang.gpx"
-  },
   "nyheter": [],
   "sponsorer": [
     {
@@ -199,6 +181,24 @@
       "navn": "Löplabbet",
       "bilde": "bilder/partner-9.webp",
       "url": ""
+    }
+  ],
+  "om": {
+    "tittel": "Den gangen vi måtte finne veien hjem",
+    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på Søgne stadion. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
+  },
+  "kontakt": [
+    {
+      "navn": "Spør arrangøren",
+      "url": "https://signup.eqtiming.com/sporsmal-om-arrangement/a19866?articlegroupchain=1&Event=Sogne_Morothon"
+    },
+    {
+      "navn": "Hjelp med påmelding og betaling",
+      "url": "https://signup.eqtiming.com/pamelding-eller-betaling/a1?articlegroupchain=1&Event=Sogne_Morothon"
+    },
+    {
+      "navn": "Morothon på Facebook",
+      "url": "https://www.facebook.com/morothon"
     }
   ]
 }
