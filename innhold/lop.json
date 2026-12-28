@@ -22,8 +22,8 @@
   },
   "forside": {
     "slagord": "Motbakker, moro og mestring.",
-    "bilde": "bilder/lopsglede-2026.jpg",
-    "bildetekst": "En smilende løper med startnummer 152 på den merkede stien mellom lyng og furutrær.",
+    "bilde": "bilder/morothon-i-myra.webp",
+    "bildetekst": "Løpere følger merkebåndet gjennom høstmyra, med vannsprut rundt beina.",
     "fase": "auto",
     "melding": "",
     "karttekst": "Avstander og høyder følger GPS-spor fra 2023. Drikkestasjonene er anslått fra stafettkartene for 2026. Plasseringene kan endres.",
@@ -32,7 +32,7 @@
     "kartJunior": "kart/junior.jpg",
     "sporKort": "kart/kort.gpx",
     "sporLang": "kart/lang.gpx",
-    "fotograf": "Søgne Morothon · 2026"
+    "fotograf": "ambientlight.no"
   },
   "distanser": [
     {

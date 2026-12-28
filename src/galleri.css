@@ -24,3 +24,19 @@
  .bilderad span{width:2rem;height:2rem;right:.5rem;bottom:.5rem}
  .galleritopp{margin-bottom:1rem}
 }
+/* Løperne i myra. Bevar vannsprut og fotografens signatur nederst til venstre. */
+.helt.myr .foto{object-position:left bottom}
+@media(min-width:701px){
+ .helt.myr{min-height:34vw;display:grid;align-items:center}
+ .myr .fotokant{clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+ .myr .foto{clip-path:polygon(15.2% 0,100% 0,100% 100%,.7% 100%)}
+}
+@media(min-width:701px) and (max-width:940px){
+ .myr .fotoby{top:.7rem;bottom:auto}
+}
+@media(min-width:1100px) and (max-width:1500px){
+ .myr .hero-inn{padding-block:clamp(2rem,calc(5vw - 1.75rem),3rem)}
+}
+@media(max-width:700px){
+ .myr .fotokant{height:auto;aspect-ratio:1889/1261;box-sizing:content-box}
+}

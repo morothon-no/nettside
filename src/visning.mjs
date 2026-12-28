@@ -54,7 +54,9 @@ export function render(d,base,today=osloDate()){
  const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
  const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?'Ca. kl. '+esc(r.start.replace(/^ca\.\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
  const foto=safeMedia(f.bilde)
- const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" width="1536" height="2048">${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
+ const myrbilde=foto==='bilder/morothon-i-myra.webp'
+ const maal=myrbilde?'width="1889" height="1261"':'width="1536" height="2048"'
+ const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" ${maal}>${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
  const program=`<section class="program inn" id="lopsdagen">
   <div><div class="etikett">${esc(date)}</div><h2>Løpsdagen</h2><p class="lead">Start og mål på ${esc(a.sted)}.</p><div class="linjer"><a href="${url(l.kart)}">${ic('sted')} Vis i kart</a>${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
   <div class="tidliste">${d.starttider.map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div>
@@ -70,7 +72,7 @@ export function render(d,base,today=osloDate()){
  <div class="navknapp">${cta}<button class="menyknapp" aria-expanded="false" aria-label="Åpne meny" aria-controls="meny">${ic('meny')}${ic('lukk')}</button></div></div></header>
  <main id="innhold">
  ${f.melding?`<aside class="melding"><div class="inn">${esc(f.melding)}</div></aside>`:''}
- <section class="helt${foto?'':' utenfoto'}">${motiv}
+ <section class="helt${myrbilde?' myr':foto?'':' utenfoto'}">${motiv}
  <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1 aria-label="${esc(a.navn)}">${title}</h1>
  <p class="slag">${under}</p>
  <div class="fakta"><span>${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></span><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a></div>
