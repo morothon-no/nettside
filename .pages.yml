@@ -131,12 +131,15 @@ content:
           - name: bilde
             label: Hovedbilde
             type: image
-            required: true
             options: { media: bilder }
-            description: Velg et liggende bilde som dere har tillatelse til å bruke.
+            description: Bruk et godkjent løpsfoto. Uten bilde vises Morothon-løperen.
           - name: bildetekst
-            label: Bildetekst
+            label: Beskrivelse av hovedbildet for skjermlesere
             type: string
+          - name: fotograf
+            label: Fotograf og bildekilde
+            type: string
+            description: Oppgi fotografens navn og eventuell avis. Vises på bildet.
           - name: fase
             label: Hva skal forsiden vise?
             type: select

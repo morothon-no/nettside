@@ -68,3 +68,32 @@ test('En ny utgave kan vises uten påmelding eller startliste',()=>{
  assert(after.includes('Meld meg på'))
  assert.equal(after.split('href="'+a.lenker.paamelding+'"').length-1,4)
 })
+test('Begge løyper deler ett kart og kan velges hver for seg',()=>{
+ const a=structuredClone(d)
+ a.forside.sporKort='kart/kort.gpx';a.forside.sporLang='kart/lang.gpx'
+ const html=render(a,'/nettside/')
+ assert.equal(html.match(/id="loypekart"/g)?.length,1)
+ assert(html.includes('data-vis="begge" aria-pressed="true"'))
+ for(const id of ['kort','lang']){
+   assert(html.includes('data-vis="'+id+'"'))
+   assert(html.includes('class="'+id+'linje"'))
+   assert(html.includes('href="/nettside/kart/'+id+'.gpx"'))
+ }
+ a.forside.sporKort='kart/neste.gpx'
+ const changed=render(a,'/nettside/')
+ assert(!changed.includes('#loypekart'))
+ assert(!changed.includes('id="loypekart"'))
+ assert(changed.includes('/nettside/kart/neste.gpx'))
+})
+test('Redaktøren kan velge et eget bilde og oppgi fotograf',()=>{
+ const a=structuredClone(d)
+ a.forside.bilde='';a.forside.fotograf='Navn & Avis'
+ const brand=render(a,'/nettside/')
+ assert(brand.includes('class="egenprofil"'))
+ assert(!brand.includes('class="fotoby"'))
+ a.forside.bilde='bilder/eksempel.jpg';a.forside.bildetekst='To løpere på stien'
+ const bilde=render(a,'/nettside/')
+ assert(bilde.includes('src="/nettside/bilder/eksempel.jpg"'))
+ assert(bilde.includes('alt="To løpere på stien"'))
+ assert(bilde.includes('Foto · Navn &amp; Avis'))
+})

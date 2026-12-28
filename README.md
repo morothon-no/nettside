@@ -15,8 +15,8 @@ Testsiden ber søkemotorer om å la den være uindeksert. Påmelding hos EQ Timi
 ## Neste utgave
 
 1. Velg «Ny utgave» i kladderedigeringen og angi dato. Kontroller utgavenummer, kalender, tider og priser. Du kan publisere datoen for neste år med tomme påmeldingslenker. Når påmeldingen er klar, legg til EQ-lenkene for arrangementet, startlisten og hver distanse. Gå tilbake til «Automatisk etter dato» under «Forside og løypefiler».
-2. Bekreft drikkestasjoner, aldersgrenser og løyper. Endre også friteksten i praktisk informasjon. Bruk nye filnavn når du skifter løypefiler. Oppdater høydegrunnlag i innhold/ruter.json ved ny trasé. Profilene fra 2023 vises bare med de opprinnelige spornavnene.
-3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Hovedbildet i testen er en KI-generert illustrasjon. Løpslogo, bakgrunn, partnere, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
+2. Bekreft drikkestasjoner, aldersgrenser og løyper. Endre også friteksten i praktisk informasjon. Bruk nye filnavn når du skifter løypefiler. Oppdater høydegrunnlag i innhold/ruter.json ved ny trasé. Profilene og felleskartet fra 2023 vises bare med de opprinnelige spornavnene. Kartet viser begge distansene fra start. Det kan forstørres og filtreres på distanse. Direkte lenke ligger på /nettside/#loypekart.
+3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Velg hovedbilde i «Forside og løypefiler» og fyll inn bildets beskrivelse og navn på fotograf. Uten hovedbilde vises arrangørens egen løpergrafikk. Løpslogo, bakgrunn, partnere, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
 4. Velg «Automatisk etter dato» og kontroller mobil og PC. Før åpning vises løypene. Siste uke kommer programmet først, og etter løpsdagen vises historikken først. Datoene følger norsk tid. Endelig påmeldingsstatus avgjøres av EQ Timing.
 5. Les gjennom alle tekster og test lenkene etter publisering. Unngå å gjennomføre en reell bestilling ved testing.
 

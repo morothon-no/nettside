@@ -212,3 +212,75 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .valg span{font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Felles kart i designforslagets farger */
+.medkart{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:7%;align-items:center;padding-block:clamp(3.2rem,4.4vw,5rem)}
+.medkart .rute{grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:0}
+.medkart .graf>svg{height:clamp(7.5rem,11vw,11.5rem)}
+.medkart #kort .graf polygon{fill:#ffebbf}
+.medkart #kort .graf polyline{stroke:#995500}
+.medkart .bytt{font-size:.97rem}
+.samkart{scroll-margin-top:1rem;min-width:0}
+.samkart .kartflate{background-color:#04252a;background-image:linear-gradient(#123639 1px,transparent 1px),linear-gradient(90deg,#123639 1px,transparent 1px);background-size:42px 42px;overflow:hidden;color:white;border-radius:12px}
+.kartmeny,.kartmeny [role=group],.kartmeny button,.kartfot{display:flex;align-items:center;gap:.38rem}
+.kartmeny,.kartfot{justify-content:space-between;padding:.8rem 1rem .2rem;flex-wrap:wrap}
+.kartmeny [role=group]{flex-wrap:wrap}
+.kartmeny button,.kartfot button{font-size:1rem;min-height:44px;padding:.4rem .72rem;border:1px solid transparent;border-radius:6px;font-weight:680;justify-content:center}
+.kartmeny i{height:4px;width:1.45rem;border-radius:3px;background:#ffc74b}
+.kartmeny [data-vis=lang] i{background:#1ff5e7}
+.kartmeny button[aria-pressed=true],.kartfot button,.kartmeny .stor{border-color:#7eaaa9;background:#164146}
+.kartmeny button:hover,.kartfot button:hover{background:#285357}
+.kartmeny .stor{width:44px}
+.samkart [aria-pressed=false]:focus-visible,.samkart button:focus-visible{outline-offset:1px}
+.samkart[data-spor=kort] .langlinje,.samkart[data-spor=lang] :is(.kortlinje,.kortkant){display:none}
+.samkart[data-spor=kort] .kortlinje,.samkart[data-spor=lang] .langlinje{stroke-width:8}
+.kartvindu{overflow:auto;overscroll-behavior:contain}
+.spor{width:100%;height:clamp(435px,39vw,580px);display:block}
+.samkart figcaption{font-size:.9rem;line-height:1.5;color:var(--tekst);margin:.72rem .12rem 0}
+.storkart{border:none;border-radius:12px;padding:0;background:#04252a;color:white;width:min(96vw,840px);max-width:100vw;max-height:96dvh}
+.storkart::backdrop{background:#021517e8}
+.storkart .kartmeny{justify-content:center}
+.kartfot{padding:.5rem 1rem .75rem}
+.storkart .kartvindu{height:calc(95dvh - 134px);max-height:1100px}
+.storkart .spor{height:100%}
+.zoomet .spor{width:200%;height:auto;min-height:180%}
+.verdi-kart{display:none}
+@media(max-width:1080px){
+ .kartmeny,.kartmeny [role=group]{gap:.2rem}
+ .kartmeny{padding:.65rem .6rem .2rem}
+ .kartmeny button{font-size:.94rem;padding:.3rem .55rem}
+ .kartmeny i{width:1rem}
+}
+@media(max-width:900px){
+ .medkart{gap:2.5rem;grid-template-columns:minmax(0,1fr)}
+ .medkart .graf>svg{height:9.5rem}
+ .medkart .samkart{width:min(100%,550px);margin:auto}
+ .medkart .verdi-kart{display:inline-block;margin-right:1.5rem}
+ .medkart .rute{gap:1.55rem}
+ .spor{height:clamp(370px,119vw,560px)}
+}
+@media(max-width:480px){
+ .medkart{padding-block:2.6rem;gap:1.35rem}
+ .medkart .graf>svg{height:7.4rem}
+ .kartmeny button{padding:.3rem .42rem}
+ .kartmeny .stor{width:40px}
+}
+@media(max-width:370px){
+ .kartmeny button{font-size:.86rem;padding:.27rem}
+ .kartmeny i{width:.75rem}
+ .kartmeny button,.kartmeny .stor{min-height:39px}
+}
+
+.fotoby{position:absolute;bottom:.78rem;right:.85rem;max-width:79%;padding:.22rem .62rem;background:#031e22d9;color:white;font-size:.82rem;border-radius:4px}
+.egenprofil{position:absolute;inset:0 0 0 53%;pointer-events:none;display:grid;place-items:center;z-index:-1;overflow:hidden}
+.egenprofil img{position:absolute;width:83%;height:93%;bottom:0;object-fit:contain;object-position:center bottom;transform:rotate(-4deg);filter:drop-shadow(0 0 1.8rem #2ee4cf39)}
+.helt.utenfoto{background:linear-gradient(90deg,#031e22f2 0%,#031e22c9 29%,#04232642 74%),var(--skog) center/cover,var(--natt)}
+@media(max-width:700px){
+ .fotoby{font-size:.7rem;right:.5rem;bottom:.5rem}
+ .egenprofil{inset:0 0 0 52%;opacity:.38}
+ .egenprofil img{width:99%;height:95%;object-position:center}
+ .helt.utenfoto{background:linear-gradient(90deg,#031e22e8,#031e2299),var(--skog) center/cover,var(--natt)}
+ .utenfoto .hero-inn{text-shadow:0 1px 8px #031e22}
+ .utenfoto .knapp{text-shadow:none}
+ .utenfoto .ramme{background:#031e22b3}
+}

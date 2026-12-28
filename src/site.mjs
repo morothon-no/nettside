@@ -1,3 +1,4 @@
+import {aktivtKart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
 import {render} from './visning.mjs'
 const base=import.meta.env.BASE_URL
@@ -33,14 +34,31 @@ const renderScreen=()=>{
  document.onclick=e=>{if(!toggle.contains(e.target))setMenu(false)}
  document.onkeydown=e=>{if(e.key==='Escape'&&menu.classList.contains('vis')){setMenu(false);toggle.focus()}}
  const tabs=[...document.querySelectorAll('[data-valg]')], panels=[...document.querySelectorAll('.rute')]
+ const kart=document.querySelector('#loypekart')
+ const visKart=kart?aktivtKart(kart,id=>{
+   // Behold plassen i kartet, men vis riktig pris, påmeldingslenke og høydeprofil.
+   const y=kart.getBoundingClientRect().top
+   choose(id)
+   if(location.hash==='#kort'||location.hash==='#lang')history.replaceState(null,'','#'+id)
+   window.scrollBy(0,kart.getBoundingClientRect().top-y)
+ }):null
  function choose(id) {
   if(!tabs.some(t=>t.dataset.valg===id))id=tabs[0].dataset.valg
   tabs.forEach(t=>{if(t.dataset.valg===id)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})
   panels.forEach(p=>p.hidden=p.id!==id)
+  if(kart){
+    kart.hidden=!['kort','lang'].includes(id)
+    kart.parentElement.classList.toggle('medkart',!kart.hidden)
+    visKart('begge')
+  }
  }
  function route(initial){
   const id=location.hash.slice(1)
-  if(tabs.some(t=>t.dataset.valg===id)){
+  if(id==='loypekart'&&kart){
+    if(initial||kart.hidden)choose('kort')
+    visKart('begge')
+    kart.scrollIntoView({behavior:'instant',block:'center'})
+  }else if(tabs.some(t=>t.dataset.valg===id)){
     choose(id);document.getElementById(id).scrollIntoView({behavior:'instant'})
   }else if(initial){
     choose('kort')
@@ -48,6 +66,7 @@ const renderScreen=()=>{
   }
  }
  tabs.forEach(t=>t.onclick=()=>choose(t.dataset.valg))
+ document.querySelectorAll('.verdi-kart').forEach(a=>a.onclick=()=>visKart('begge'))
  window.onhashchange=()=>route(false)
  route(true)
  document.querySelectorAll('a.kartlenke').forEach(a=>a.addEventListener('click',e=>{

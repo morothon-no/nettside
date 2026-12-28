@@ -1,3 +1,4 @@
+import {tegnKart} from './loypekart.mjs'
 import {season,osloDate,dato,safeLink,safeMedia,currentPrice} from './season.mjs'
 import ruter from '../innhold/ruter.json' with {type:'json'}
 const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
@@ -31,7 +32,10 @@ export function render(d,base,today=osloDate()){
  const under=phase==='etter'?'Takk for turen gjennom Søgneskogene!':phase==='lopsdag'?'Vi ses på startstreken i dag!':esc(f.slagord)
  const submenu=`<a href="#loyper">Løyper</a><a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a><a href="#om">Om løpet</a>`
  const cta=`<a class="knapp" href="${anchor(top[1])}">${esc(top[0])}</a>`
+ const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
  const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?'Ca. kl. '+esc(r.start.replace(/^ca\.\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
+ const foto=safeMedia(f.bilde)
+ const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" width="1536" height="1024">${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
  const program=`<section class="program inn" id="lopsdagen">
   <div><div class="etikett">${esc(date)}</div><h2>Løpsdagen</h2><p class="lead">Start og mål på ${esc(a.sted)}.</p><div class="linjer"><a href="${url(l.kart)}">${ic('sted')} Vis i kart</a>${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
   <div class="tidliste">${d.starttider.map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div>
@@ -47,7 +51,7 @@ export function render(d,base,today=osloDate()){
  <div class="navknapp">${cta}<button class="menyknapp" aria-expanded="false" aria-label="Åpne meny" aria-controls="meny">${ic('meny')}${ic('lukk')}</button></div></div></header>
  <main id="innhold">
  ${f.melding?`<aside class="melding"><div class="inn">${esc(f.melding)}</div></aside>`:''}
- <section class="helt"><div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(f.bilde)}" width="1536" height="1024"></div>
+ <section class="helt${foto?'':' utenfoto'}">${motiv}
  <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1>${title}</h1>
  <p class="slag">${under}</p>
  <div class="fakta"><span>${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></span><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a></div>
@@ -55,7 +59,8 @@ export function render(d,base,today=osloDate()){
  ${phase==='etter'?history:''}${early?program:''}
  <section id="loyper" class="velger"><div class="inn"><h2 class="etikett">Hvilken løype passer deg?</h2><div class="valgmeny">${switches}</div></div></section>
  <section class="detalj inn" aria-label="Løypedetaljer">
- ${lop.map(r=>panel(r,d,open,file,today)).join('')}
+ ${lop.map(r=>panel(r,d,open,file,today,samkart)).join('')}
+ ${samkart?tegnKart(ruter,lop,esc,f.karttekst):''}
  </section>
  ${early?'':program}
  <section class="info" id="priser"><div class="inn infogrid">
@@ -73,14 +78,14 @@ export function render(d,base,today=osloDate()){
  </main>
  <footer id="kontakt"><div class="inn bunn">${logo}<div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${url(k.url)}">${esc(k.navn)}</a>`).join('')}</div>
  <div><h3>Arrangører</h3><a href="${url(l.klubb)}">Søgne Friidrett</a><a href="${url(l.skiklubb)}">Søgne Skiklubb</a></div></div>
- <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}${f.bilde==='bilder/skogssti.webp'?' · Hovedbildet er en KI-generert illustrasjon.':''}</span><a href="${base}admin/">For arrangører</a></div></footer>`
+ <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><a href="${base}admin/">For arrangører</a></div></footer>`
 }
-function panel(r,d,open,file,today){
+function panel(r,d,open,file,today,samkart){
  const l=d.lenker, f=d.forside
  const name={kort:'Kort',lang:'Lang',junior:'Junior',barn:'Barn'}[r.id]
  const data=ruter[r.id]
  const map=f['kart'+name], track=f['spor'+name]
- const profile=track==='kart/'+r.id+'.gpx'&&data?.profile?data:null
+ const profile=safeMedia(track)==='kart/'+r.id+'.gpx'&&data?.profile?data:null
  const p=currentPrice(d,r.id,today)
  const maplink=map?`<a class="kartlenke" href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
  const short=profile?.km
@@ -96,6 +101,6 @@ function panel(r,d,open,file,today){
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>
  <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(r.drikkestasjoner)} drikkestasjoner</span>`:''}</div>
  <div class="knapper">${open&&(r.paamelding||r.id!=='barn')?`<a class="knapp mork" href="${url(r.paamelding||l.paamelding)}">${r.paamelding?'Meld meg på '+esc(r.distanse):'Påmelding hos EQ Timing'}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
- ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><a class="bytt" href="#loyper">Velg en annen distanse</a></div>
- <div>${graph}<div class="linjer">${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
+ ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div>${samkart&&profile?'<a class="bytt verdi-kart" href="#loypekart">Se begge i kartet</a>':''}<a class="bytt" href="#loyper">Velg en annen distanse</a></div>
+ <div>${graph}<div class="linjer">${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst&&!(samkart&&profile)?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
 }
