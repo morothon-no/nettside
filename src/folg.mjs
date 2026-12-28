@@ -7,11 +7,10 @@ export function kobleProfil(figur,bytt){
  const leser=finn('.kartstatus'), info=finn('.kartinfo'), liten=finn('.minigraf')
  const profiler=[...document.querySelectorAll('.rute .diagram[data-id]')]
  const punktknapper=[...figur.querySelectorAll('[data-punkt]'),...profiler.flatMap(g=>[...g.querySelectorAll('button')])]
- let id, meter, diagram, valgt, frame, sist
+ let id, meter, diagram, valgt, frame, sist, detalj, punktliste
  function vis(m,punkt){
   meter=Math.max(0,Math.min(m,total(id)))
   const kmIgjen=total(id)-meter
-  const punktliste=iLoype(id)
   const p=punkt||punktliste.find(t=>Math.abs(t[id]-meter)<35)
   const vann=punktliste.find(t=>t.type==='vann'&&t[id]>(p?.[id]??meter))
   const z=hoyde(id,meter)
@@ -31,11 +30,13 @@ export function kobleProfil(figur,bytt){
   const dist=km(meter)+' · '+Math.round(z)+' moh.'
   const neste=vann?'Neste drikke om '+(vann[id]-meter<100?'under 100 m':km(vann[id]-meter)):kmIgjen>0?(kmIgjen<100?'Under 100 m':km(kmIgjen))+' til mål':'Tilbake på stadion'
   const tittel=(p?type(p)+' · ':'')+(hvor?hvor+' · ':'')
-  const t=diagram.parentElement.querySelector('.profilstatus')
-  t.textContent=tittel+dist
-  leser.textContent=(hvor?hvor+' · ':'')+dist
-  info.textContent=(p?type(p)+' · ':'')+neste
-  slider.setAttribute('aria-valuetext',t.textContent+'. '+neste)
+  const verdi=tittel+dist+' '+neste
+  if(slider.getAttribute('aria-valuetext')!==verdi){
+   detalj.textContent=tittel+dist
+   leser.textContent=(hvor?hvor+' · ':'')+dist
+   info.textContent=(p?type(p)+' · ':'')+neste
+   slider.setAttribute('aria-valuetext',verdi)
+  }
  }
  function stopp(){
   if(frame)cancelAnimationFrame(frame)
@@ -47,13 +48,14 @@ export function kobleProfil(figur,bytt){
  function steg(tid){
   const neste=meter+Math.min(120,tid-sist)*total(id)/45000
   sist=tid
-  const p=iLoype(id).find(t=>meter<t[id]&&t[id]<=neste)
+  const p=punktliste.find(t=>meter<t[id]&&t[id]<=neste)
   vis(p?p[id]:neste,p)
   if(meter===total(id))return stopp()
   if(p)sist+=1750
   frame=requestAnimationFrame(vent)
  }
  function vent(tid){
+  if(!figur.isConnected)return stopp()
   if(tid>=sist)steg(tid)
   else frame=requestAnimationFrame(vent)
  }
@@ -107,7 +109,10 @@ export function kobleProfil(figur,bytt){
   stopp()
   if(!['kort','lang'].includes(ny)||ny===id)return
   id=ny
+  punktliste=iLoype(id)
   diagram=profiler.find(g=>g.dataset.id===id)
+  detalj=diagram.parentElement.querySelector('.profilstatus')
+  slider.removeAttribute('aria-valuetext')
   slider.max=String(total(id))
   const navn=id==='kort'?'Kortmoro':'Langmoro'
   figur.dataset.aktiv=id
