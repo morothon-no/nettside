@@ -1,4 +1,4 @@
-name: Morothon testside
+name: Morothon nettside
 on:
   push:
     branches: [main]
@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+        env:
+          MOROTHON_LIVE: "1"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -35,6 +37,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publiser testside
+      - name: Publiser nettside
         id: deployment
         uses: actions/deploy-pages@v4
