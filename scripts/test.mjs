@@ -297,3 +297,39 @@ test('Sponsorlogoer kan ha egen lenke eller stå alene, også under et eget dome
   assert(del.includes(base+'bilder/sg-sparebank.png')&&del.includes('alt="Bank &amp; Co"'))
  }
 })
+
+import {nyUtgave} from '../src/utgave.mjs'
+import {kalender} from '../src/kalender.mjs'
+test('Årsskifte bevarer kampanjemåneden og flytter siste prisuke med løpet',()=>{
+ const kilde=structuredClone(d)
+ kilde.priser.unshift({fra:'2026-11-14',til:'2026-11-30',pris:200,lisens:30,alder:'Fra 18 år'})
+ kilde.distanser[0].paamelding='https://example.org/old'
+ const n=nyUtgave(kilde,'2028-11-11')
+ assert.equal(kilde.arrangement.dato,'2027-11-13')
+ assert.equal(n.arrangement.utgave,Number(kilde.arrangement.utgave)+1)
+ assert.equal(n.arrangement.paameldingFra,'2027-11-14')
+ assert.equal(n.arrangement.paameldingTil,'2028-11-11')
+ assert.deepEqual(n.priser.map(p=>[p.fra,p.til]),[['2027-11-14','2027-11-30'],['2027-12-01','2028-11-05'],['2028-11-06','2028-11-11']])
+ assert(!n.lenker.paamelding&&!n.lenker.startliste&&n.distanser.every(r=>!r.paamelding))
+ assert.deepEqual(n.sponsorer,kilde.sponsorer)
+ assert.equal(n.forside.fase,'for')
+ assert.equal(n.nyheter.length,0)
+ n.lenker.paamelding='https://example.org/register'
+ n.lenker.startliste='https://example.org/list'
+ n.distanser.find(r=>r.id==='kort').paamelding='https://example.org/short'
+ n.sponsorer=[{navn:'Testsponsor',bilde:'bilder/loper.webp',url:'https://example.org/partner'}]
+ n.priser[1].pris=372
+ n.forside.fase='auto'
+ const html=render(n,'/','2028-02-29')
+ for(const p of ['register','list','short','partner'])assert(html.includes('https://example.org/'+p))
+ assert(html.includes('412 kr')&&!html.includes('https://example.org/old'))
+ assert(!render(n,'/','2028-11-12').includes('https://example.org/register'))
+})
+test('Kalenderen følger utgaven, alle puljer og norsk tekst uten å splitte UTF-8',()=>{
+ const n=nyUtgave(d,'2028-11-11')
+ n.starttider=[{tid:'09.00',tekst:'Æøå'.repeat(30)+'; hei,\nny linje'},{tid:'10.00',tekst:'Siste start'}]
+ const cal=kalender(n,'https://www.morothon.no/#lopsdagen')
+ assert(cal.split('\r\n').every(s=>Buffer.byteLength(s)<=75))
+ const flat=cal.replaceAll('\r\n ','')
+ for(const part of ['DTSTART;VALUE=DATE:20281111','DTEND;VALUE=DATE:20281112','09.00 – Æøå','10.00 – Siste start','\\; hei\\,\\nny linje'])assert(flat.includes(part))
+})

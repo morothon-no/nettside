@@ -55,3 +55,14 @@ Kontroller [løpsdagen](https://morothon-no.github.io/nettside/#lopsdagen) og [p
 Rediger navn, logo og lenke under «Sponsorer». Bruk fortrinnsvis en gjennomsiktig PNG uten ramme, med tekst som er lesbar på hvit bakgrunn. Tom nettadresse viser logoen uten lenke. Kontroller både mobil og PC på [samarbeidspartnere](https://morothon-no.github.io/nettside/#samarbeidspartnere).
 
 Logoene er lagret lokalt fra [Repstad Eiendom](https://www.repstad-eiendom.no/), [Søgne og Greipstad Sparebank](https://sgsparebank.no/), [Tangvall Arena](https://www.tangvallarena.no/) og [Löplabbet Kristiansand](https://loplabbet.no/loplabbet-kristiansand). Tangvall Arena har hvit skrift i originalen. For akkurat filen `bilder/tangvall-arena.png` bruker siden mørk skrift på hvit bakgrunn. Velg et nytt filnavn ved bytte av logo.
+
+## Klargjøring for domenebytte
+
+1. Vent på godkjenning. Standardbygget er fortsatt testsiden med «noindex». Kjør `npm test` og `MOROTHON_LIVE=1 npm run build` lokalt for å prøve www.morothon.no uten å publisere. Kjør deretter `npm run build` for testoppsett.
+2. Ta kopi av Webnode-innholdet, domenets DNS-oppføringer og gjeldende webmål. Avklar domenefornyelse og e-postavtale før oppsigelse. Kontroller mottak og svar fra info@morothon.no. Behold e-postoppføringer, navnetjenere og historikk.morothon.no.
+3. Etter godkjenning, verifiser domenet i GitHub og konfigurer www.morothon.no i Pages for nettside. Sett miljøvariabelen MOROTHON_LIVE til strengen «1» på byggesteget i GitHub Actions. Koordiner publisering og bytte av weboppføringer for www og rotdomenet etter gjeldende Pages-anvisninger. Kontroller sertifikat og slå på tvungen HTTPS når det er klart.
+4. Test begge adressene, mobilmeny, påmelding, startliste, kart, løpsplan, resultater, kalender, delingsbilde, admin, e-post og 404. Kontroller sitemap.xml og de gamle Webnode-lenkene. På GitHub Pages går de videre straks via HTML. Ved feil, gjenopprett de lagrede weboppføringene, ta bort egendefinert domene i Pages og bygg testsiden på nytt uten miljøvariabelen. Hold Webnode tilgjengelig til kontrollen er ferdig.
+
+## Ny utgave
+
+«Ny utgave» lager et lokalt utkast. Påmeldingslenker og startliste tømmes. Tidlige prisperioder beholder kalenderdatoen så langt mulig. De siste fire ukene følger løpsdagen. Sjekk alle perioder og eventuelle årstall i fritekst før publisering. Bekreft sponsoravtalene og prøv ny kalender og løpsplan i utkastet. Kalenderen er en heldagshendelse med tidene fra programmet. En nedlastet fil oppdateres ikke automatisk. Delingsknappen deler alltid nettsidens adresse uten utkastet.

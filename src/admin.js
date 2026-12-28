@@ -1,3 +1,4 @@
+import {nyUtgave} from './utgave.mjs'
 const $=id=>document.getElementById(id);
 const {base,fields,source}=document.body.dataset;
 const groups=JSON.parse(fields),original=JSON.parse(source);
@@ -144,9 +145,9 @@ for(const g of groups){
   $('sections').add(new Option(texts[g.name][0],g.name));
 }
 $('sections').onchange=e=>choose(groups.find(g=>g.name===e.target.value));
-$('reset').onclick=()=>confirmChange('Forkaste utkastet?','Alle endringer i denne nettleseren erstattes med innholdet fra testsiden.','Forkast',()=>{
+$('reset').onclick=()=>confirmChange('Forkaste utkastet?','Alle endringer i denne nettleseren erstattes med innholdet fra nettsiden.','Forkast',()=>{
   data=clone(original);init();
-  try{localStorage.removeItem(key);status('Utkastet er forkastet. Viser innholdet fra testsiden.')}catch{save()}
+  try{localStorage.removeItem(key);status('Utkastet er forkastet. Viser innholdet fra nettsiden.')}catch{save()}
   choose(active);
 });
 $('edition').onclick=()=>{
@@ -156,16 +157,8 @@ $('edition').onclick=()=>{
 };
 $('newform').onsubmit=e=>{
   e.preventDefault();
-  const next=$('raceDate').value,ref=data.arrangement.dato||original.arrangement.dato;
-  const delta=localDate(next)-localDate(ref);
-  const move=x=>x?new Date(localDate(x).getTime()+delta).toISOString().slice(0,10):'';
-  const a=data.arrangement;
-  a.dato=next;a.utgave=(a.utgave||original.arrangement.utgave)+1;
-  a.paameldingFra=move(a.paameldingFra);a.paameldingTil=move(a.paameldingTil);
-  for(const p of data.priser){p.fra=move(p.fra);p.til=move(p.til)}
-  data.nyheter=[];data.forside.melding='';data.forside.fase='for';
-  data.lenker.paamelding='';data.lenker.startliste='';
-  for(const d of data.distanser)d.paamelding='';
+  data.arrangement.dato||=original.arrangement.dato;data.arrangement.utgave||=original.arrangement.utgave;
+  data=nyUtgave(data,$("raceDate").value);
   $('new').close();save();choose(groups[0]);
   if(saved)status('Ny lokal utgave. Oppdater lenkene og kontroller datoene, prisene og kartteksten. Forsiden viser «Før påmeldingen åpner».');
 };

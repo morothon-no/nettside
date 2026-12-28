@@ -35,7 +35,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
       <span class="eyebrow">Nettsideredaktør · Lokalt utkast</span>
       <h1 id="title">Morothon</h1>
       <p id="saved" role="status">Endringene lagres i denne nettleseren. Ingen andre ser dem.</p>
-      <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Rediger i Pages CMS ↗</a> for å oppdatere testsiden for alle. Lokale utkast overføres ikke automatisk.</p>
+      <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Rediger i Pages CMS ↗</a> for å oppdatere nettsiden for alle. Lokale utkast overføres ikke automatisk.</p>
     </div>
     <button id="edition">Ny utgave</button>
   </div>
@@ -77,14 +77,14 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <p>Utkastet er bare lagret her. Du må ha redigeringstilgang for å endre nettsiden for andre.</p>
   <div id="issues"></div>
   <h3>Rediger i Pages CMS</h3>
-  <p>Åpne Morothon og overfør endringene til de samme feltene. Last opp nye bilder og kart der. En lagring i Pages CMS kan oppdatere testsiden for alle.</p>
+  <p>Åpne Morothon og overfør endringene til de samme feltene. Last opp nye bilder og kart der. En lagring i Pages CMS kan oppdatere nettsiden for alle.</p>
   <a class="btn dark" href={cms} target="_blank" rel="noopener noreferrer">Åpne Pages CMS</a>
   <h3>Ta vare på en kopi</h3>
   <div class="actions"><button id="download">Last ned JSON</button><button id="copy">Kopier JSON</button></div>
   <p role="status" id="copyfeedback"></p>
   <details>
     <summary>Overfør hele utkastet via GitHub</summary>
-    <p>Kopier JSON, åpne filen og sammenlign med gjeldende innhold først. Lim inn hele teksten og kontroller endringene før du lagrer. Da kan testsiden oppdateres.</p>
+    <p>Kopier JSON, åpne filen og sammenlign med gjeldende innhold først. Lim inn hele teksten og kontroller endringene før du lagrer. Da kan nettsiden oppdateres.</p>
     <a target="_blank" rel="noopener noreferrer" href="https://github.com/morothon-no/nettside/edit/main/innhold/lop.json">Rediger lop.json på GitHub</a>
     <textarea id="json" aria-label="Innhold i JSON-format" rows="5" readonly></textarea>
   </details>

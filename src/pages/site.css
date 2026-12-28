@@ -360,3 +360,14 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .storkart .kartvindu{height:65dvh}
  .storkart .kartfot{position:sticky;bottom:0;background:#04252a}
 }
+
+.lopverktoy{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;margin-top:.6rem;color:var(--gronn)}
+.lopverktoy>*{display:inline-flex;align-items:center;gap:.42rem;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:.24em;padding:0}
+.lopverktoy>*:hover{text-decoration-thickness:2px}
+.lopverktoy svg{width:19px}
+.delstatus{font-size:.94rem;color:var(--gronn)}
+.delstatus input{width:100%;padding:.6rem;font:inherit}
+.tiltopp{display:grid;place-items:center;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));right:clamp(.65rem,1.8vw,2rem);z-index:4;width:46px;height:46px;border-radius:50%;color:var(--mint);background:var(--hav);border:2px solid white;box-shadow:0 3px 12px #031e2229}
+.tiltopp:hover{background:var(--gronn);color:white}
+@media(max-width:405px){.lopverktoy{gap:0 .9rem;font-size:.91rem}}
+@media print{.tiltopp,.lopverktoy,.delstatus{display:none}}

@@ -1,0 +1,33 @@
+---
+import data from '../innhold/lop.json'
+import {dato,safeMedia} from './season.mjs'
+const {plan=false}=Astro.props
+const base=import.meta.env.BASE_URL
+const live=Astro.site.hostname==='www.morothon.no'
+const abs=path=>new URL(base+path,Astro.site).href
+const a=data.arrangement
+const navn=a.navn+' '+a.dato.slice(0,4)
+const title=plan?'Min løpsplan · '+navn:navn+' · Terrengløp i Søgne'
+const description=plan?'Velg Kortmoro eller Langmoro, starttid og ønsket sluttid. Se forventede passeringstider, motbakker og drikkestasjoner.':
+ navn+' går fra '+a.sted+' '+dato(a.dato,{dateStyle:'long'}).toLowerCase()+'. Finn løypekart, starttider, priser og påmelding.'
+const url=abs(plan?'lopsplan/':'')
+const photo=safeMedia(data.forside.bilde)
+const image=abs(photo||'bilder/loper.webp')
+const event={'@context':'https://schema.org','@type':'SportsEvent',name:navn,url,description,image:[image],startDate:a.dato,
+ location:{'@type':'Place',name:a.sted,address:{'@type':'PostalAddress',addressLocality:'Søgne',addressCountry:'NO'}},
+ organizer:[{'@type':'SportsOrganization',name:'Søgne Friidrett',url:data.lenker.klubb},{'@type':'SportsOrganization',name:'Søgne Skiklubb',url:data.lenker.skiklubb}]}
+---
+<title>{title}</title>
+<meta name="description" content={description}/>
+{!live&&<meta name="robots" content="noindex,nofollow,noarchive"/>}
+<link rel="canonical" href={url}/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="nb_NO"/>
+<meta property="og:site_name" content={a.navn}/>
+<meta property="og:title" content={title}/>
+<meta property="og:url" content={url}/>
+<meta property="og:description" content={description}/>
+<meta property="og:image" content={image}/>
+<meta property="og:image:alt" content={photo?data.forside.bildetekst:a.navn}/>
+<meta name="twitter:card" content="summary_large_image"/>
+{!plan&&<script type="application/ld+json" set:html={JSON.stringify(event).replaceAll('<','\\u003c')}/>}

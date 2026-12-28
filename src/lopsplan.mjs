@@ -1,3 +1,5 @@
+import {planvalg} from './planvalg.mjs'
+import {dato} from './season.mjs'
 import {iLoype,km,total} from './punkter.mjs'
 import {passering,verdi,klokke,varighet} from './planmodell.mjs'
 import hoyder from '../innhold/stigning.json' with {type:'json'}
@@ -8,6 +10,24 @@ const press=(s,val)=>$(s).setAttribute('aria-pressed',String(val))
 const bind=(s,f)=>$(s).addEventListener('click',f)
 
 function startPlan(oppsett){
+ if(new URLSearchParams(location.search).get('utkast')==='1'){
+  try{
+   const d=JSON.parse(localStorage.getItem('morothon:utkast:v1'))
+   const v=d&&planvalg(d)
+   if(v){
+    const a=d.arrangement
+    document.querySelector('.eyebrow').textContent='Utkast · '+a.sted+' · '+dato(a.dato,{dateStyle:'long'})
+    document.title='Min løpsplan · Utkast '+a.dato.slice(0,4)
+    oppsett.dataset.valg=JSON.stringify(v);oppsett.dataset.sted=a.sted
+    oppsett.dataset.base+='?utkast=1'
+    document.querySelector('.brand').href=oppsett.dataset.base
+    for(const id of ['kort','lang']){
+     const b=document.createElement('b');b.textContent=v[id].navn
+     $(id).replaceChildren(v[id].distanse+' ',b)
+    }
+   }
+  }catch{document.querySelector('.eyebrow').textContent='Kunne ikke lese utkastet. Viser gjeldende løpsplan.'}
+ }
  const valg=JSON.parse(oppsett.dataset.valg)
  const maal=oppsett.dataset.sted
  const routes={}

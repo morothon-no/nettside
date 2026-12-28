@@ -1,6 +1,7 @@
 import {aktivtKart,detaljkart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
 import {render} from './visning.mjs'
+import {kalender} from './kalender.mjs'
 const base=import.meta.env.BASE_URL
 const root=document.getElementById('side')
 const draft=new URLSearchParams(location.search).get('utkast')==='1'
@@ -10,20 +11,50 @@ const renderScreen=()=>{
   try {
     const pending=JSON.parse(localStorage.getItem('morothon:utkast:v1')||'null')
     if(pending){data=pending;notice='Forhåndsvisning av lokalt utkast'}
-    else notice='Ingen lokal kladd. Viser testsiden.'
-  }catch{notice='Kunne ikke lese kladden. Viser testsiden.'}
+    else notice='Ingen lokal kladd. Viser nettsiden.'
+  }catch{notice='Kunne ikke lese kladden. Viser nettsiden.'}
  }
  try{
    const markup=render(data,base)
    if(root.innerHTML!==markup)root.innerHTML=markup
  }catch{
-   root.innerHTML=render(source,base)
-   notice='Ufullstendig kladd. Viser testsiden.'
+   data=source;root.innerHTML=render(source,base)
+   notice='Ufullstendig kladd. Viser nettsiden.'
+ }
+ if(draft)for(const a of root.querySelectorAll('a')){
+   if(a.pathname===base+'lopsplan/'&&a.origin===location.origin){
+     const link=new URL(a.href);link.searchParams.set('utkast','1');a.href=link.href
+   }
  }
  if(notice){
    const note=document.createElement('div');note.textContent=notice;note.className='preview'
    root.prepend(note)
  }
+ const url=new URL(base,location.origin).href
+ const del=document.querySelector('#del-lop')
+ const melding=document.querySelector('.delstatus')
+ const title=data.arrangement.navn+' '+data.arrangement.dato.slice(0,4)
+ del.hidden=false
+ del.onclick=async()=>{
+   melding.replaceChildren()
+   if(navigator.share){
+     try{await navigator.share({title,text:title,url});return}
+     catch(e){if(e.name==='AbortError')return}
+   }
+   try{
+     await navigator.clipboard.writeText(url)
+     melding.textContent='Lenken er kopiert.'
+   }catch{
+     const felt=document.createElement('input')
+     felt.readOnly=true;felt.value=url;felt.setAttribute('aria-label','Lenke til Morothon')
+     melding.append('Kopier lenken ',felt);felt.select()
+   }
+ }
+ const fil=document.querySelector('.lopverktoy a')
+ if(draft&&fil)fil.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(kalender(data,url+'#lopsdagen'))
+ const opp=document.querySelector('.tiltopp')
+ window.onscroll=()=>{opp.hidden=window.scrollY<window.innerHeight*.85}
+ window.onscroll()
  const menu=document.querySelector('#meny'), toggle=document.querySelector('.menyknapp')
  const setMenu=open=>{
    menu.classList.toggle('vis',open)
@@ -54,7 +85,12 @@ const renderScreen=()=>{
  }
  function route(initial){
   const id=location.hash.slice(1)
-  if(id==='loypekart'&&kart){
+  if(id==='stafett'){
+    if(initial)choose('kort')
+    const faq=document.getElementById(id)
+    if(faq)faq.open=true
+    ;(faq||document.getElementById('praktisk')).scrollIntoView({behavior:'instant'})
+  }else if(id==='loypekart'&&kart){
     if(initial||kart.hidden)choose('kort')
     visKart('begge')
     kart.scrollIntoView({behavior:'instant',block:'center'})

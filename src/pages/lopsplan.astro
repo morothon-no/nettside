@@ -1,4 +1,5 @@
 ---
+import Metadata from '../Metadata.astro'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/barlow-condensed/latin-700-italic.css'
 import '../ordmerke.css'
@@ -15,9 +16,8 @@ const valg=planvalg(data)
 <head>
  <meta charset="utf-8"/>
  <meta name="viewport" content="width=device-width,initial-scale=1"/>
- <meta name="robots" content="noindex,nofollow,noarchive"/>
+ <Metadata plan/>
  <meta name="theme-color" content="#031e22"/>
- <title>Min løpsplan · {data.arrangement.navn} {data.arrangement.dato.slice(0,4)}</title>
  <link rel="icon" type="image/webp" href={base+'bilder/loper.webp'}/>
 </head>
 <body style={'--skog:url('+base+'bilder/skog.webp)'}>

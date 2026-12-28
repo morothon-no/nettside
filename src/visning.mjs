@@ -10,6 +10,8 @@ export const esc=v=>String(v??'').replace(/[&<>"']/g,x=>escapeMap[x])
 const stedsnavn=v=>esc(v).replace(/^(s)(ø)(?=gne$)/iu,'$1<span class="sogne-o">$2</span>')
 export const ordmerke=(base,til="#topp")=>`<a class="brand" href="${til}" aria-label="Søgne Morothon, til toppen"><img width="56" height="60" src="${base}bilder/loper.webp" alt=""><span>${stedsnavn('Søgne')}<b>Morothon</b></span></a>`
 const paths={
+ del:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
+ opp:'<path d="M12 20V4m-7 7 7-7 7 7"/>',
  kalender:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h.1m3.9 0h.1m3.9 0h.1"/>',
  sted:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>',
  meny:'<path d="M3 5h18M3 12h18M3 19h13"/>',
@@ -66,6 +68,11 @@ export function render(d,base,today=osloDate()){
  const parkering=visParkering(oppmote,base,esc)
  const program=`<section class="program inn" id="lopsdagen">
   <div><div class="etikett">${esc(date)}</div><h2>Løpsdagen</h2><p class="lead">Start og mål på <a href="${url(l.kart)}">${esc(a.sted)}</a>.</p>
+  <div class="lopverktoy">
+    ${phase!=='etter'?`<a href="${base}morothon.ics" download="Morothon-${year}.ics">${ic('kalender')} Legg i kalender</a>`:''}
+    <button type="button" id="del-lop" hidden>${ic('del')} Del Morothon</button>
+  </div>
+  <div class="delstatus" role="status"></div>
   ${oppmote.startnummer?`<h3>Startnummer</h3><p class="beskjed">${esc(oppmote.startnummer)}</p>`:''}
   ${oppmote.garderober?`<h3>Garderober og dusj</h3><p class="beskjed">${esc(oppmote.garderober)}</p>`:''}
   <div class="linjer">${parkering?`<a href="#parkering">${ic('kart')} Parkering på Tangvall</a>`:''}${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
@@ -102,7 +109,7 @@ export function render(d,base,today=osloDate()){
  ${open?`<a class="knapp mork" href="${url(l.paamelding)}">Påmelding hos EQ Timing</a>`:phase==='for'&&a.paameldingFra>today?`<p>Påmeldingen åpner ${dato(a.paameldingFra)}.</p>`:!l.paamelding&&today<=a.paameldingTil&&phase!=='etter'?`<p>Mer informasjon om påmelding kommer.</p>`:`<p>Påmeldingen er stengt.</p>`}</div>
  <div id="praktisk"><div class="etikett">Spørsmål og svar</div><h2>Praktisk info</h2>
  ${oppmote.startnummer||oppmote.garderober||parkering?`<div class="linjer snarveier">${oppmote.startnummer?'<a href="#lopsdagen">Startnummer</a>':''}${oppmote.garderober?'<a href="#lopsdagen">Garderober</a>':''}${parkering?'<a href="#parkering">Parkering</a>':''}</div>`:''}
- ${(d.praktisk||[]).map(item=>`<details><summary>${esc(item.sporsmal)}${ic('pluss')}</summary><p>${esc(item.svar)}</p></details>`).join('')}</div>
+ ${(d.praktisk||[]).map((item,i)=>`<details${i===d.praktisk.findIndex(x=>/stafett/i.test(x.sporsmal))?' id="stafett"':''}><summary>${esc(item.sporsmal)}${ic('pluss')}</summary><p>${esc(item.svar)}</p></details>`).join('')}</div>
  </div></section>
  ${phase==='etter'?'':history}
  ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
@@ -120,7 +127,8 @@ export function render(d,base,today=osloDate()){
  </main>
  <footer id="kontakt"><div class="inn bunn">${logo}<div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${url(k.url)}">${esc(k.navn)}</a>`).join('')}</div>
  <div><h3>Arrangører</h3><a href="${url(l.klubb)}">Søgne Friidrett</a><a href="${url(l.skiklubb)}">Søgne Skiklubb</a></div></div>
- <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><a href="${base}admin/">For arrangører</a></div></footer>`
+ <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><a href="${base}admin/">For arrangører</a></div></footer>
+ <a class="tiltopp" href="#topp" aria-label="Til toppen" title="Til toppen" hidden>${ic('opp')}</a>`
 }
 function panel(r,d,open,file,today,samkart,base,plan){
  const l=d.lenker, f=d.forside

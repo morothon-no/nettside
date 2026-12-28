@@ -1,0 +1,38 @@
+---
+import '@fontsource-variable/dm-sans'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '../ordmerke.css'
+import './site.css'
+import {ordmerke} from '../visning.mjs'
+const base=import.meta.env.BASE_URL
+---
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Siden finnes ikke · Søgne Morothon</title>
+</head>
+<body>
+<header><div class="inn topp"><Fragment set:html={ordmerke(base,base)}/></div></header>
+<main class="inn">
+ <div class="etikett">Feil 404</div>
+ <h1>Siden finnes ikke</h1>
+ <p>Lenken kan være gammel. Her finner du årets løyper, løpsdagen og resultatene fra tidligere år.</p>
+ <div class="knapper">
+ <a class="knapp" href={base}>Til forsiden</a>
+ <a class="knapp ramme" href={base+'#loyper'}>Løyper</a>
+ <a class="knapp ramme" href={base+'#lopsdagen'}>Løpsdagen</a>
+ <a class="knapp ramme" href={base+'#historikk'}>Resultater</a>
+ </div>
+</main>
+</body>
+</html>
+<style>
+body{background:var(--natt);color:white}
+main{padding:12vh 0}
+h1{font-size:clamp(3rem,8vw,7rem);max-width:none;line-height:1}
+.etikett{color:white}
+p{font-size:1.15rem;max-width:48ch;margin-bottom:2rem}
+</style>
