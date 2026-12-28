@@ -155,3 +155,20 @@ test('Bilder kan forstørres uten Facebook og fjernes i admin',()=>{
  a.galleri=[];a.lenker.album=''
  assert(!render(a,'/').includes('#bilder'))
 })
+
+test('Kortmoro følger Langmoro fra stadion frem til felles kartpunkt',()=>{
+ const {kort,lang}=ruter
+ const k=kort.meters.indexOf(755),l=lang.meters.indexOf(805)
+ assert(k>0 && l>0)
+ const start=(r,i)=>r.path.slice(1).split(' ').slice(0,i+1)
+ assert.deepEqual(kort.start,lang.start)
+ assert.deepEqual(start(kort,k),start(lang,l))
+ assert.deepEqual(posisjon('kort',755),[360.3,614.1])
+ for(let m=0;m<=755;m+=5){
+  const [x,y]=posisjon('kort',m)
+  const [u,v]=posisjon('lang',m*805/755)
+  assert(Math.hypot(x-u,y-v)*ruter.metersPerUnit<1,'Mer enn én meters avvik ved '+m+' m')
+ }
+ assert.deepEqual(posisjon('kort',852),[357.6,604.2])
+ assert.equal(total('kort'),10800)
+})

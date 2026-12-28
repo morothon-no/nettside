@@ -3,7 +3,7 @@ import {kobleProfil} from './folg.mjs'
 // Begge rutene er projisert på det samme rutenettet. Koordinatene er i innhold/ruter.json.
 export function tegnKart(ruter,lop,esc,merknad){
  const navn=id=>esc(lop.find(l=>l.id===id)?.distanse)
- const [bx,by]=ruter.kort.start.map((v,i)=>Math.round((v+ruter.lang.start[i])/2))
+ const [bx,by]=ruter.lang.start
  const strek=(500/ruter.metersPerUnit).toFixed(2)
  return `<figure class="samkart" id="loypekart" data-spor="begge" aria-label="Kortmoro og Langmoro i samme kart">
   <div class="kartflate">
