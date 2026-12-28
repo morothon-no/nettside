@@ -4,6 +4,8 @@ import {season,osloDate,dato,safeLink,safeMedia,currentPrice} from './season.mjs
 import ruter from '../innhold/ruter.json' with {type:'json'}
 const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
 export const esc=v=>String(v??'').replace(/[&<>"']/g,x=>escapeMap[x])
+// Bare stedsnavnet i ordmerket får optisk justering i Barlow Condensed.
+const stedsnavn=v=>esc(v).replace(/^(s)(ø)(?=gne$)/iu,'$1<span class="sogne-o">$2</span>')
 const paths={
  kalender:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h.1m3.9 0h.1m3.9 0h.1"/>',
  sted:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>',
@@ -27,9 +29,9 @@ export function render(d,base,today=osloDate()){
  const {phase,open,top,main}=season(d,today)
  const file=s=>esc(base+safeMedia(s))
  const date=dato(a.dato,{dateStyle:'full'}), year=esc(a.dato.slice(0,4))
- const logo=`<a class="brand" href="#topp" aria-label="Søgne Morothon, til toppen"><img width="56" height="60" src="${base}bilder/loper.webp" alt=""><span>Søgne<b>Morothon</b></span></a>`
+ const logo=`<a class="brand" href="#topp" aria-label="Søgne Morothon, til toppen"><img width="56" height="60" src="${base}bilder/loper.webp" alt=""><span>${stedsnavn('Søgne')}<b>Morothon</b></span></a>`
  const heroName=a.navn.trim().split(/\s+/)
- const title=heroName.length===1?esc(a.navn):`<span>${esc(heroName.slice(0,-1).join(' '))}</span> ${esc(heroName.at(-1))}`
+ const title=heroName.length===1?esc(a.navn):`<span>${stedsnavn(heroName.slice(0,-1).join(' '))}</span> ${esc(heroName.at(-1))}`
  const under=phase==='etter'?'Takk for turen gjennom Søgneskogene!':phase==='lopsdag'?'Vi ses på startstreken i dag!':esc(f.slagord)
  const bilder=(d.galleri||[]).filter(b=>safeMedia(b.bilde).startsWith('bilder/'))
  const album=url(l.album)
@@ -69,7 +71,7 @@ export function render(d,base,today=osloDate()){
  <main id="innhold">
  ${f.melding?`<aside class="melding"><div class="inn">${esc(f.melding)}</div></aside>`:''}
  <section class="helt${foto?'':' utenfoto'}">${motiv}
- <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1>${title}</h1>
+ <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1 aria-label="${esc(a.navn)}">${title}</h1>
  <p class="slag">${under}</p>
  <div class="fakta"><span>${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></span><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a></div>
  <div class="knapper"><a class="knapp" href="${anchor(main[1])}">${esc(main[0])}</a><a class="knapp ramme" href="${early&&l.startliste?url(l.startliste):url(l.historikk)}">${early&&l.startliste?'Se startlisten':'Finn min historie'}</a></div></div></section>
