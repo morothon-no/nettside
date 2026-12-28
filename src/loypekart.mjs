@@ -1,3 +1,5 @@
+import {kartpunkter,symbol,knapp,iLoype,punkter,beskriv} from './punkter.mjs'
+import {kobleProfil} from './folg.mjs'
 // Begge rutene er projisert på det samme rutenettet. Koordinatene er i innhold/ruter.json.
 export function tegnKart(ruter,lop,esc,merknad){
  const navn=id=>esc(lop.find(l=>l.id===id)?.distanse)
@@ -14,7 +16,7 @@ export function tegnKart(ruter,lop,esc,merknad){
     <button type="button" class="stor" aria-label="Forstørr løypekartet" title="Forstørr løypekartet"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
    </div>
    <div class="kartvindu">
-    <svg class="spor" viewBox="-65 -4 530 748" role="img" aria-label="Langmoro går lenger nord enn Kortmoro. Begge har start og mål på Søgne stadion.">
+    <svg class="spor" viewBox="-65 -4 530 748" role="group" aria-label="Langmoro går lenger nord enn Kortmoro. Begge har start og mål på Søgne stadion.">
      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path class="langlinje" stroke="#1ff5e7" stroke-width="11" d="${ruter.lang.path}"/>
       <path class="kortkant" stroke="#032126" stroke-width="8" d="${ruter.kort.path}"/>
@@ -23,12 +25,28 @@ export function tegnKart(ruter,lop,esc,merknad){
      <g fill="white" font-size="23" font-weight="700" text-anchor="middle">
       <circle cx="${bx}" cy="${by}" r="11" stroke="#031e22" stroke-width="4"/>
       <text x="${bx-5}" y="${by+45}">Søgne stadion</text>
-      <g fill="#c4dbdb" font-size="20"><path d="M397 39l-11 32 11-5 11 5Z"/><text x="397" y="95">N</text>
-       <path d="M-21 706v7h${strek}v-7" stroke="currentColor" stroke-width="3" fill="none"/>
+      <g class="nord" fill="#c4dbdb" font-size="20"><path d="M397 39l-11 32 11-5 11 5Z"/><text x="397" y="95">N</text>
+       </g><g fill="#c4dbdb" font-size="20"><path d="M-21 706v7h${strek}v-7" stroke="currentColor" stroke-width="3" fill="none"/>
        <text x="6" y="692">500 m</text>
       </g>
      </g>
+     ${kartpunkter()}
+     <g class="posisjon" pointer-events="none" aria-hidden="true" transform="translate(${bx} ${by})">
+      <circle r="22" fill="#ff603c" opacity=".32"/><circle r="11" fill="#ff603c" stroke="white" stroke-width="4"/>
+     </g>
     </svg>
+   </div>
+   <div class="forklaring">${[['vann','Drikkestasjon'],['fjell','Løypetopp']].map(([t,n])=>`<span><svg class="${t}" viewBox="-15 -15 30 30" aria-hidden="true">${symbol(t)}</svg>${n}</span>`).join('')}</div>
+   <div class="avspiller">
+    <div class="statusrad"><strong class="folger">Kortmoro</strong><b class="kartstatus"></b></div>
+    <div class="spillerad">
+     <button class="spill" type="button" aria-label="Spill av Kortmoro">▶</button>
+     <div class="miniprofil">
+      <svg aria-hidden="true" viewBox="0 0 500 100" preserveAspectRatio="none"><polygon class="minigraf"/></svg>
+      <input class="framdrift" type="range" min="0" step="1" value="0" aria-label="Følg løypa i kartet">
+     </div>
+    </div>
+    <div class="kartinfo"></div>
    </div>
   </div>
   <figcaption>${esc(merknad||'Veiledende løypespor fra '+ruter.kort.year+'.')}</figcaption>
@@ -38,8 +56,11 @@ export function tegnKart(ruter,lop,esc,merknad){
 export function aktivtKart(figur,velgDistanse){
  const valg=figur.querySelectorAll('[data-vis]'),linjer=figur.querySelector('.spor')
  const begge=linjer.getAttribute('aria-label')
+ const profil=kobleProfil(figur,velgDistanse)
  function velg(id){
   figur.dataset.spor=id
+  profil.velg(document.querySelector('.rute:not([hidden])')?.id)
+  linjer.setAttribute('viewBox',id==='kort'?'-29 270 468 466':'-65 -4 530 748')
   for(const b of valg)b.setAttribute('aria-pressed',String(b.dataset.vis===id))
   linjer.setAttribute('aria-label',id==='begge'?begge:(id==='kort'?'Kortmoro':'Langmoro')+' fra Søgne stadion og tilbake.')
  }
@@ -73,6 +94,7 @@ export function aktivtKart(figur,velgDistanse){
   dialog.append(flate,rad);figur.prepend(dialog)
   document.body.classList.add('stopp')
   dialog.onclose=()=>{
+   profil.stopp()
    nullstill();figur.prepend(flate);dialog.remove()
    figur.style.minHeight='';knapp.hidden=false;document.body.classList.remove('stopp')
    knapp.focus({preventScroll:true})
@@ -81,4 +103,23 @@ export function aktivtKart(figur,velgDistanse){
   dialog.showModal();lukk.focus({preventScroll:true})
  }
  return velg
+}
+
+export function detaljkart(box,img,id){
+ const ramme=document.createElement('div'),tekst=document.createElement('p')
+ ramme.className='papirkart'
+ ramme.append(img)
+ tekst.className='punktinfo'
+ tekst.setAttribute('role','status')
+ tekst.textContent='Trykk på et punkt for å se navn og avstand.'
+ for(const p of iLoype(id)){
+  ramme.insertAdjacentHTML('beforeend',knapp(p,id,...p.xy[id]))
+ }
+ ramme.onclick=e=>{
+  const valgt=e.target.closest('[data-punkt]')
+  if(!valgt)return
+  for(const b of ramme.querySelectorAll('button'))b.classList.toggle('valgt',b===valgt)
+  tekst.textContent=beskriv(punkter[valgt.dataset.punkt],id)
+ }
+ box.append(ramme,tekst)
 }

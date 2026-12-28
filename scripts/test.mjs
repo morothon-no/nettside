@@ -97,3 +97,61 @@ test('Redaktøren kan velge et eget bilde og oppgi fotograf',()=>{
  assert(bilde.includes('alt="To løpere på stien"'))
  assert(bilde.includes('Foto · Navn &amp; Avis'))
 })
+
+import {punkter,posisjon,hoyde,total,iLoype,beskriv} from '../src/punkter.mjs'
+import ruter from '../innhold/ruter.json' with {type:'json'}
+test('Samme avstand i kart og profil. To drikkestasjoner på kort og tre på lang',()=>{
+ for(const id of ['kort','lang']){
+  const r=ruter[id],sted=iLoype(id)
+  assert.equal(r.meters.length,r.path.split(' ').length)
+  assert.equal(total(id),Math.round(r.km*1000))
+  assert.equal(r.meters[0],0)
+  assert(r.meters.every((m,i)=>i===0||m>r.meters[i-1]))
+  assert.equal(sted.filter(p=>p.type==='vann').length,id==='kort'?2:3)
+  assert.equal(sted.length,id==='kort'?3:6)
+  assert.deepEqual(posisjon(id,0),r.start)
+  assert.deepEqual(posisjon(id,total(id)),r.end)
+  for(const p of sted){
+   assert(p[id]>0&&p[id]<total(id))
+   assert(p.xy[id].every(n=>n>=0&&n<=100))
+   assert(Number.isFinite(hoyde(id,p[id])))
+   assert(beskriv(p,id).includes(p.navn))
+   if(p.kort){
+    const [x,y]=posisjon('kort',p.kort),[u,v]=posisjon('lang',p.lang)
+    assert(Math.hypot(x-u,y-v)<2,p.navn)
+   }
+  }
+ }
+ assert.deepEqual(punkter.filter(p=>p.type==='fjell').map(p=>p.navn),['Lindåsen','Torjusheia','Lundeheia'])
+ for(const [p,x,y,z] of [[1,184,203,232],[3,136,336,203],[5,234,569,117]]){
+  const [u,v]=posisjon('lang',punkter[p].lang)
+  assert(Math.hypot(x-u,y-v)<1)
+  assert(Math.abs(z-hoyde('lang',punkter[p].lang))<3)
+ }
+})
+test('Bytte av kart eller GPX gir ikke gamle punkter på nye traseer',()=>{
+ const a=structuredClone(d)
+ const normal=render(a,'/')
+ assert.equal(normal.match(/class="pin /g)?.length,6)
+ assert.equal(normal.match(/class="merke /g)?.length,9)
+ assert.equal(normal.match(/data-kart="/g)?.length,2)
+ a.forside.kartKort='kart/ny.webp'
+ assert(!render(a,'/').includes('data-kart="kort"'))
+ a.forside.sporLang='kart/ny.gpx'
+ const ny=render(a,'/')
+ assert(!ny.includes('data-punkt='))
+ assert(!ny.includes('data-kart='))
+ assert(!ny.includes('Spill av'))
+})
+test('Bilder kan forstørres uten Facebook og fjernes i admin',()=>{
+ const a=structuredClone(d)
+ a.galleri=[{bilde:'bilder/lop.jpg',bildetekst:'To <løpere>',fotograf:'Navn & Navn'}]
+ a.lenker.album='https://www.facebook.com/morothon/photos'
+ const side=render(a,'/nettside/')
+ assert(side.includes('href="/nettside/bilder/lop.jpg"'))
+ assert(side.includes('To &lt;løpere&gt;'))
+ assert(side.includes('Navn &amp; Navn'))
+ assert(side.includes('href="'+a.lenker.album+'"'))
+ a.galleri=[];a.lenker.album=''
+ assert(!render(a,'/').includes('#bilder'))
+})

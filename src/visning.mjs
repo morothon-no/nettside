@@ -1,3 +1,4 @@
+import {profilpunkter} from './punkter.mjs'
 import {tegnKart} from './loypekart.mjs'
 import {season,osloDate,dato,safeLink,safeMedia,currentPrice} from './season.mjs'
 import ruter from '../innhold/ruter.json' with {type:'json'}
@@ -30,12 +31,28 @@ export function render(d,base,today=osloDate()){
  const heroName=a.navn.trim().split(/\s+/)
  const title=heroName.length===1?esc(a.navn):`<span>${esc(heroName.slice(0,-1).join(' '))}</span> ${esc(heroName.at(-1))}`
  const under=phase==='etter'?'Takk for turen gjennom Søgneskogene!':phase==='lopsdag'?'Vi ses på startstreken i dag!':esc(f.slagord)
- const submenu=`<a href="#loyper">Løyper</a><a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a><a href="#om">Om løpet</a>`
+ const bilder=(d.galleri||[]).filter(b=>safeMedia(b.bilde).startsWith('bilder/'))
+ const album=url(l.album)
+ const fellesFoto=bilder.length&&bilder.every(b=>b.fotograf===bilder[0].fotograf)?bilder[0].fotograf:''
+ const galleri=bilder.length||album?`<section class="inn galleri" id="bilder" aria-labelledby="galleritittel">
+  <div class="galleritopp"><h2 id="galleritittel">Bilder fra løpet</h2>
+   ${album?`<a href="${album}">${/https:\/\/(?:www\.)?facebook\.com\//i.test(album)?'Flere bilder på Facebook':'Åpne bildealbumet'} <span aria-hidden="true">↗</span></a>`:''}
+  </div>
+  ${bilder.length?`<div class="bilderad">${bilder.map(b=>{
+    const src=file(b.bilde),tekst=esc(b.bildetekst||'Løpsbilde fra Søgne Morothon')
+    return `<figure><a class="kartlenke" href="${src}" data-tekst="${tekst}" aria-label="Forstørr bildet. ${tekst}">
+     <img src="${src}" width="1536" height="2048" alt="${tekst}" loading="lazy" decoding="async">
+     <span aria-hidden="true">${ic('pluss')}</span></a>
+     ${!fellesFoto&&b.fotograf?`<figcaption>Foto · ${esc(b.fotograf)}</figcaption>`:''}</figure>`
+  }).join('')}</div>`:''}
+  ${fellesFoto?`<p>Foto · ${esc(fellesFoto)}</p>`:''}
+ </section>`:''
+ const submenu=`<a href="#loyper">Løyper</a><a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a>${galleri?'<a href="#bilder">Bilder</a>':''}<a href="#om">Om løpet</a>`
  const cta=`<a class="knapp" href="${anchor(top[1])}">${esc(top[0])}</a>`
  const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
  const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?'Ca. kl. '+esc(r.start.replace(/^ca\.\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
  const foto=safeMedia(f.bilde)
- const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" width="1536" height="1024">${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
+ const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" width="1536" height="2048">${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
  const program=`<section class="program inn" id="lopsdagen">
   <div><div class="etikett">${esc(date)}</div><h2>Løpsdagen</h2><p class="lead">Start og mål på ${esc(a.sted)}.</p><div class="linjer"><a href="${url(l.kart)}">${ic('sted')} Vis i kart</a>${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
   <div class="tidliste">${d.starttider.map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div>
@@ -73,6 +90,7 @@ export function render(d,base,today=osloDate()){
  </div></section>
  ${phase==='etter'?'':history}
  ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
+ ${galleri}
  <section class="inn om" id="om"><div><div class="etikett">Om løpet</div><h2>${esc(d.om.tittel)}</h2></div><div>${d.om.tekst.split(/\n\s*\n/).map(s=>`<p>${esc(s)}</p>`).join('')}</div></section>
  ${d.sponsorer?.length?`<section class="inn partnere"><h2 class="etikett">Våre samarbeidspartnere</h2><div>${d.sponsorer.map(s=>{const img=`<img src="${file(s.bilde)}" alt="${esc(s.navn)}" width="680" height="453" loading="lazy">`;return s.url?`<a href="${url(s.url)}">${img}</a>`:img}).join('')}</div></section>`:''}
  </main>
@@ -87,15 +105,19 @@ function panel(r,d,open,file,today,samkart){
  const map=f['kart'+name], track=f['spor'+name]
  const profile=safeMedia(track)==='kart/'+r.id+'.gpx'&&data?.profile?data:null
  const p=currentPrice(d,r.id,today)
- const maplink=map?`<a class="kartlenke" href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
+ const pinmap=profile&&safeMedia(map)==='kart/'+data.mapWebp
+ const maplink=map?`<a class="kartlenke" ${pinmap?'data-kart="'+r.id+'"':''} href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
  const short=profile?.km
  const pts=profile?.profile.map(([x,y])=>[+(x/short*500).toFixed(1),+(167-y/250*154).toFixed(1)].join(',')).join(' ')
- const graph=profile?`<div class="graf"><div class="graflabel"><b>Høydeprofil</b><span>${ic('topp')} Høyeste punkt ${profile.maxM} moh.</span></div>
+ const graph=profile?`<div class="graf"><div class="graflabel"><b>Høydeprofil</b><span>${ic('topp')} Topp ${profile.maxM} moh. · ca. ${profile.climbM} m opp</span></div>
+ <div class="diagram" ${samkart?'data-id="'+r.id+'"':''}>
  <svg role="img" aria-label="Høydeprofil for ${esc(r.navn)}, høyeste punkt ${profile.maxM} meter over havet" viewBox="0 0 500 170" preserveAspectRatio="none">
  <defs><linearGradient id="g${esc(r.id)}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#10c9ba" stop-opacity=".42"/><stop offset="1" stop-color="#10c9ba" stop-opacity=".06"/></linearGradient></defs>
  <path fill="none" stroke="#c4d9d5" stroke-dasharray="3 5" d="M0 44H500M0 105H500M0 167H500"/>
  <polygon fill="url(#g${esc(r.id)})" points="0,167 ${pts} 500,167"/><polyline stroke="#007b70" stroke-linejoin="round" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none" points="${pts}"/></svg>
- <div class="aksen"><span>Start</span><span>${(short/2).toLocaleString('nb-NO',{maximumFractionDigits:1})} km</span><span>Mål</span></div></div>`:map?`<a href="${file(map)}" class="kartlenke kartmini" data-tekst="Løypekart for ${esc(r.navn)}"><img src="${file(map)}" loading="lazy" alt="Åpne løypekart for ${esc(r.navn)}"></a>`:`<div class="barnmerke">${ic('barn')}<h3>Premie til alle barna</h3><p>Påmelding ved start og mål på ${esc(d.arrangement.sted)}.</p></div>`
+ ${samkart?profilpunkter(r.id)+'<span class="lodd"></span>':''}</div>
+ <div class="aksen"><span>Start</span><span>${(short/2).toLocaleString('nb-NO',{maximumFractionDigits:1})} km</span><span>Mål · ${short.toFixed(1).replace('.',',')} km</span></div>
+ ${samkart?'<div class="profilstatus"></div><p class="bruksinfo">Dra langs profilen eller trykk på et punkt for å følge løypa.</p>':''}</div>`:map?`<a href="${file(map)}" class="kartlenke kartmini" data-tekst="Løypekart for ${esc(r.navn)}"><img src="${file(map)}" loading="lazy" alt="Åpne løypekart for ${esc(r.navn)}"></a>`:`<div class="barnmerke">${ic('barn')}<h3>Premie til alle barna</h3><p>Påmelding ved start og mål på ${esc(d.arrangement.sted)}.</p></div>`
  return `<article class="rute" id="${esc(r.id)}" aria-label="${esc(r.navn)}"><div class="ruteinfo">
  <div class="etikett">${esc(r.distanse)} · ${esc(r.alder||'Terrengløp')}</div>
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>

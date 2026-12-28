@@ -16,22 +16,23 @@
     "lisens": "https://www.friidrett.no/lisens/",
     "kart": "https://www.google.com/maps/search/?api=1&query=S%C3%B8gne%20stadion%2C%20S%C3%B8gne%2C%20Norge",
     "facebook": "https://www.facebook.com/morothon",
+    "album": "https://www.facebook.com/morothon/photos",
     "klubb": "https://sogneil.no/friidrett",
     "skiklubb": "https://www.sogne-skiklubb.no/"
   },
   "forside": {
     "slagord": "Motbakker, moro og mestring.",
-    "bilde": "",
-    "bildetekst": "",
+    "bilde": "bilder/sti-2026.jpg",
+    "bildetekst": "Løpere på vei ned en lyngkledd sti under Søgne Morothon 2026.",
     "fase": "auto",
     "melding": "",
-    "karttekst": "Kartene er veiledende. GPS-sporene og høydeprofilene for 10 og 20 km bygger på turer fra 2023.",
+    "karttekst": "Avstander og høyder følger GPS-spor fra 2023. Drikkestasjonene er anslått fra stafettkartene for 2026. Plasseringene kan endres.",
     "kartKort": "kart/kort.webp",
     "kartLang": "kart/lang.webp",
     "kartJunior": "kart/junior.jpg",
     "sporKort": "kart/kort.gpx",
     "sporLang": "kart/lang.gpx",
-    "fotograf": ""
+    "fotograf": "Søgne Morothon · 2026"
   },
   "distanser": [
     {
@@ -162,6 +163,23 @@
     }
   ],
   "nyheter": [],
+  "galleri": [
+    {
+      "bilde": "bilder/skog-2026.jpg",
+      "bildetekst": "En smilende løper på en solbelyst skogssti.",
+      "fotograf": "Søgne Morothon · 2026"
+    },
+    {
+      "bilde": "bilder/hund-2026.jpg",
+      "bildetekst": "Løper med hund langs veien mellom skog og svaberg.",
+      "fotograf": "Søgne Morothon · 2026"
+    },
+    {
+      "bilde": "bilder/motlys-2026.jpg",
+      "bildetekst": "Løper med armene ut til siden i en bratt utforkneik i motlys.",
+      "fotograf": "Søgne Morothon · 2026"
+    }
+  ],
   "sponsorer": [
     {
       "navn": "Repstad Eiendom",

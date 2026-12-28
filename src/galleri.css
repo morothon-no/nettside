@@ -1,0 +1,20 @@
+.helt .foto{object-position:50% 47%}
+.galleri{padding-top:clamp(2.6rem,5vw,5rem)}
+.galleritopp{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem 2rem;margin-bottom:1.45rem}
+.galleritopp a{color:var(--gronn);font-weight:700;font-size:1.05rem}
+.galleritopp span{display:inline-block;margin-left:.15rem}
+.bilderad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(28%,24rem),1fr));gap:clamp(.7rem,1.5vw,1.35rem)}
+.bilderad .kartlenke{display:block;position:relative;overflow:hidden;border-radius:10px;background:var(--papir);cursor:zoom-in}
+.bilderad img{display:block;width:100%;height:auto;aspect-ratio:1;max-height:32rem;object-fit:cover}
+.bilderad span{position:absolute;bottom:.75rem;right:.75rem;display:grid;place-items:center;background:#031e22db;color:white;border-radius:50%;width:2.3rem;height:2.3rem}
+.bilderad a:is(:hover,:focus-visible) span{background:var(--mint);color:var(--natt)}
+.galleri p,.galleri figcaption{font-size:.9rem;color:var(--tekst);margin-top:.55rem}
+@media(min-width:901px) and (max-width:1160px){.hovedmeny{gap:1rem}}
+@media(max-width:700px){
+ .bilderad{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bilderad figure:first-child:nth-last-child(odd){grid-column:1/-1}
+ .bilderad figure:first-child:nth-last-child(odd) img{aspect-ratio:1.7;object-position:50% 56%}
+ .bilderad img{aspect-ratio:3/4}
+ .bilderad span{width:2rem;height:2rem;right:.5rem;bottom:.5rem}
+ .galleritopp{margin-bottom:1rem}
+}

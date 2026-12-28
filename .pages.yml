@@ -107,6 +107,10 @@ content:
             label: Morothon på Facebook
             type: string
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+          - name: album
+            label: Lenke til bildealbum
+            type: string
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: klubb
             label: Søgne Friidrett
             type: string
@@ -330,6 +334,25 @@ content:
             label: Lenke til mer informasjon
             type: string
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
+
+      - name: galleri
+        label: Bilder fra løpet
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{bildetekst}" }
+        fields:
+          - name: bilde
+            label: Løpsbilde
+            type: image
+            required: true
+            options: { media: bilder }
+          - name: bildetekst
+            label: Beskrivelse for skjermlesere
+            type: string
+            required: true
+          - name: fotograf
+            label: Fotograf eller bildekilde og år
+            type: string
 
       - name: sponsorer
         label: Sponsorer

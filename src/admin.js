@@ -12,6 +12,7 @@ const texts={
   priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
   praktisk:['Praktisk informasjon','Hjelp løperne med det de lurer på før start.','spørsmål'],
   nyheter:['Nyheter','Her kan du legge inn aktuelle beskjeder fra arrangørene.','nyhet'],
+  galleri:['Bilder fra løpet','Velg godkjente bilder. Du kan bytte rekkefølge eller fjerne bilder her. Legg inn albumadressen under Lenker.','bilde'],
   sponsorer:['Sponsorer','Velg en eksisterende logo eller angi filnavnet som skal brukes i Pages CMS.','sponsor'],
   om:['Om Morothon','Bruk en tom linje for å starte et nytt avsnitt.'],
   kontakt:['Kontakt','Legg inn lenker til de som kan svare på spørsmål.','kontaktlenke']
@@ -79,7 +80,7 @@ function field(group,f,row,index,update){
   let img;
   if(media){
     const list=$el('datalist');list.id=id+'-liste';control.setAttribute('list',list.id);
-    const files=new Set([...Object.values(original.forside),...(original.sponsorer||[]).map(s=>s.bilde)]);
+    const files=new Set([...Object.values(original.forside),...(original.galleri||[]).map(s=>s.bilde),...(original.sponsorer||[]).map(s=>s.bilde)]);
     for(const name of files)if(name&&!problem(f,name))list.append(new Option(name,name));
     wrap.append(list);
     if(!f.options.extensions?.includes('gpx')){
@@ -116,7 +117,7 @@ function choose(g,idx=-1,focus='',scroll=true){
     rows.forEach((row,i)=>{
       const details=$el('details'),summary=$el('summary');
       details.open=idx===i;
-      const update=()=>{summary.textContent=g.list.collapsible.summary.replace(/\{(\w+)\}/g,(_,k)=>row[k]??'').trim()||'Ny '+texts[g.name][2]};
+      const update=()=>{summary.textContent=g.list.collapsible.summary.replace(/\{(\w+)\}/g,(_,k)=>row[k]??'').trim()||(g.name==='galleri'?'Nytt bilde':'Ny '+texts[g.name][2])};
       update();details.append(summary,grid(row,i,update));
       const tools=$el('div','','tools');
       const move=to=>{rows.splice(to,0,...rows.splice(i,1));save();choose(g,to)};

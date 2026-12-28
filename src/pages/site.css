@@ -82,7 +82,7 @@ h1 span{color:white;display:block;font-size:.775em;line-height:.99}
 .graflabel b{font-size:1.2rem}
 .graflabel span,.aksen,.fint{color:var(--tekst);font-size:.93rem}
 .graflabel svg{color:var(--gronn);margin-right:.2rem}
-.graf>svg{display:block;width:100%;height:clamp(9rem,14vw,15rem)}
+.diagram>svg{display:block;width:100%;height:clamp(9rem,14vw,15rem)}
 .kartmini img{width:100%;height:240px;object-fit:contain}
 .fint{margin:.75rem 0 0;line-height:1.52}
 .barnmerke svg{width:62px;height:62px;color:var(--gronn)}
@@ -127,7 +127,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .fotnote{border-top:1px solid #345558;color:#b7d7d4;font-size:.9rem;padding:1.4rem 0}
 .kart{padding:0;border:0;border-radius:10px;max-width:94%;max-height:94dvh;overflow:auto}
 .kart::backdrop{background:#031e22de}
-.kart div{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:white;position:sticky;top:0;color:var(--gronn);padding:.65rem 1rem}
+.kart>div:first-child{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:white;position:sticky;top:0;color:var(--gronn);padding:.65rem 1rem}
 .kart .knapp{min-height:44px;padding:.6rem 1rem}
 .kart img{display:block;max-width:100%;max-height:calc(93dvh - 74px);object-fit:contain;margin:auto}
 .stopp{overflow:hidden}
@@ -159,7 +159,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .valg:nth-child(odd){border:0}
  .valg b{font-size:2.1rem}
  .infogrid,.program,.rute,.histGrid,.om{gap:2.5rem;grid-template-columns:1fr}
- .graf>svg{height:11rem}
+ .diagram>svg{height:11rem}
  .historie figure{max-width:490px;margin:auto}
  .om{gap:.7rem}
  .histGrid h2 br{display:none}.histGrid h2 em::before{content:' '}
@@ -216,7 +216,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 /* Felles kart i designforslagets farger */
 .medkart{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:7%;align-items:center;padding-block:clamp(3.2rem,4.4vw,5rem)}
 .medkart .rute{grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:0}
-.medkart .graf>svg{height:clamp(7.5rem,11vw,11.5rem)}
+.medkart .diagram>svg{height:clamp(7.5rem,11vw,11.5rem)}
 .medkart #kort .graf polygon{fill:#ffebbf}
 .medkart #kort .graf polyline{stroke:#995500}
 .medkart .bytt{font-size:.97rem}
@@ -241,7 +241,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .storkart::backdrop{background:#021517e8}
 .storkart .kartmeny{justify-content:center}
 .kartfot{padding:.5rem 1rem .75rem}
-.storkart .kartvindu{height:calc(95dvh - 134px);max-height:1100px}
+.storkart .kartvindu{height:clamp(230px,calc(95dvh - 302px),1100px)}
 .storkart .spor{height:100%}
 .zoomet .spor{width:200%;height:auto;min-height:180%}
 .verdi-kart{display:none}
@@ -253,7 +253,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 }
 @media(max-width:900px){
  .medkart{gap:2.5rem;grid-template-columns:minmax(0,1fr)}
- .medkart .graf>svg{height:9.5rem}
+ .medkart .diagram>svg{height:9.5rem}
  .medkart .samkart{width:min(100%,550px);margin:auto}
  .medkart .verdi-kart{display:inline-block;margin-right:1.5rem}
  .medkart .rute{gap:1.55rem}
@@ -261,7 +261,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 }
 @media(max-width:480px){
  .medkart{padding-block:2.6rem;gap:1.35rem}
- .medkart .graf>svg{height:7.4rem}
+ .medkart .diagram>svg{height:7.4rem}
  .kartmeny button{padding:.3rem .42rem}
  .kartmeny .stor{width:40px}
 }
@@ -283,4 +283,64 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .utenfoto .hero-inn{text-shadow:0 1px 8px #031e22}
  .utenfoto .knapp{text-shadow:none}
  .utenfoto .ramme{background:#031e22b3}
+}
+
+/* Punktene er knyttet til avstander i samme GPX-fil som profilen. */
+.samkart[data-spor=kort] :is(.kunlang,.nord){display:none}
+.vann{color:#0072c5}
+.fjell{color:#9e4905}
+.pin{cursor:pointer;touch-action:manipulation}
+.pin text{font-weight:740;font-size:23px;fill:#fff;stroke:#04252a;stroke-width:9px;paint-order:stroke;stroke-linejoin:round}
+.pin:is(.valgt,:focus-visible,:hover) .felt{stroke:#ff633c;stroke-width:6px}
+.pin:is(.valgt,:focus-visible,:hover) text{fill:#ffcf8f}
+.pin:focus-visible{outline:0}
+.forklaring,.forklaring span,.statusrad,.spillerad{display:flex;align-items:center}
+.forklaring{justify-content:center;gap:1.15rem;flex-wrap:wrap;font-size:.89rem;margin:.2rem 0 .8rem}
+.forklaring span{gap:.4rem}
+.forklaring svg{width:21px;height:21px;display:block;background:#fff;border-radius:50%}
+.avspiller{background:#0b3439;padding:.75rem 1.1rem .85rem;border-top:1px solid #37575a;--farge:#ffc74b}
+.samkart[data-aktiv=lang] .avspiller{--farge:#1ff5e7}
+.statusrad{justify-content:space-between;gap:.4rem;flex-wrap:wrap;line-height:1.35;font-size:.98rem}
+.folger{color:var(--farge)}
+.kartstatus{font-weight:580}
+.kartinfo{font-size:.9rem;color:#d3eceb;margin-top:.14rem}
+.spillerad{gap:1rem;margin:.4rem 0 .2rem}
+.spill{border:1px solid var(--farge);display:grid;place-content:center;width:44px;height:44px;color:var(--farge);font-weight:700;border-radius:50%;font-size:1.15rem}
+.spill:hover{background:var(--farge);color:#031e22}
+.miniprofil{position:relative;flex:1;height:48px;margin-right:10px}
+.miniprofil svg{position:absolute;inset:0;width:100%;height:37px;fill:var(--farge);opacity:.7}
+.miniprofil:before{content:'';position:absolute;bottom:9px;background:linear-gradient(to right,var(--farge) var(--x),#5c8084 var(--x));width:100%;height:3px}
+.framdrift{position:absolute;inset:0 -10px;margin:0;appearance:none;width:calc(100% + 20px);height:100%;background:none;cursor:ew-resize}
+.framdrift::-webkit-slider-thumb{appearance:none;transform:translateY(13px);width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 0 0 2px #033}
+.framdrift::-moz-range-thumb{transform:translateY(13px);width:20px;height:20px;background:white;border:0;border-radius:50%;box-shadow:0 0 0 2px #033}
+.diagram{position:relative}
+.diagram[data-id]{cursor:ew-resize;touch-action:pan-y;user-select:none;margin-top:1.1rem}
+.lodd{position:absolute;left:var(--x);height:100%;top:0;border-left:1.5px dashed #04252a;pointer-events:none}
+.lodd:before{content:'';width:11px;height:11px;border-radius:50%;position:absolute;left:-1px;top:var(--y);transform:translate(-50%,-50%);background:#ff603c;border:2px solid white;box-shadow:0 0 0 1px #092a2b}
+.merke{position:absolute;display:grid;place-content:center;transform:translate(-50%,-50%);width:40px;height:40px;z-index:1}
+.merke svg{width:26px;height:26px;border-radius:50%;background:white;border:2px solid currentColor;box-shadow:0 1px 4px #14262130;display:block}
+.merke:is(:hover,:focus-visible,.valgt) svg{box-shadow:0 0 0 3px #ff7043}
+.profilstatus{margin-top:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bruksinfo{font-size:.93rem;color:var(--tekst);margin-top:.18rem}
+.kart .papirkart{position:relative;margin:auto;width:fit-content;max-width:100%}
+.kart .papirkart img{max-height:calc(93dvh - 144px);min-height:0}
+.papirkart .merke svg{width:29px;height:29px}
+.punktinfo{font-weight:670;color:var(--hav);text-align:center;padding:.7rem .75rem;max-width:95vw}
+@media(max-width:480px){
+ .avspiller{padding:.7rem .8rem}
+ .statusrad,.kartinfo,.forklaring,.profilstatus{font-size:.85rem}
+ .forklaring{gap:.85rem}
+ .diagram .merke svg{width:23px;height:23px}
+ .diagram .merke{width:31px;height:31px}
+ .kartinfo{min-height:1.4em}
+ .statusrad{align-items:flex-start;flex-wrap:nowrap}
+ .kartstatus{text-align:right}
+ .graflabel span .ikon{width:17px}
+ .papirkart .merke svg{width:24px;height:24px}
+ .graflabel span{font-size:.84rem}
+}
+@media(max-height:520px){
+ .kart .papirkart img{max-height:none}
+ .storkart .kartvindu{height:65dvh}
+ .storkart .kartfot{position:sticky;bottom:0;background:#04252a}
 }

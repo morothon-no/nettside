@@ -1,4 +1,4 @@
-import {aktivtKart} from './loypekart.mjs'
+import {aktivtKart,detaljkart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
 import {render} from './visning.mjs'
 const base=import.meta.env.BASE_URL
@@ -78,7 +78,9 @@ const renderScreen=()=>{
    const open=document.createElement('a');open.textContent='Åpne i full størrelse';open.href=a.href;open.target='_blank';open.rel='noopener'
    const close=document.createElement('button');close.textContent='Lukk';close.className='knapp mork';close.onclick=()=>box.close()
    const bar=document.createElement('div');bar.append(open,close)
-   box.append(bar,img)
+   box.append(bar)
+   if(a.dataset.kart)detaljkart(box,img,a.dataset.kart)
+   else box.append(img)
    box.onclick=e=>{if(e.target===box)box.close()}
    box.addEventListener('close',()=>{box.remove();document.body.classList.remove('stopp');a.focus({preventScroll:true})})
    document.body.append(box);box.showModal();document.body.classList.add('stopp')
