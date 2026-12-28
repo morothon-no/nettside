@@ -49,7 +49,7 @@ export function tegnKart(ruter,lop,esc,merknad){
     <div class="kartinfo"></div>
    </div>
   </div>
-  <figcaption>${esc(merknad||'Veiledende løypespor fra '+ruter.kort.year+'.')}</figcaption>
+  <figcaption>${esc(merknad||'Veiledende løypespor for Kortmoro og Langmoro.')}</figcaption>
  </figure>`
 }
 

@@ -1,0 +1,193 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff5f3;color:#05252b;font:15px/1.45 "DM Sans Variable",system-ui,sans-serif;--mint:#22f1df;--teal:#006d64;--ink:#062b2f;--gold:#ffd47b;--line:#d2dfdc;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+
+button{font-weight:730;background:none;border:0;padding:0;min-height:44px}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ec841e;outline-offset:3px}
+h1,h2,h3,.display{font:italic 700 35px/.98 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.001em;margin:0}
+.wrap{width:min(1120px,93vw);margin:auto}
+
+header{background:#031e22;color:#fff}
+header .wrap,.line,.switch,.intro,.stat,.row{display:flex;align-items:center}
+header .wrap,.line,.intro,.stat{justify-content:space-between;gap:14px}
+
+header .wrap{min-height:68px}
+
+main{padding:24px 0 28px}
+.eyebrow,.label,.flag{font-size:11px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.eyebrow{color:var(--teal)}
+.intro{margin-bottom:20px;align-items:flex-end}
+h1{font-size:clamp(44px,4.7vw,68px);margin:5px 0 0}
+.print{border:1px solid #a4bcb8;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 15px;font-size:14px}
+.print:hover{background:white}
+svg.ico{width:19px;height:19px;vertical-align:middle;flex:none}
+
+.controls,.paper{background:white;border-radius:13px;border:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:1.65fr 1fr 1fr 1fr;gap:clamp(15px,2.8vw,42px);padding:16px 22px 19px;align-items:center}
+.label{display:block;margin-bottom:7px;color:#426064}
+.switch{padding:3px;border-radius:8px;background:#eef4f2;gap:3px}
+.switch button{flex:1;white-space:nowrap;border-radius:6px;font-size:14px}
+.switch button[aria-pressed=true]{background:var(--ink);color:white}
+.switch button[aria-pressed=false]:hover,.step button:hover{background:#dbe9e6}
+.step{display:flex;justify-content:space-between;align-items:center;gap:5px;border:1px solid #c6d9d6;border-radius:8px;padding:2px}
+.step button{width:44px;border-radius:6px;font-size:22px;font-weight:500}
+.step output{font-size:22px;font-weight:800}
+.goal{border-left:1px solid var(--line);padding-left:clamp(16px,2.8vw,42px)}
+.goal .display{display:block;color:var(--teal);font-size:43px;line-height:50px}
+.goal .label{white-space:nowrap}
+
+.cols{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;margin-top:18px;align-items:start}
+.graph{border-radius:13px;color:white;background:#05262b;overflow:hidden;min-width:0}
+.pad{padding:24px}
+.graph .pad:first-child{background:linear-gradient(160deg,#052629eb 15%,#01242898),var(--skog) center/cover}
+.flag{color:var(--mint)}
+.graph h2{font-size:36px;margin:6px 0}
+.sub{font-size:13px;color:#486369;margin:4px 0 0}
+.graph .sub{color:#b6cecd}
+.stat{margin-top:18px;align-items:flex-end}
+.display{font-size:32px}
+.stat .display{color:var(--mint);font-size:36px}
+.stat small{display:block;font-size:12px;color:#c3dbda;margin-top:2px}
+.chart{height:177px;position:relative;margin:16px 10px 0 33px}
+.chart svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart input{position:absolute;inset:0 -10px;width:calc(100% + 20px);height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.chart:focus-within{outline:2px dashed #ffe789;outline-offset:4px}
+
+.axis{position:absolute;font-size:11px;color:#c7dcda;white-space:nowrap;pointer-events:none}
+.y{right:calc(100% + 9px);transform:translateY(50%)}
+.x{top:calc(100% + 6px);transform:translateX(-50%)}
+.km{width:100%;border-radius:8px;display:flex;gap:12px;align-items:center;background:#10353a;padding:11px 14px;text-align:left;margin-top:37px;color:var(--gold);font-size:14px}
+.km .ico{width:29px;height:29px}
+.km i{flex:1;font-style:normal}
+.km small{color:#e8f2f0;font-weight:510;display:block;font-size:13px;margin-top:1px}
+.km:hover,.km[aria-pressed=true]{background:#244849;box-shadow:inset 0 0 0 1px #eabe69}
+.graph .bottom{background:#073338;padding:17px 24px;font-size:14px}
+.bottom .line{align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.bottom b{font-size:17px}
+.bottom strong{color:var(--mint)}
+.bottom p{margin:5px 0 0;color:#bed8d6}
+.paper{padding:24px;min-width:0}
+.paper h2{font-size:32px}
+.row{width:100%;gap:12px;border-bottom:1px solid #e2ece9;text-align:left;min-height:59px;padding:8px}
+.row:last-child{border:0}
+.row .icon{border-radius:50%;height:32px;width:32px;background:#eff5f3;display:grid;place-items:center;flex:none}
+.row .vann{background:#e1f1ff;color:#0360aa}
+.row .fjell{background:#fff1db;color:#93530a}
+.row .mål{background:#062d31;color:#61f6e9}
+.row .name{flex:1;font-size:15px;min-width:0}
+.row small{font-size:12px;font-weight:500;display:block;color:#4d6569}
+.row .when{font-size:17px;font-weight:830;text-align:right}
+.row[aria-pressed=true]{background:#e2faf5;border-radius:7px;box-shadow:inset 3px 0 var(--teal)}
+.row:hover{background:#eef6f5}
+.row:focus-visible{outline-offset:0}
+.row[aria-pressed=true] .when{color:var(--teal)}
+#rows{margin:13px -8px 0}
+.hint{font-size:13px;background:#fff1d2;padding:10px 14px;border-radius:8px;margin-top:10px}
+.note{color:#476366;font-size:13px;margin-top:16px}
+details{font-size:14px;margin-top:14px;color:#37595c}
+summary{font-weight:720;cursor:pointer;color:#0b5f59}
+details p{max-width:85ch}
+a{color:#006b61;text-underline-offset:3px}
+
+[hidden]{display:none!important}
+
+@media(max-width:980px){.cols{grid-template-columns:1fr 1fr;gap:12px}
+.pad,.paper{padding:18px}
+.controls{padding:13px;gap:14px}
+.goal{padding-left:15px}
+.switch button{font-size:13px}
+.goal .label{letter-spacing:.07em}
+.graph .bottom{padding:16px 18px}
+}
+
+@media(max-width:800px){.controls{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding:17px}
+.cols{grid-template-columns:1fr;margin-top:12px}
+.wrap{max-width:610px}
+.goal{border:0;padding:0}
+.goal .display{font-size:35px}
+.row{min-height:60px}
+.stat .display{font-size:33px}
+.intro{margin-bottom:14px}
+.print{padding:0 10px}
+.print span{display:none}
+.chart{height:143px}
+main{padding-top:19px}
+.eyebrow{font-size:10px}
+}
+
+@media(max-width:485px){.controls{grid-template-columns:1.23fr 1fr;padding:13px;gap:12px}
+.label{font-size:10px;letter-spacing:.06em}
+.switch b{display:block;font-size:11px;font-weight:550}
+.step output{font-size:20px}
+.step button{width:40px}
+.goal .display{font-size:34px}
+.pad,.paper{padding:16px}
+.wrap{width:calc(100% - 24px)}
+.stat .display{font-size:29px}
+.stat{margin-top:15px}
+.stat small{font-size:11px}
+.km{padding:10px;gap:9px}
+.km .ico{width:23px}
+.km small{font-size:12px}
+.graph h2{font-size:32px}
+.sub{font-size:12px}
+.eyebrow{letter-spacing:.06em}
+.row .name{font-size:14px}
+.row{gap:9px}
+.graph .bottom{padding:15px 16px}
+}
+
+@media(max-width:360px){.intro .eyebrow{max-width:18em}
+.flag{font-size:10px}
+.switch button{font-size:12px}
+.label{font-size:9px}
+.controls{gap:8px;padding:10px}
+.chart{height:127px}
+.intro h1{font-size:39px}
+.stat .display{font-size:25px}
+.step button{width:33px}
+.eyebrow{font-size:9px}
+.row .name{font-size:13px}
+.row small{font-size:11px}
+.row .icon{width:28px;height:28px}
+}
+
+@media print{@page{size:A4;margin:12mm}
+body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{width:100%;max-width:none}
+header,.print,details,.step button,.switch button[aria-pressed=false]{display:none}
+.cols{display:grid;grid-template-columns:1fr 1fr}
+.controls{grid-template-columns:1.6fr 1fr 1fr 1fr}
+.step{justify-content:center}
+.paper,.graph,.controls{break-inside:avoid}
+.row{min-height:53px}
+}
+
+header .wrap{min-height:80px}
+header a{color:white}
+.tilbake{font-weight:700;text-decoration:none;padding:12px 0}
+.tilbake:hover{text-decoration:underline}
+.step button:disabled{opacity:.4;cursor:default}
+#route{scroll-margin-top:1rem}
+@media(max-width:800px){
+ header .wrap{min-height:68px}
+ .brand img{width:2.15rem}
+ .brand{font-size:.93rem}
+ .brand b{font-size:1.5rem}
+ .tilbake{font-size:.88rem}
+}
+@media print{
+ .cols{grid-template-columns:1.14fr 1fr}
+ .step,.goal{padding:0}
+ .controls{gap:12px}
+ .switch b{display:block}
+ .cols .graph{align-self:start}
+ .row{padding-inline:3px;gap:6px}
+ .row .name{font-size:13px}
+ .pad,.paper{padding:14px}
+ .switch button[aria-pressed=true]{background:white;color:var(--ink)}
+ .stat .display{font-size:27px}
+ .stat small{font-size:10px}
+ .graph h2,.paper h2{font-size:30px}
+ .step output{font-size:19px}
+}

@@ -156,21 +156,22 @@ test('Bilder kan forstørres uten Facebook og fjernes i admin',()=>{
  assert(!render(a,'/').includes('#bilder'))
 })
 
-test('Kortmoro følger Langmoro fra stadion frem til felles kartpunkt',()=>{
- const {kort,lang}=ruter
- const k=kort.meters.indexOf(755),l=lang.meters.indexOf(805)
- assert(k>0 && l>0)
- const start=(r,i)=>r.path.slice(1).split(' ').slice(0,i+1)
- assert.deepEqual(kort.start,lang.start)
- assert.deepEqual(start(kort,k),start(lang,l))
- assert.deepEqual(posisjon('kort',755),[360.3,614.1])
- for(let m=0;m<=755;m+=5){
-  const [x,y]=posisjon('kort',m)
-  const [u,v]=posisjon('lang',m*805/755)
-  assert(Math.hypot(x-u,y-v)*ruter.metersPerUnit<1,'Mer enn én meters avvik ved '+m+' m')
- }
- assert.deepEqual(posisjon('kort',852),[357.6,604.2])
- assert.equal(total('kort'),10800)
+import {readFileSync} from 'node:fs'
+test('Begge GPX-filer og kartet går øst for kunstgressbanen fra felles start',()=>{
+ const gpx=id=>[...readFileSync('public/kart/'+id+'.gpx','utf8').matchAll(/<trkpt lat="([0-9.]+)" lon="([0-9.]+)">/g)].map(m=>m.slice(1).map(Number))
+ const kort=gpx('kort'),lang=gpx('lang')
+ const knekk=kort.findIndex(([lat])=>lat>58.10134)
+ assert(knekk>100)
+ assert.deepEqual(kort.slice(0,knekk),lang.slice(0,knekk))
+ const bane=kort.slice(0,knekk).filter(([lat])=>lat>=58.0993&&lat<=58.0999)
+ assert(bane.length>0&&bane.every(([,lon])=>lon>7.81123))
+ assert.deepEqual(ruter.kort.start,ruter.lang.start)
+ for(let m=0;m<=950;m+=5)assert.deepEqual(posisjon('kort',m),posisjon('lang',m))
+ assert.deepEqual(posisjon('kort',805),[360.3,614.1])
+ assert.equal(total('kort'),10917)
+ assert.equal(ruter.kort.climbM,358)
+ const [lat,lon]=kort.at(-1),[lat2,lon2]=lang.at(-1)
+ assert(Math.hypot((lat-lat2)*111400,(lon-lon2)*58900)<3)
 })
 
 test('Typografi for Søgne er avgrenset til ordmerket og bevarer hele navnet',()=>{
@@ -185,4 +186,87 @@ test('Typografi for Søgne er avgrenset til ordmerket og bevarer hele navnet',()
  const annet=render(a,'/')
  assert.equal(annet.match(/class="sogne-o"/g)?.length,2)
  assert(annet.includes('<h1 aria-label="Øvre &quot;Sør&quot; &lt;Løp&gt;">'))
+})
+
+test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
+ const a=structuredClone(d)
+ a.oppmote={startnummer:'Kvelden før & fra 08.30',garderober:'Dusj <ved start>',parkeringsinfo:'Se <skilt>',
+   kunstgress:'Ved banen',innfart:'Reis videre med buss',sentrum16:'Kort stopp A',sentrum8:'Kort stopp B'}
+ for(const dato of ['2027-06-01','2027-11-12','2027-11-13','2027-11-14']){
+  const html=render(a,'/nettside/',dato)
+  assert.equal(html.match(/id="parkering"/g)?.length,1)
+  assert.equal(html.match(/href="#parkering"/g)?.length,2)
+  const program=html.split('id="lopsdagen"')[1].split('</section>')[0]
+  assert(program.includes('Kvelden før &amp; fra 08.30'))
+  assert(program.includes('Dusj &lt;ved start&gt;'))
+  const kart=html.split('id="parkering"')[1].split('</section>')[0]
+  assert(kart.includes('Se &lt;skilt&gt;'))
+  assert(kart.includes('src="/nettside/kart/tangvall.svg"'))
+  for(const [id,sted] of Object.entries({kunstgress:'58.09884,7.81046',innfart:'58.098007,7.810442',sentrum16:'58.097354,7.811951',sentrum8:'58.098369,7.81327'})){
+   const lenker=[...kart.matchAll(/<a [^>]*data-plass="(\w+)"[^>]*>/g)].filter(m=>m[1]===id)
+   assert.equal(lenker.length,2,id)
+   assert(kart.includes(a.oppmote[id]))
+   for(const [tag] of lenker)assert(tag.includes('href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sted)+'"'),id)
+  }
+ }
+})
+
+test('Skjulte plasser, felles beskjed alene og eldre utkast gir ingen døde kartlenker',()=>{
+ const a=structuredClone(d)
+ a.oppmote={innfart:'  ',sentrum16:'',sentrum8:'Eneste åpne plass'}
+ const delvis=render(a,'/')
+ assert.deepEqual([...delvis.matchAll(/data-plass="(\w+)"/g)].map(m=>m[1]),['sentrum8','sentrum8'])
+ assert(delvis.includes('aria-label="4. Sentrumsveien 8 i Google Maps"'))
+ a.oppmote={parkeringsinfo:'Følg vaktene'}
+ const beskjed=render(a,'/')
+ assert(beskjed.includes('id="parkering"')&&beskjed.includes('Følg vaktene'))
+ assert(!beskjed.includes('tangvall.svg')&&!beskjed.includes('data-plass='))
+ delete a.oppmote
+ const gammel=render(a,'/')
+ assert(gammel.includes('id="lopsdagen"'))
+ assert(!gammel.includes('id="parkering"')&&!gammel.includes('href="#parkering"'))
+ assert(!gammel.includes('undefined'))
+})
+
+import stigning from '../innhold/stigning.json' with {type:'json'}
+import {passering,verdi,klokke,varighet} from '../src/planmodell.mjs'
+import {planvalg,starter} from '../src/planvalg.mjs'
+test('Løpsplanen bruker startene fra distansene og skjules ved nye GPX-filer',()=>{
+ const a=structuredClone(d)
+ for(const r of a.distanser)if(['kort','lang'].includes(r.id))r.start='09.00 eller 10.00'
+ a.forside.sporKort='kart/kort.gpx';a.forside.sporLang='kart/lang.gpx'
+ assert.deepEqual(planvalg(a).kort.tider,[540,600])
+ assert.deepEqual(starter('kl. 9.15 og 10:05'),[555,605])
+ assert.deepEqual(starter('Tid kommer'),[])
+ const html=render(a,'/nettside/')
+ for(const id of ['kort','lang'])assert(html.includes('href="/nettside/lopsplan/?loype='+id+'"'))
+ assert.equal(html.match(/href="\/nettside\/lopsplan\//g).length,3)
+ a.forside.sporKort='kart/neste.gpx'
+ assert.equal(planvalg(a),null)
+ assert(!render(a,'/nettside/').includes('lopsplan/'))
+})
+test('Løpsplanen følger høydeprofil, drikkestasjoner og mål helt til siste meter',()=>{
+ for(const id of ['kort','lang']){
+  const {pf,hi}=stigning[id],lengde=total(id),tid=id==='kort'?90:150
+  assert.equal(pf.at(-1)[0],lengde)
+  assert.equal(Math.round(pf.at(-1)[2]),ruter[id].climbM)
+  assert.equal(passering(pf,0,tid),0)
+  assert.equal(passering(pf,lengde,tid),tid)
+  assert.equal(verdi(pf,lengde,1),pf.at(-1)[1])
+  assert.equal(klokke(600+passering(pf,lengde,tid)),id==='kort'?'11.30':'12.30')
+  assert.equal(varighet(tid),id==='kort'?'1:30':'2:30')
+  assert(hi[0]>=0&&hi[0]+1000<=lengde)
+  assert(Math.abs(verdi(pf,hi[0]+1000,2)-verdi(pf,hi[0],2)-hi[1])<2)
+  let forrige=-1
+  for(const [m] of pf){
+   const t=passering(pf,m,tid)
+   assert(t>=forrige&&t<=tid)
+   forrige=t
+  }
+  for(const p of iLoype(id)){
+   const m=p[id]
+   assert(Math.abs(verdi(pf,m,1)-hoyde(id,m))<2)
+   assert(passering(pf,m,tid)>0&&passering(pf,m,tid)<tid)
+  }
+ }
 })

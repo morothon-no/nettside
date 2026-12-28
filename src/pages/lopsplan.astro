@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/dm-sans'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '../ordmerke.css'
+import '../lopsplan.css'
+import data from '../../innhold/lop.json'
+import {ordmerke} from '../visning.mjs'
+import {dato} from '../season.mjs'
+import {planvalg} from '../planvalg.mjs'
+const base=import.meta.env.BASE_URL
+const valg=planvalg(data)
+---
+<!doctype html>
+<html lang="nb">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <meta name="robots" content="noindex,nofollow,noarchive"/>
+ <meta name="theme-color" content="#031e22"/>
+ <title>Min løpsplan · {data.arrangement.navn} {data.arrangement.dato.slice(0,4)}</title>
+ <link rel="icon" type="image/webp" href={base+'bilder/loper.webp'}/>
+</head>
+<body style={'--skog:url('+base+'bilder/skog.webp)'}>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="vann" viewBox="0 0 24 24"><path d="M12 2Q5 10 5 14a7 7 0 0014 0Q19 10 12 2Z M9 14q0 3 3 3"/></symbol>
+<symbol id="fjell" viewBox="0 0 24 24"><path d="M1 19 9 4l5 9 3-5 6 11H1ZM6 10l3 2 2-2"/></symbol>
+<symbol id="mål" viewBox="0 0 24 24"><path d="M5 22V3m0 1q4-3 8-1t7-1v10q-3 3-7 1t-8 1"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+ <Fragment set:html={ordmerke(base,base)}/>
+ <a id="tilbake" class="tilbake" href={base+'#loyper'}>← Til løypene</a>
+</div></header>
+<main class="wrap" id="plan">
+ <div class="intro"><div><div class="eyebrow">{data.arrangement.sted} &nbsp; · &nbsp; {dato(data.arrangement.dato,{day:'numeric',month:'long',year:'numeric'})}</div>
+ <h1 aria-label="Min løpsplan">Min l<span class="sogne-o">ø</span>psplan</h1></div>
+ {valg && <button class="print" id="print" aria-label="Skriv ut løpsplanen" title="Skriv ut løpsplanen"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#printer"/></svg><span>Skriv ut</span></button>}</div>
+ {!valg ? <p>Vi oppdaterer løpsplanen. <a href={base+'#lopsdagen'}>Se løpsprogrammet</a></p> :
+ <div id="oppsett" data-valg={JSON.stringify(valg)} data-sted={data.arrangement.sted} data-base={base}>
+<div class="controls">
+<div><span class="label" id="distname">Distanse</span><div class="switch" role="group" aria-labelledby="distname"><button id="kort" aria-pressed="false">{valg.kort.distanse} <b>{valg.kort.navn}</b></button><button id="lang" aria-pressed="true">{valg.lang.distanse} <b>{valg.lang.navn}</b></button></div></div>
+<div><span class="label" id="startname">Start kl.</span><div class="switch" id="starter" role="group" aria-labelledby="startname"></div></div>
+<div><span class="label">Sluttid (t:min)</span><div class="step"><button id="minus" aria-label="Fem minutter raskere">−</button><output id="goal" aria-label="Ønsket sluttid">2:30</output><button id="plus" aria-label="Fem minutter saktere">+</button></div></div>
+<div class="goal"><span class="label">I mål ca. kl.</span><strong class="display" id="finish" aria-live="polite">12.30</strong></div>
+</div><div hidden id="hint" class="hint">Regner du med å bruke over 3–3,5 timer? Vi anbefaler tidlig start kl. <span id="tidlig"></span>.</div>
+<div class="cols">
+<section class="graph"><div class="pad">
+<div class="flag" id="route">Langmoro</div><h2>Hvor er bakkene?</h2><p class="sub">Dra langs profilen eller velg et punkt i lista.</p>
+<div class="stat"><div><span class="display" id="km">–</span><small>Underveis</small></div><div><span class="display" id="alt">–</span><small>Høyde over havet</small></div><div><span class="display" id="left">–</span><small>Stigning igjen</small></div></div>
+<div class="chart" id="graph"><svg id="chart" aria-hidden="true"></svg><div id="ticks"></div><input id="scrub" aria-label="Velg punkt på høydeprofilen" type="range" min="0" step="1" max="1" value="0"></div>
+<button class="km" id="climb" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><use href="#fjell"/></svg><i>Mest stigning på én kilometer<small id="climbtext"></small></i><span aria-hidden="true">→</span></button></div>
+<div class="bottom" aria-live="polite"><div class="line"><b id="place"></b><strong id="eta"></strong></div><p id="next"></p></div></section>
+<section class="paper"><h2>Passeringer</h2><p class="sub">Omtrentlige klokkeslett og tid fra start.</p><div id="rows"></div></section>
+</div>
+<p class="note"><b>Veiledende løpsplan.</b> {data.forside.karttekst} Tidene er anslag.</p>
+<details><summary>Slik beregner vi tider og stigning</summary>
+ <p>Velg ønsket sluttid. Vi fordeler tiden etter avstand og oppoverbakker. Hver 100 meter stigning teller like mye som én kilometer på flatmark. Terreng, nedoverbakker, pauser, kø og vær kan påvirke tidene.</p>
+ <p>Den gule sonen viser kilometeren med flest høydemeter opp. «Stigning igjen» er summen av motbakkene frem til mål. Vi jevner ut GPS-høydene over korte avstander for å dempe målestøy.</p>
+ <p>Avstandene i profilen følger GPS-sporet og kan avvike fra de offisielle distansene. Følg merkingen på løpsdagen. Vi beregner planen i nettleseren din.</p>
+</details>
+<noscript>Slå på JavaScript for å prøve løpsplanen.</noscript>
+</div>}
+</main>
+<script>
+ import '../lopsplan.mjs'
+</script>
+</body>
+</html>

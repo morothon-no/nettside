@@ -8,6 +8,7 @@ const texts={
   forside:['Forside og kart','Velg hva som skal vises på forsiden. Her kan du prøve filer som allerede finnes. Last opp nye filer i Pages CMS.'],
   lenker:['Lenker','Kontroller at påmeldingen og startlisten gjelder riktig år.'],
   distanser:['Distanser','Åpne en distanse for å justere tid, beskrivelse og lenke.'],
+  oppmote:['Før start','Kontroller startnummer, garderober og parkering. Kartpunktene ligger fast. Tøm teksten for en plass for å skjule den.'],
   starttider:['Program','Legg startene i tidsrekkefølge. Husk å sjekke klokkeslettene under Distanser også.','start'],
   priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
   praktisk:['Praktisk informasjon','Hjelp løperne med det de lurer på før start.','spørsmål'],
@@ -25,12 +26,13 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 let data=clone(original),active=groups[0],saved=true;
 try{
   const previous=JSON.parse(localStorage.getItem(key)||'null');
+  if(previous && typeof previous==='object')previous.oppmote??=clone(original.oppmote||{});
   if(previous && groups.every(g=>g.list?Array.isArray(previous[g.name]||[]):previous[g.name]&&typeof previous[g.name]==='object')){
     data=previous;
     $('saved').textContent='Lokalt utkast åpnet. Endringer lagres bare i denne nettleseren.';
   }
 }catch{$('saved').textContent='Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.'}
-function init(){for(const g of groups)if(g.list)data[g.name]??=[]}
+function init(){for(const g of groups)data[g.name]??=g.list?[]:{}}
 init();
 function status(message,problem=false){
   $('title').textContent='Morothon '+(data.arrangement.dato||'').slice(0,4);

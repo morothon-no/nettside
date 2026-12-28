@@ -1,13 +1,13 @@
-// Meter langs 2023-sporene. XY er prosent fra øvre venstre hjørne på hvert enkelt WebP-kart.
+// Meter langs hvert løypespor. XY er prosent fra øvre venstre hjørne på hvert enkelt WebP-kart.
 // Drikkestasjonene er anslått fra stafettkartene. Toppene er høydepunkter langs stien.
 import ruter from '../innhold/ruter.json' with {type:'json'}
 export const punkter=[
- {navn:'Gloppa',type:'vann',lang:4335,kort:4334,xy:{lang:[81.69,58.27],kort:[76.42,57.30]},tekst:[345,306,'middle']},
+ {navn:'Gloppa',type:'vann',lang:4335,kort:4359,xy:{lang:[81.69,58.27],kort:[76.42,57.30]},tekst:[345,306,'middle']},
  {navn:'Lindåsen',type:'fjell',lang:7088,xy:{lang:[56.04,28.39]},tekst:[236,184,'start']},
  {navn:'Nepstadmyra',type:'vann',lang:11335,xy:{lang:[30.64,17.57]},tekst:[218,113,'start']},
  {navn:'Torjusheia',type:'fjell',lang:14529,xy:{lang:[46.59,48.14]},tekst:[95,342,'end']},
- {navn:'Før Lundeheia',type:'vann',lang:16639,kort:7274,xy:{lang:[58.48,71.65],kort:[52.03,71.24]},tekst:[158,521,'end']},
- {navn:'Lundeheia',type:'fjell',lang:17623,kort:8262,xy:{lang:[66.10,82.89],kort:[59.76,82.80]},tekst:[178,589,'end']}
+ {navn:'Før Lundeheia',type:'vann',lang:16639,kort:7270,xy:{lang:[58.48,71.65],kort:[52.03,71.24]},tekst:[158,521,'end']},
+ {navn:'Lundeheia',type:'fjell',lang:17623,kort:8291,xy:{lang:[66.10,82.89],kort:[59.76,82.80]},tekst:[178,589,'end']}
 ]
 const spor={}
 for(const id of ['kort','lang']){

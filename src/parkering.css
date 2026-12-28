@@ -1,0 +1,39 @@
+.program .lead a{color:var(--gronn);font-weight:650}
+.program h3:not(.etikett),.p-valg h3{margin:1.15rem 0 .25rem;font-size:1.12rem;line-height:1.3}
+.beskjed,.p-tekst{color:var(--tekst);white-space:pre-line;max-width:54ch}
+.tidtopp{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.tidtopp a,.planlenke{font-weight:700;color:var(--gronn);display:inline-flex;align-items:center;gap:.4rem}
+.ruteinfo .planlenke{margin-right:1.25rem;vertical-align:bottom}
+.p-intro .beskjed strong{color:var(--hav)}
+.snarveier{padding-bottom:.85rem;margin-top:1rem;border-bottom:1px solid var(--linje)}
+.parkering{display:grid;grid-template-columns:.94fr 1.06fr;grid-template-rows:auto auto;align-content:center;column-gap:7%;border-top:1px solid var(--linje);padding-block:clamp(2.5rem,5vw,5rem)}
+.p-intro{align-self:end}
+.parkering h2{font-size:clamp(2.3rem,3.6vw,3.7rem);margin-bottom:.9rem}
+.p-intro:only-child{grid-column:1/-1}
+.p-valg ul{list-style:none;padding:0;margin:.85rem 0 0;border-top:1px solid var(--linje)}
+.p-valg li{border-bottom:1px solid var(--linje)}
+.p-lenke{display:flex;gap:1rem;align-items:flex-start;text-decoration:none;line-height:1.4;padding:1rem 0}
+.p-lenke b{font-size:1.09rem;color:var(--gronn);text-decoration:underline}
+.p-lenke:hover b{text-decoration-thickness:2px}
+.p-tekst{display:block;margin-top:.22rem}
+.p-nr{display:grid;place-items:center;border-radius:50%;width:2.12rem;height:2.12rem;background:var(--gronn);flex:none;font-weight:800;color:white;font-size:1.15rem;line-height:1}
+.p-kort{background:#ffc45e;color:var(--natt)}
+.parkering figure{align-self:center;justify-self:center;grid-area:1/2/3/3;width:100%;max-width:35.5rem}
+.p-kart{position:relative;border-radius:1rem;background:#e3eee6}
+.p-kart img{display:block;width:100%;height:auto;border-radius:inherit}
+.p-punkt{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:42px;min-height:42px;text-decoration:none;border-radius:50%}
+.p-punkt .p-nr{border:3px solid #fff;width:clamp(2.25rem,3.45vw,3rem);height:clamp(2.25rem,3.45vw,3rem);box-shadow:0 2px 8px #031e225c;font-size:clamp(1.1rem,2vw,1.45rem)}
+.p-punkt:is(:hover,:focus-visible) .p-nr,
+.parkering:has(.p-lenke[data-plass=kunstgress]:is(:hover,:focus-visible)) [data-plass=kunstgress] .p-nr,
+.parkering:has(.p-lenke[data-plass=innfart]:is(:hover,:focus-visible)) [data-plass=innfart] .p-nr,
+.parkering:has(.p-lenke[data-plass=sentrum16]:is(:hover,:focus-visible)) [data-plass=sentrum16] .p-nr,
+.parkering:has(.p-lenke[data-plass=sentrum8]:is(:hover,:focus-visible)) [data-plass=sentrum8] .p-nr{outline:3px solid var(--natt)}
+.parkering figcaption{display:flex;flex-wrap:wrap;gap:.15rem .5rem;justify-content:space-between;font-size:.8rem;color:var(--tekst);margin-top:.5rem}
+@media(max-width:900px){
+ .parkering{grid-template-columns:1fr}
+ .parkering figure{grid-area:auto;margin-top:1.2rem}
+ .p-valg{grid-row:3}
+ .p-lenke{padding:.8rem 0;gap:.75rem}
+ .p-punkt .p-nr{width:clamp(2.15rem,10vw,2.8rem);height:clamp(2.15rem,10vw,2.8rem)}
+ .program .linjer{margin-top:1rem}
+}

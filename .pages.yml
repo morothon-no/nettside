@@ -239,6 +239,35 @@ content:
             description: La feltet stå tomt ved påmelding på stedet.
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
 
+      - name: oppmote
+        label: Startnummer, garderober og parkering
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - name: startnummer
+            label: Henting av startnummer
+            type: text
+            description: Sjekk tider og sted både kvelden før og på løpsdagen.
+          - name: garderober
+            label: Garderober og dusj
+            type: text
+          - name: parkeringsinfo
+            label: Felles beskjed om parkering
+            type: text
+            description: Tøm teksten for en enkelt plass nedenfor for å skjule den i listen og på kartet.
+          - name: innfart
+            label: 1 · Park & Ride ved hovedveien
+            type: string
+          - name: kunstgress
+            label: 2 · Ved kunstgressbanen
+            type: string
+          - name: sentrum16
+            label: 3 · Sentrumsveien 16 (korttidsparkering)
+            type: string
+          - name: sentrum8
+            label: 4 · Sentrumsveien 8 (korttidsparkering)
+            type: string
+
       - name: starttider
         label: Program og starttider
         type: object

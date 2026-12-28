@@ -26,7 +26,7 @@
     "bildetekst": "Løpere følger merkebåndet gjennom høstmyra, med vannsprut rundt beina.",
     "fase": "auto",
     "melding": "",
-    "karttekst": "Avstander og høyder følger GPS-spor fra 2023. Drikkestasjonene er anslått fra stafettkartene for 2026. Plasseringene kan endres.",
+    "karttekst": "Begge løypene går øst for kunstgressbanen. Etter felles start følger Kortmoro GPS-sporet fra 2026. Langmoro følger 2023-sporet. Drikkestasjonene er anslått fra stafettkartene for 2026 og kan flyttes.",
     "kartKort": "kart/kort.webp",
     "kartLang": "kart/lang.webp",
     "kartJunior": "kart/junior.jpg",
@@ -39,7 +39,7 @@
       "id": "kort",
       "navn": "Kortmoro",
       "distanse": "10 km",
-      "beskrivelse": "Halvparten så langt som Langmoro, med rikelig med skog og motbakker. Du velger selv om du vil ha tidtaking.",
+      "beskrivelse": "En kortere tur gjennom Søgneskogene med rikelig med motbakker. Du velger selv om du vil ha tidtaking.",
       "start": "09.00 eller 10.00",
       "alder": "",
       "drikkestasjoner": "2",
@@ -76,6 +76,15 @@
       "paamelding": ""
     }
   ],
+  "oppmote": {
+    "startnummer": "Du kan vanligvis hente startnummeret kvelden før løpet kl. 17.00–19.00. På løpsdagen kan du hente det på Søgne stadion fra kl. 08.30.",
+    "garderober": "Det er garderober med dusj på idrettsanlegget rett ved start.",
+    "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nBruk oppmerkede plasser og følg skiltene på løpsdagen.",
+    "kunstgress": "Nord for fv. 439 (gamle E39). Løypa går forbi her. Følg løypevaktenes anvisninger.",
+    "innfart": "Ved hovedveien (fv. 439), like ved bussterminalen. Maks 24 timer.",
+    "sentrum16": "Maks 30 minutter på de kommunale plassene langs veien.",
+    "sentrum8": "Maks 1 time på de kommunale plassene langs veien."
+  },
   "starttider": [
     {
       "tid": "09.00",
