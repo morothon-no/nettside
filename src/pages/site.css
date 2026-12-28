@@ -119,8 +119,12 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .nyheter article{margin-top:1.8rem}
 .nyheter p{max-width:72ch}
 .partnere{border-top:1px solid var(--linje);padding:2.3rem 0 4rem}
-.partnere>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17%,280px),1fr));gap:1.2rem;margin-top:1.4rem}
-.partnere img{display:block;width:100%;max-height:200px;height:auto;object-fit:contain;border-radius:6px}
+.partnere>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17%,280px),1fr));align-items:center;gap:2rem 4vw;margin-top:2rem}
+.partnere a{display:grid;place-items:center;min-height:48px;border-radius:.25rem}
+.partnere :is(img,.arena-logo){display:block;width:100%;height:clamp(5rem,8.2vw,7.75rem);object-fit:contain;transition:transform .18s}
+.partnere a:is(:hover,:focus-visible) :is(img,.arena-logo){transform:scale(1.045)}
+/* Tangvall har hvit tekst i originalen. Bruk logoens form med mørk tekst på hvitt. */
+.arena-logo{-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;background:linear-gradient(var(--natt) 12%,#f69a49 12%)}
 .bunn,.fotnote{display:flex;justify-content:space-between;gap:2rem;align-items:flex-start;flex-wrap:wrap}
 .bunn{padding:3.4rem 0}
 .bunn h3{color:var(--mint);margin-bottom:.7rem;font-size:1rem}
@@ -209,7 +213,8 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .historie .knapper a.knapp{flex:1 1 9rem;padding-inline:.65rem}
  .histGrid h2 br{display:block}.histGrid h2 em::before{content:''}
  .histGrid h2{font-size:10.5vw}
- .partnere>div{gap:.65rem}
+ .partnere>div{gap:1.35rem 6vw}
+ .partnere :is(img,.arena-logo){height:clamp(4.5rem,19vw,6.5rem)}
  .bunn,.fotnote{gap:1.5rem;flex-direction:column}
  .bunn{padding-block:2.2rem}
  .fotnote{gap:.8rem}

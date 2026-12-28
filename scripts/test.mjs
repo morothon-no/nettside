@@ -282,3 +282,18 @@ test('Løpsplanen følger høydeprofil, drikkestasjoner og mål helt til siste m
   }
  }
 })
+
+test('Sponsorlogoer kan ha egen lenke eller stå alene, også under et eget domene',()=>{
+ const a=structuredClone(d)
+ a.sponsorer=[
+  {navn:'Senter',bilde:'bilder/tangvall-arena.png',url:'https://example.org/senter'},
+  {navn:'Bank & Co',bilde:'bilder/sg-sparebank.png',url:''}
+ ]
+ for(const base of ['/','/nettside/']){
+  const del=render(a,base).split('id="samarbeidspartnere"')[1].split('</section>')[0]
+  assert.equal(del.match(/<a /g)?.length,1)
+  assert(del.includes('href="https://example.org/senter"'))
+  assert(del.includes(base+'bilder/tangvall-arena.png')&&del.includes('aria-label="Senter"'))
+  assert(del.includes(base+'bilder/sg-sparebank.png')&&del.includes('alt="Bank &amp; Co"'))
+ }
+})

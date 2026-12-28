@@ -189,23 +189,23 @@
   "sponsorer": [
     {
       "navn": "Repstad Eiendom",
-      "bilde": "bilder/partner-6.webp",
-      "url": ""
+      "bilde": "bilder/repstad-eiendom.png",
+      "url": "https://www.repstad-eiendom.no/"
     },
     {
       "navn": "Søgne og Greipstad Sparebank",
-      "bilde": "bilder/partner-7.webp",
-      "url": ""
+      "bilde": "bilder/sg-sparebank.png",
+      "url": "https://sgsparebank.no/"
     },
     {
       "navn": "Tangvall Arena",
-      "bilde": "bilder/partner-8.webp",
-      "url": ""
+      "bilde": "bilder/tangvall-arena.png",
+      "url": "https://www.tangvallarena.no/"
     },
     {
-      "navn": "Löplabbet",
-      "bilde": "bilder/partner-9.webp",
-      "url": ""
+      "navn": "Löplabbet Kristiansand",
+      "bilde": "bilder/loplabbet.png",
+      "url": "https://loplabbet.no/loplabbet-kristiansand"
     }
   ],
   "om": {

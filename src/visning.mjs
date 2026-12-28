@@ -108,7 +108,15 @@ export function render(d,base,today=osloDate()){
  ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
  ${galleri}
  <section class="inn om" id="om"><div><div class="etikett">Om løpet</div><h2>${esc(d.om.tittel)}</h2></div><div>${d.om.tekst.split(/\n\s*\n/).map(s=>`<p>${esc(s)}</p>`).join('')}</div></section>
- ${d.sponsorer?.length?`<section class="inn partnere"><h2 class="etikett">Våre samarbeidspartnere</h2><div>${d.sponsorer.map(s=>{const img=`<img src="${file(s.bilde)}" alt="${esc(s.navn)}" width="680" height="453" loading="lazy">`;return s.url?`<a href="${url(s.url)}">${img}</a>`:img}).join('')}</div></section>`:''}
+ ${d.sponsorer?.length?`<section class="inn partnere" id="samarbeidspartnere" aria-labelledby="partnertittel">
+ <h2 class="etikett" id="partnertittel">Våre samarbeidspartnere</h2>
+ <div>${d.sponsorer.map(s=>{
+   const img=s.bilde==='bilder/tangvall-arena.png'
+     ?`<span class="arena-logo" role="img" aria-label="${esc(s.navn)}" style="--logo:url('${file(s.bilde)}')"></span>`
+     :`<img src="${file(s.bilde)}" alt="${esc(s.navn)}" loading="lazy">`
+   const lenke=url(s.url)
+   return lenke?`<a href="${lenke}">${img}</a>`:img
+ }).join('')}</div></section>`:''}
  </main>
  <footer id="kontakt"><div class="inn bunn">${logo}<div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${url(k.url)}">${esc(k.navn)}</a>`).join('')}</div>
  <div><h3>Arrangører</h3><a href="${url(l.klubb)}">Søgne Friidrett</a><a href="${url(l.skiklubb)}">Søgne Skiklubb</a></div></div>
