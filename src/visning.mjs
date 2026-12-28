@@ -53,7 +53,8 @@ export function render(d,base,today=osloDate()){
   }).join('')}</div>`:''}
   ${fellesFoto?`<p>Foto · ${esc(fellesFoto)}</p>`:''}
  </section>`:''
- const submenu=`<a href="#loyper">Løyper</a><a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a>${galleri?'<a href="#bilder">Bilder</a>':''}<a href="#om">Om løpet</a>`
+ const plansnarvei=plan?`<a class="plansnarvei" href="${base}lopsplan/">${ic('tid')} Min løpsplan</a>`:''
+ const submenu=`<a href="#loyper">Løyper</a>${plansnarvei}<a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a>${galleri?'<a href="#bilder">Bilder</a>':''}<a href="#om">Om løpet</a>`
  const cta=`<a class="knapp" href="${anchor(top[1])}">${esc(top[0])}</a>`
  const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
  const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?'Ca. kl. '+esc(r.start.replace(/^ca\.\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
@@ -85,7 +86,8 @@ export function render(d,base,today=osloDate()){
  <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1 aria-label="${esc(a.navn)}">${title}</h1>
  <p class="slag">${under}</p>
  <div class="fakta"><span>${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></span><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a></div>
- <div class="knapper"><a class="knapp" href="${anchor(main[1])}">${esc(main[0])}</a><a class="knapp ramme" href="${early&&l.startliste?url(l.startliste):url(l.historikk)}">${early&&l.startliste?'Se startlisten':'Finn min historie'}</a></div></div></section>
+ <div class="knapper"><a class="knapp" href="${anchor(main[1])}">${esc(main[0])}</a><a class="knapp ramme" href="${early&&l.startliste?url(l.startliste):url(l.historikk)}">${early&&l.startliste?'Se startlisten':'Finn min historie'}</a></div>
+ ${plansnarvei}</div></section>
  ${phase==='etter'?history:''}${early?program:''}
  <section id="loyper" class="velger"><div class="inn"><h2 class="etikett">Hvilken løype passer deg?</h2><div class="valgmeny">${switches}</div></div></section>
  <section class="detalj inn" aria-label="Løypedetaljer">

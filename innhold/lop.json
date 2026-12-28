@@ -79,11 +79,8 @@
   "oppmote": {
     "startnummer": "Du kan vanligvis hente startnummeret kvelden før løpet kl. 17.00–19.00. På løpsdagen kan du hente det på Søgne stadion fra kl. 08.30.",
     "garderober": "Det er garderober med dusj på idrettsanlegget rett ved start.",
-    "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nBruk oppmerkede plasser og følg skiltene på løpsdagen.",
-    "kunstgress": "Nord for fv. 439 (gamle E39). Løypa går forbi her. Følg løypevaktenes anvisninger.",
-    "innfart": "Ved hovedveien (fv. 439), like ved bussterminalen. Maks 24 timer.",
-    "sentrum16": "Maks 30 minutter på de kommunale plassene langs veien.",
-    "sentrum8": "Maks 1 time på de kommunale plassene langs veien."
+    "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nFølg ellers parkeringsskiltene på Tangvall.",
+    "innfart": "Park & Ride ligger ved fv. 439, like ved bussterminalen."
   },
   "starttider": [
     {

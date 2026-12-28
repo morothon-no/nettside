@@ -191,7 +191,7 @@ test('Typografi for Søgne er avgrenset til ordmerket og bevarer hele navnet',()
 test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
  const a=structuredClone(d)
  a.oppmote={startnummer:'Kvelden før & fra 08.30',garderober:'Dusj <ved start>',parkeringsinfo:'Se <skilt>',
-   kunstgress:'Ved banen',innfart:'Reis videre med buss',sentrum16:'Kort stopp A',sentrum8:'Kort stopp B'}
+   kunstgress:'Ved banen',innfart:'Park & Ride',sentrum16:'Kort stopp A',sentrum8:'Kort stopp B'}
  for(const dato of ['2027-06-01','2027-11-12','2027-11-13','2027-11-14']){
   const html=render(a,'/nettside/',dato)
   assert.equal(html.match(/id="parkering"/g)?.length,1)
@@ -201,26 +201,38 @@ test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
   assert(program.includes('Dusj &lt;ved start&gt;'))
   const kart=html.split('id="parkering"')[1].split('</section>')[0]
   assert(kart.includes('Se &lt;skilt&gt;'))
-  assert(kart.includes('src="/nettside/kart/tangvall.svg"'))
-  for(const [id,sted] of Object.entries({kunstgress:'58.09884,7.81046',innfart:'58.098007,7.810442',sentrum16:'58.097354,7.811951',sentrum8:'58.098369,7.81327'})){
-   const lenker=[...kart.matchAll(/<a [^>]*data-plass="(\w+)"[^>]*>/g)].filter(m=>m[1]===id)
-   assert.equal(lenker.length,2,id)
-   assert(kart.includes(a.oppmote[id]))
-   for(const [tag] of lenker)assert(tag.includes('href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(sted)+'"'),id)
-  }
+  assert(kart.includes('src="/nettside/kart/tangvall.svg?v=2"'))
+  assert(kart.includes('href="/nettside/kart/tangvall.svg?v=2"'))
+  assert(kart.includes('Park &amp; Ride')&&kart.includes('7–8 min')&&kart.includes('550 m'))
+  assert.equal(kart.match(/www\.google\.com\/maps/g)?.length,1)
+  assert.doesNotMatch(kart,/Ved banen|Kort stopp|Sentrumsveien|kunstgress/)
  }
 })
 
-test('Skjulte plasser, felles beskjed alene og eldre utkast gir ingen døde kartlenker',()=>{
+test('Gangveien går fra Park & Ride til løypestart og stemmer med oppgitt lengde og gangtid',()=>{
+ const svg=readFileSync('public/kart/tangvall.svg','utf8')
+ const punkter=svg.match(/id="gangvei" d="M([^"]+)"/)[1].split(' ').map(p=>p.split(',').map(Number))
+ const kartpunkt=(lat,lon)=>[Math.round((lon-7.8056)*58000),Math.round((58.10058-lat)*110000)]
+ const html=render(d,'/nettside/').split('id="parkering"')[1].split('</section>')[0]
+ const pos=html.match(/query=([\d.]+)%2C([\d.]+)/)
+ assert.deepEqual(punkter[0],kartpunkt(pos[1],pos[2]))
+ const start=readFileSync('public/kart/kort.gpx','utf8').match(/<trkpt lat="([\d.]+)" lon="([\d.]+)">/)
+ assert.deepEqual(punkter.at(-1),kartpunkt(start[1],start[2]))
+ const meter=punkter.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot((x-punkter[i][0])*1.015,(y-punkter[i][1])*1.013),0)
+ assert.equal(Math.round(meter/50)*50,550)
+ assert(meter/75>7&&meter/75<8)
+ assert(svg.includes('7–8 min')&&svg.includes('href="#gangvei"'))
+})
+
+test('Felles beskjed alene og eldre utkast viser ikke skjulte parkeringsplasser',()=>{
  const a=structuredClone(d)
  a.oppmote={innfart:'  ',sentrum16:'',sentrum8:'Eneste åpne plass'}
  const delvis=render(a,'/')
- assert.deepEqual([...delvis.matchAll(/data-plass="(\w+)"/g)].map(m=>m[1]),['sentrum8','sentrum8'])
- assert(delvis.includes('aria-label="4. Sentrumsveien 8 i Google Maps"'))
+ assert.doesNotMatch(delvis,/id="parkering"|href="#parkering"|Eneste åpne plass|tangvall\.svg/)
  a.oppmote={parkeringsinfo:'Følg vaktene'}
  const beskjed=render(a,'/')
  assert(beskjed.includes('id="parkering"')&&beskjed.includes('Følg vaktene'))
- assert(!beskjed.includes('tangvall.svg')&&!beskjed.includes('data-plass='))
+ assert.doesNotMatch(beskjed,/tangvall\.svg|7–8 min|Park &amp; Ride/)
  delete a.oppmote
  const gammel=render(a,'/')
  assert(gammel.includes('id="lopsdagen"'))
@@ -240,7 +252,9 @@ test('Løpsplanen bruker startene fra distansene og skjules ved nye GPX-filer',(
  assert.deepEqual(starter('Tid kommer'),[])
  const html=render(a,'/nettside/')
  for(const id of ['kort','lang'])assert(html.includes('href="/nettside/lopsplan/?loype='+id+'"'))
- assert.equal(html.match(/href="\/nettside\/lopsplan\//g).length,3)
+ for(const del of [html.split('<nav ')[1].split('</nav>')[0],html.split('class="inn hero-inn"')[1].split('</section>')[0],html.split('id="lopsdagen"')[1].split('</section>')[0]]){
+  assert(del.includes('href="/nettside/lopsplan/"')&&del.includes('Min løpsplan'))
+ }
  a.forside.sporKort='kart/neste.gpx'
  assert.equal(planvalg(a),null)
  assert(!render(a,'/nettside/').includes('lopsplan/'))

@@ -254,19 +254,10 @@ content:
           - name: parkeringsinfo
             label: Felles beskjed om parkering
             type: text
-            description: Tøm teksten for en enkelt plass nedenfor for å skjule den i listen og på kartet.
           - name: innfart
-            label: 1 · Park & Ride ved hovedveien
-            type: string
-          - name: kunstgress
-            label: 2 · Ved kunstgressbanen
-            type: string
-          - name: sentrum16
-            label: 3 · Sentrumsveien 16 (korttidsparkering)
-            type: string
-          - name: sentrum8
-            label: 4 · Sentrumsveien 8 (korttidsparkering)
-            type: string
+            label: Park & Ride ved hovedveien
+            type: text
+            description: Tøm feltet for å skjule Park & Ride, kartet og gangtiden. Den felles beskjeden vises fortsatt.
 
       - name: starttider
         label: Program og starttider

@@ -24,6 +24,9 @@ header{position:relative;z-index:5}
 .topp{min-height:clamp(76px,6.4vw,96px);justify-content:space-between;gap:1.25rem}
 .hovedmeny{gap:clamp(1.4rem,3.7vw,4.4rem);font-weight:650;font-size:clamp(1rem,1.2vw,1.18rem)}
 .hovedmeny a{text-decoration:none}
+.hovedmeny .plansnarvei,.hero-inn .plansnarvei{color:var(--mint);white-space:nowrap}
+.plansnarvei .ikon{width:1.18em;height:1.18em;margin-right:.15em;vertical-align:-.22em}
+.hero-inn .plansnarvei{display:none}
 .hovedmeny a:hover,footer a:hover,.fakta a:hover{color:var(--mint);text-decoration:underline}
 .knapper,.linjer,.fakta{flex-wrap:wrap}
 .knapper{gap:1rem}
@@ -130,9 +133,15 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .kart img{display:block;max-width:100%;max-height:calc(93dvh - 74px);object-fit:contain;margin:auto}
 .stopp{overflow:hidden}
 @media(min-width:1650px){.fotokant{width:51%}.hero-inn{padding-block:5rem}}
-@media(max-width:1080px){
+@media(min-width:1161px){
+ .hovedmeny:has(.plansnarvei){gap:clamp(1rem,calc(5.5vw - 3rem),3.25rem)}
+}
+@media(max-width:1160px){
  .hovedmeny{gap:1.15rem;font-size:.95rem}
  .brand img{width:2.35rem}.brand b{font-size:1.5rem}.brand{font-size:.93rem}
+ .navknapp .knapp{padding-inline:1.1rem}
+}
+@media(max-width:1080px){
  .knapp{padding-inline:1.1rem}
  .hero-inn .knapper{gap:.6rem;max-width:48%}
  .hero-inn .knapp{min-width:0}
@@ -140,14 +149,17 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .fakta svg{width:19px}
  .valg i{width:1.6rem;height:1.6rem}
 }
-@media(max-width:900px){
+@media(max-width:1040px){
  .hovedmeny{display:none;position:absolute;top:100%;inset-inline:0;padding:0 5vw 1.3rem;background:var(--natt);box-shadow:0 1rem 1.5rem #001b242b}
  .hovedmeny.vis,.kunmobil{display:block!important}
  .hovedmeny a{display:block;padding:.78rem 0;border-top:1px solid #345558;font-size:1.05rem}
+ .hero-inn .plansnarvei{display:inline-flex;align-items:center;gap:.35em;font-weight:700;min-height:44px;margin:.6rem 0 -.6rem}
  .menyknapp{display:grid!important;place-items:center;width:44px;height:44px;color:white;margin-right:-.6rem}
  .menyknapp svg{width:27px;height:27px}
  .menyknapp[aria-expanded=false] svg+svg,.menyknapp[aria-expanded=true] svg:first-child{display:none}
  .navknapp{gap:.8rem}.navknapp .knapp{min-height:44px}
+}
+@media(max-width:900px){
  .fotokant{width:49%}
  .fakta,.slag,.hero-inn .knapper{max-width:51%}
  h1{font-size:11vw}
@@ -180,6 +192,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .fakta{max-width:100%;font-size:.94rem;flex-direction:row;flex-wrap:wrap;gap:.4rem 1.1rem;margin:1rem 0 1.25rem}
  .hero-inn .knapper{max-width:100%;display:grid;grid-template-columns:auto auto}
  .hero-inn .knapp{min-height:48px;padding:.65rem .4rem}
+ .hero-inn .plansnarvei{display:flex;justify-content:center}
  .velger{padding:1.55rem 0 1.75rem}
  .valgmeny{margin:1.3rem -4vw 0;gap:1.4rem 0}
  .valg{padding-inline:4vw}
