@@ -91,9 +91,9 @@ export function render(d,base,today=osloDate()){
  <main id="innhold">
  ${f.melding?`<aside class="melding"><div class="inn">${esc(f.melding)}</div></aside>`:''}
  <section class="helt${myrbilde?' myr':foto?'':' utenfoto'}">${motiv}
- <div class="inn hero-inn"><div class="etikett">Terrengløp <span>/</span> ${esc(a.utgave)}. utgave</div><h1 aria-label="${esc(a.navn)}">${title}</h1>
+ <div class="inn hero-inn"><div class="lopsdato">${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></div><h1 aria-label="${esc(a.navn)}">${title}</h1>
  <p class="slag">${under}</p>
- <div class="fakta"><span>${ic('kalender')}<time datetime="${esc(a.dato)}">${esc(date)}</time></span><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a></div>
+ <div class="fakta"><a href="${url(l.kart)}">${ic('sted')}${esc(a.sted)}</a><span>${esc(a.utgave)}. utgave · Terrengløp</span></div>
  <div class="knapper"><a class="knapp" href="${anchor(main[1])}">${esc(main[0])}</a><a class="knapp ramme" href="${early&&l.startliste?url(l.startliste):url(l.historikk)}">${early&&l.startliste?'Se startlisten':'Finn min historie'}</a></div>
  ${plansnarvei}</div></section>
  ${phase==='etter'?history:''}${early?program:''}

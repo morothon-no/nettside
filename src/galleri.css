@@ -27,16 +27,47 @@
 /* Løperne i myra. Bevar vannsprut og fotografens signatur nederst til venstre. */
 .helt.myr .foto{object-position:left bottom}
 @media(min-width:701px){
- .helt.myr{min-height:34vw;display:grid;align-items:center}
+ .helt.myr{min-height:min(34vw,60svh);display:grid;align-items:center}
  .myr .fotokant{clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
  .myr .foto{clip-path:polygon(15.2% 0,100% 0,100% 100%,.7% 100%)}
 }
 @media(min-width:701px) and (max-width:940px){
  .myr .fotoby{top:.7rem;bottom:auto}
 }
-@media(min-width:1100px) and (max-width:1500px){
- .myr .hero-inn{padding-block:clamp(2rem,calc(5vw - 1.75rem),3rem)}
-}
 @media(max-width:700px){
  .myr .fotokant{height:auto;aspect-ratio:1889/1261;box-sizing:content-box}
+}
+
+.lopsdato{display:flex;align-items:center;gap:.48em;color:var(--mint);font-size:clamp(1.05rem,1.6vw,1.85rem);font-weight:800;letter-spacing:.035em;line-height:1.2;text-transform:uppercase}
+.lopsdato svg{width:1.05em;height:1.05em}
+.hero-inn .fakta{column-gap:.75em}
+.fakta span::before{content:"·";margin-right:.22em;color:var(--mint)}
+@media(min-width:1041px){
+ .helt .hero-inn{padding-block:clamp(1.5rem,calc(7svh - 1.5rem),3.6rem)}
+ .hero-inn h1{font-size:clamp(6rem,min(10vw,16svh),9.5rem);margin-block:.9rem 1rem}
+ .hero-inn .fakta{margin-block:clamp(.8rem,2svh,1.6rem) clamp(1rem,2.5svh,2rem)}
+ .helt.myr .foto{object-position:left 70%}
+ .velger{padding-block:clamp(1rem,2.7svh,2rem)}
+ .valgmeny{margin-top:clamp(.85rem,2svh,1.45rem)}
+}
+@media(min-width:1041px) and (max-height:800px){
+ .helt .hero-inn{padding-block:1.25rem}
+ .hero-inn h1{margin-block:.6rem .7rem}
+ .hero-inn .slag{font-size:clamp(1.35rem,3.45svh,1.75rem)}
+ .hero-inn .fakta{font-size:1rem;margin-block:.65rem .9rem}
+ .hero-inn .knapp{min-height:48px;padding-block:.6rem;font-size:1rem}
+ .lopsdato{font-size:clamp(1.15rem,3svh,1.55rem)}
+ .velger{padding-block:1rem}
+ .valgmeny{margin-top:.7rem}
+ .valg b{font-size:clamp(2rem,4.7svh,2.4rem);margin-block:.25rem .4rem}
+ .helt.myr .foto{object-position:left 42%}
+}
+@media(max-width:900px){
+ .fakta span::before{display:none}
+ .hero-inn .fakta{row-gap:.25rem}
+}
+@media(max-width:700px){
+ .lopsdato{font-size:clamp(.96rem,4.8vw,1.35rem);letter-spacing:.01em}
+ .hero-inn .fakta{font-size:clamp(.8rem,3.8vw,.96rem);column-gap:.6em}
+ .hero-inn .fakta a{gap:.3rem}
 }

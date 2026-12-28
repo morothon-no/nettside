@@ -40,8 +40,7 @@ header{position:relative;z-index:5}
 .preview{background:#fcdf91}
 .helt,.historie{background:linear-gradient(90deg,rgba(2,27,30,.56),rgba(3,28,32,.43)),var(--skog) center/cover,var(--natt);color:white}
 .helt{position:relative;isolation:isolate}
-.helt .etikett,.historie .etikett{color:var(--mint)}
-.helt .etikett span{margin:0 .5rem}
+.historie .etikett{color:var(--mint)}
 .fotokant,.foto{position:absolute;right:0;top:0;height:100%;width:100%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);object-fit:cover}
 .fotokant{width:52.6%;background:var(--mint);z-index:-1;overflow:hidden}
 .foto{clip-path:polygon(17.7% 0,100% 0,100% 100%,.85% 100%);object-position:49% 35%}
@@ -136,7 +135,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .kart .knapp{min-height:44px;padding:.6rem 1rem}
 .kart img{display:block;max-width:100%;max-height:calc(93dvh - 74px);object-fit:contain;margin:auto}
 .stopp{overflow:hidden}
-@media(min-width:1650px){.fotokant{width:51%}.hero-inn{padding-block:5rem}}
+@media(min-width:1650px){.fotokant{width:51%}}
 @media(min-width:1161px){
  .hovedmeny:has(.plansnarvei){gap:clamp(1rem,calc(5.5vw - 3rem),3.25rem)}
 }

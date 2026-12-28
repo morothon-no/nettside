@@ -357,3 +357,13 @@ test('Søketitler, kalendertekst og løypeguider følger ny utgave',()=>{
  assert(g.every(x=>!x.foto))
  for(const x of g)assert(render(n,'/').includes('href="/'+x.slug+'/"'))
 })
+
+test('Toppfeltet viser full dato før løpsnavnet og følger ny utgave',()=>{
+ for(const x of [d,nyUtgave(d,'2028-11-11')]){
+  const hero=render(x,'/').split('class="inn hero-inn">')[1].split('</section>')[0]
+  assert(hero.startsWith('<div class="lopsdato">'))
+  assert(hero.split('<h1')[0].includes('<time datetime="'+x.arrangement.dato+'">Lørdag '+(x===d?'13. november 2027':'11. november 2028')+'</time>'))
+  assert(hero.includes(x.arrangement.utgave+'. utgave · Terrengløp'))
+  assert(hero.includes(x.arrangement.sted))
+ }
+})
