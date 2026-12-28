@@ -22,8 +22,8 @@
   },
   "forside": {
     "slagord": "Motbakker, moro og mestring.",
-    "bilde": "bilder/sti-2026.jpg",
-    "bildetekst": "Løpere på vei ned en lyngkledd sti under Søgne Morothon 2026.",
+    "bilde": "bilder/lopsglede-2026.jpg",
+    "bildetekst": "En smilende løper med startnummer 152 på den merkede stien mellom lyng og furutrær.",
     "fase": "auto",
     "melding": "",
     "karttekst": "Avstander og høyder følger GPS-spor fra 2023. Drikkestasjonene er anslått fra stafettkartene for 2026. Plasseringene kan endres.",
@@ -165,18 +165,18 @@
   "nyheter": [],
   "galleri": [
     {
-      "bilde": "bilder/skog-2026.jpg",
-      "bildetekst": "En smilende løper på en solbelyst skogssti.",
+      "bilde": "bilder/hostsol-2026.jpg",
+      "bildetekst": "En løper i oransje tar et langt steg over den våte stien i høstsola.",
       "fotograf": "Søgne Morothon · 2026"
     },
     {
-      "bilde": "bilder/hund-2026.jpg",
-      "bildetekst": "Løper med hund langs veien mellom skog og svaberg.",
+      "bilde": "bilder/sammen-2026.jpg",
+      "bildetekst": "To deltakere står tett sammen og smiler på skogsstien.",
       "fotograf": "Søgne Morothon · 2026"
     },
     {
-      "bilde": "bilder/motlys-2026.jpg",
-      "bildetekst": "Løper med armene ut til siden i en bratt utforkneik i motlys.",
+      "bilde": "bilder/felt-2026.jpg",
+      "bildetekst": "En løper i oransje leder en gruppe nedover svaberget mellom furutrærne.",
       "fotograf": "Søgne Morothon · 2026"
     }
   ],

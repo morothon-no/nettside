@@ -1,4 +1,9 @@
 .helt .foto{object-position:50% 47%}
+/* Behold luft over pannebåndet når bildet vises i et bredt felt. */
+.helt .foto[src$="/bilder/lopsglede-2026.jpg"]{object-position:50% 41%}
+@media(max-width:700px),(min-width:1650px){
+ .helt .foto[src$="/bilder/lopsglede-2026.jpg"]{object-position:50% 35%}
+}
 .galleri{padding-top:clamp(2.6rem,5vw,5rem)}
 .galleritopp{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem 2rem;margin-bottom:1.45rem}
 .galleritopp a{color:var(--gronn);font-weight:700;font-size:1.05rem}
@@ -14,6 +19,7 @@
  .bilderad{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bilderad figure:first-child:nth-last-child(odd){grid-column:1/-1}
  .bilderad figure:first-child:nth-last-child(odd) img{aspect-ratio:1.7;object-position:50% 56%}
+ .bilderad figure:first-child:nth-last-child(odd) img[src$="/bilder/hostsol-2026.jpg"]{object-position:50% 51%}
  .bilderad img{aspect-ratio:3/4}
  .bilderad span{width:2rem;height:2rem;right:.5rem;bottom:.5rem}
  .galleritopp{margin-bottom:1rem}
