@@ -1,3 +1,4 @@
+import {guider} from "./guide.mjs"
 import {planvalg} from './planvalg.mjs'
 import {profilpunkter} from './punkter.mjs'
 import {tegnKart} from './loypekart.mjs'
@@ -114,6 +115,7 @@ export function render(d,base,today=osloDate()){
  ${phase==='etter'?'':history}
  ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
  ${galleri}
+ <section class="inn merom" aria-labelledby="guide-navn"><h2 id="guide-navn" class="etikett">Terrengløp i Søgne, Kristiansand · Agder</h2><p>Ny på sti eller tilbake for en ny runde? Bli kjent med løypene på Sørlandet før start.</p><div>${guider(d).map(g=>`<a href="${base}${g.slug}/">${esc(g.navn)}${g.r?" · "+esc(g.r.distanse):""}<span aria-hidden="true">↗</span></a>`).join("")}</div></section>
  <section class="inn om" id="om"><div><div class="etikett">Om løpet</div><h2>${esc(d.om.tittel)}</h2></div><div>${d.om.tekst.split(/\n\s*\n/).map(s=>`<p>${esc(s)}</p>`).join('')}</div></section>
  ${d.sponsorer?.length?`<section class="inn partnere" id="samarbeidspartnere" aria-labelledby="partnertittel">
  <h2 class="etikett" id="partnertittel">Våre samarbeidspartnere</h2>
@@ -156,5 +158,5 @@ function panel(r,d,open,file,today,samkart,base,plan){
  <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(r.drikkestasjoner)} drikkestasjoner</span>`:''}</div>
  <div class="knapper">${open&&(r.paamelding||r.id!=='barn')?`<a class="knapp mork" href="${url(r.paamelding||l.paamelding)}">${r.paamelding?'Meld meg på '+esc(r.distanse):'Påmelding hos EQ Timing'}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
  ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><div class="loypevalg">${plan&&profile?`<a class="knapp planlenke" href="${base}lopsplan/?loype=${r.id}">${ic('tid')} Min løpsplan</a>`:''}${samkart&&profile?'<a class="bytt verdi-kart" href="#loypekart">Se begge i kartet</a>':''}<a class="bytt" href="#loyper">Velg en annen distanse</a></div></div>
- <div>${graph}<div class="linjer">${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst&&!samkart?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
+ <div>${graph}<div class="linjer">${["kort","lang"].includes(r.id)?`<a href="${base}${r.id}moro/">Om ${esc(r.navn)}</a>`:""}${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst&&!samkart?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
 }

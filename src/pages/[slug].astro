@@ -1,0 +1,106 @@
+---
+import Metadata from '../Metadata.astro'
+import '@fontsource-variable/dm-sans'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '../ordmerke.css'
+import './site.css'
+import '../guide.css'
+import d from '../../innhold/lop.json'
+import ruter from '../../innhold/ruter.json'
+import {guider,omtale} from '../guide.mjs'
+import {ordmerke} from '../visning.mjs'
+import {safeMedia,safeLink} from '../season.mjs'
+import {iLoype} from '../punkter.mjs'
+import {planvalg} from '../planvalg.mjs'
+export function getStaticPaths(){
+ return guider(d).map(g=>({params:{slug:g.slug},props:{g}}))
+}
+const {g}=Astro.props
+const {slug,r,id,foto}=g
+const base=import.meta.env.BASE_URL
+const {dag}=omtale(d)
+const {arrangement:a,forside:f,lenker:l,oppmote:o}=d
+const plan=planvalg(d)
+const key=id==='kort'?'Kort':'Lang'
+const kart=id&&safeMedia(f['kart'+key])
+const spor=id&&safeMedia(f['spor'+key])
+const profil=id&&spor==='kart/'+id+'.gpx'?ruter[id]:null
+const motiv=foto||{bilde:f.bilde,bildetekst:f.bildetekst,fotograf:f.fotograf}
+const bilde=safeMedia(motiv.bilde)
+const loper=guider(d).filter(x=>x.r)
+const spm=[['Når kan jeg hente startnummeret?',o.startnummer],['Hvor kan jeg skifte og dusje?',o.garderober],['Hvor kan jeg parkere?', [o.innfart,o.parkeringsinfo].filter(Boolean).join(' ')],...d.praktisk.map(x=>[x.sporsmal,x.svar])].filter(x=>x[1])
+const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
+---
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<Metadata guide={g}/><meta name="theme-color" content="#031e22"/>
+<link rel="icon" type="image/webp" href={base+'bilder/loper.webp'}/>
+</head>
+<body class="guide">
+<a class="skip" href="#innhold">Gå til innholdet</a>
+<header><div class="inn topp"><Fragment set:html={ordmerke(base,base)}/><a href={base+'#loyper'}>← Alle løyper</a></div></header>
+<main id="innhold">
+<section class="gintro"><div class="inn">
+<div class="gtekst"><div class="etikett">{r?r.distanse+' · ':''}{dag}</div>
+<h1>{g.navn}</h1><p>{g.ingress}</p>
+<div class="knapper">
+{r&&plan&&<a class="knapp" href={base+'lopsplan/?loype='+id}>Min løpsplan</a>}
+<a class="knapp ramme" href={slug==='historien'?safeLink(l.historikk):base+'#'+(id||'loyper')}>{r?'Se løype og påmelding':slug==='historien'?'Finn min historie':'Velg distanse'}</a>
+</div></div>
+{bilde&&<figure><img src={base+bilde} alt={motiv.bildetekst} fetchpriority="high"/>{motiv.fotograf&&<figcaption>{motiv.fotograf}</figcaption>}</figure>}
+</div></section>
+<div class="inn gbody">
+<article>
+{r&&<>
+<div class="etikett">Start og mål · {a.sted}</div>
+<h2>{r.distanse} i Søgneskogene</h2>
+<p>Du starter kl. {r.start} i Søgne i Kristiansand. {r.drikkestasjoner>0&&'Underveis har du '+r.drikkestasjoner+' drikkestasjoner.'}</p>
+{profil&&<>
+<p>{id==='kort'?'Spar litt krefter til den siste delen av turen. Etter drikkestasjonen før Lundeheia skal du fortsatt opp på toppen. Derfra har du igjen den siste turen ned mot stadion.':'Del turen i tre. Finn en rytme frem til Lindåsen, bruk Nepstadmyra som holdepunkt på vei til Torjusheia, og spar litt til Lundeheia. Selv etter den siste drikkestasjonen venter en stigning.'}</p>
+<h3>Høydeprofil</h3>
+<svg class="kurve" viewBox="0 0 500 142" role="img" aria-label={'Høydeprofil for '+r.navn+', høyeste punkt '+profil.maxM+' moh.'}>
+<polygon points={'0,142 '+profil.profile.map(([x,y])=>[x/profil.km*500,138-y*.56].join(',')).join(' ')+' 500,142'} fill="#98f5e7" stroke="#006e67" stroke-width="2"/></svg>
+<div class="malt"><span>Ca. {profil.climbM} m stigning</span><span>Topp {profil.maxM} moh.</span></div>
+<h3>Langs løypa</h3>
+<ol class="steg">{iLoype(id).map(p=><li><b>{km(p[id])}</b><span>{p.navn}</span><small>{p.type==='vann'?'Drikke':'Topp'}</small></li>)}</ol>
+<p class="note">Avstandene er omtrentlige og følger GPS-sporet. Drikkestasjonene kan flyttes.</p>
+</>}
+<div class="knapper">{kart&&<a href={base+kart}>Åpne løypekart</a>}{spor&&<a href={base+spor} download>Last ned GPX</a>}</div>
+</>}
+{slug==='mitt-forste-terrenglop'&&<>
+<h2>Start med en tur på sti</h2>
+<p>Prøv en kjent runde med både sti og bakker. Gå i de bratteste kneikene og kjenn hvor raskt du finner løpsrytmen igjen på toppen. Det er en fin måte å øve til Morothon på.</p>
+<h3>Hvilken løype passer meg?</h3>
+<p>Velg <a href={base+'kortmoro/'}>{loper[0].navn}</a> om du vil prøve motbakkene på den korteste voksenløypa. Liker du lange skogsturer og vil ha flere topper, kan du se nærmere på <a href={base+'langmoro/'}>{loper[1].navn}</a>.</p>
+<h3>Hva skal jeg pakke?</h3>
+<p>Ta med sko du har prøvd på våt sti, sokker som sitter godt og et tørt skift til mål. Legg et ekstra par sokker i posen. Myra har det med å bli med helt tilbake til stadion.</p>
+<h3>Fra start til mål</h3>
+<p>Se på <a href={base+'#lopsdagen'}>starttidene</a> før du velger pulje. Bruk den første bakken til å finne et tempo der du fortsatt kan prate. En kilometer på sti kan ta mye lengre tid enn en kilometer på asfalt.</p>
+{plan&&<p>I <a href={base+'lopsplan/'}>Min løpsplan</a> kan du prøve ulike sluttider og se når du omtrent vil passere hver drikkestasjon.</p>}
+</>}
+{slug==='sogneskogene'&&<>
+<h2>Fra stadion til skogen</h2>
+<p>På Tangvall i Søgne, vest i Kristiansand, starter et terrengløp som tar deg fra idrettsanlegget og ut på skogsstiene i Agder. På en og samme tur kan du få både høstsol mellom furutrærne og vann langt opp på leggen.</p>
+{plan&&<><h3>Samme start, ulike turer</h3>
+<p>Følg løypene fra {a.sted} til Gloppa på <a href={base+'#loypekart'}>felleskartet</a>. Se hvor Langmoro drar nordover til Lindåsen og Nepstadmyra mens Kortmoro tar en kortere vei mot Lundeheia.</p>
+<h3>Hvilken bakke husker du best?</h3><p>På Langmoro kommer Torjusheia etter en lang tur i skogen. På begge distanser får du Lundeheia mot slutten. Trykk på en topp i kartet for å se hvor i høydeprofilen du er.</p></>}
+{(d.galleri||[]).filter(b=>b.bilde!==motiv.bilde&&safeMedia(b.bilde)).slice(0,2).map(b=><figure><img src={base+safeMedia(b.bilde)} loading="lazy" alt={b.bildetekst}/><figcaption>{b.fotograf}</figcaption></figure>)}
+</>}
+{slug==='historien'&&<>
+<h2>{d.om.tittel}</h2>{d.om.tekst.split(/\n\s*\n/).map(p=><p>{p}</p>)}
+<h3>Hvem løp den gangen?</h3><p>Slå opp et år du husker i <a href={safeLink(l.resultater)}>årsresultatene</a>, eller se <a href={safeLink(l.rekorder)}>løyperekordene</a>. Løypene har endret seg gjennom årene. Sjekk hvilken distanse det ble løpt før du sammenligner tidene.</p>
+<div class="merker">{[5,10,15].map(n=><img src={base+'bilder/merke-'+n+'.webp'} alt={n+' deltakelser'}/>)}</div>
+<p>Bronse, sølv og gull for 5, 10 og 15 deltakelser. <a href={safeLink(l.historikk)}>Finn dine løp og merker</a>.</p>
+</>}
+{slug==='sporsmal'&&<><h2>Før du møter opp</h2>{spm.map(([q,s])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{s}</p></details>)}<p><a href={base+'#kontakt'}>Spør arrangøren</a></p></>}
+</article>
+<aside><div class="etikett">{a.utgave}. utgave · {dag}</div><h3>{a.sted}</h3><p>Tangvall, Kristiansand · Agder</p>
+<a href={base+'#lopsdagen'}>Program og starttider</a>
+<a href={base+'#priser'}>Priser og påmelding</a>
+{guider(d).filter(x=>x.slug!==slug).map(x=><a href={base+x.slug+'/'}>{x.navn}{x.r?' · '+x.r.distanse:''}</a>)}
+</aside>
+</div></main>
+<footer><div class="inn topp"><Fragment set:html={ordmerke(base,base)}/><a href={base+'#kontakt'}>Kontakt</a></div></footer>
+</body></html>

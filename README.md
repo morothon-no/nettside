@@ -64,3 +64,11 @@ Logoene er lagret lokalt fra [Repstad Eiendom](https://www.repstad-eiendom.no/),
 ## Ny utgave
 
 «Ny utgave» lager et lokalt utkast. Påmeldingslenker og startliste tømmes. Tidlige prisperioder beholder kalenderdatoen så langt mulig. De siste fire ukene følger løpsdagen. Sjekk alle perioder og eventuelle årstall i fritekst før publisering. Bekreft sponsoravtalene og prøv ny kalender og løpsplan i utkastet. Kalenderen er en heldagshendelse med tidene fra programmet. En nedlastet fil oppdateres ikke automatisk. Delingsknappen deler alltid nettsidens adresse uten utkastet.
+
+## Søkesider og løpskalendere
+
+Årets utgave i Pages CMS er felles kilde til løpsdato, navn, distanser, startvalg, galleri, spørsmål og praktisk informasjon. De seks undersidene ligger på faste adresser og oppdateres ved publisering. Kalendertekster, bilder, lenker til aktuelle oppføringer og søkeverktøy finnes under [Løpskalendere, bilder og søk](https://www.morothon.no/admin/omtale/). Denne siden er offentlig uten søkeindeksering. Den viser publiserte opplysninger, ikke lokale utkast. Ingen eksterne meldinger sendes automatisk.
+
+Etter publisering, sjekk EQ Timing og kalenderne mot dato, distanser og eventuell stafett. Kontroller «Endre» mot riktig år. Bruk kun bilder dere kan viderelisensiere eller har samtykke til å distribuere. Ved endret trasé må redaksjonelle løypebeskrivelser, høydegrunnlag og GPS-punkter gjennomgås. Ved nye GPX-filnavn skjuler guiden gammel høydeprofil og punkter. Ved endring av sted utenfor Søgne må geografiske opplysninger også oppdateres.
+
+Kontroller HTTPS for både www og rotdomenet. Registrer domenet hos Google Search Console og Bing Webmaster Tools med en arrangørkonto, og send inn https://www.morothon.no/sitemap.xml. Bruk nettadresseinspeksjon for forsiden og løypene. Kontroller status etter publisering og sammenlign visninger, klikk og søkeord over tilsvarende perioder hvert år. Sidekartet, delingsinformasjon og strukturerte data oppdateres automatisk ved bygging.

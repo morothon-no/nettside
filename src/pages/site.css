@@ -384,3 +384,11 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .medkart .loypevalg .bytt{font-size:clamp(.8rem,3.85vw,.96rem)}
  .ruteinfo .planlenke{width:100%}
 }
+.merom{padding-block:2.5rem;border-bottom:1px solid var(--linje)}
+.merom p{margin:.6rem 0 1.3rem;color:var(--tekst);font-size:1.12rem}
+.merom>div{display:grid;grid-template-columns:repeat(3,1fr);gap:0 3rem}
+.merom a{display:flex;align-items:center;justify-content:space-between;padding:.87rem 0;color:var(--hav);text-decoration:none;border-top:1px solid var(--linje);font-weight:730}
+.merom a span{color:var(--gronn);font-size:1.2rem}
+.merom a:hover{text-decoration:underline}
+@media(max-width:930px){.merom>div{grid-template-columns:repeat(2,1fr);column-gap:1.2rem}}
+@media(max-width:580px){.merom>div{grid-template-columns:1fr}}

@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/dm-sans'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '../../admin.css'
+import d from '../../../innhold/lop.json'
+import {omtale} from '../../guide.mjs'
+import {safeMedia} from '../../season.mjs'
+const base=import.meta.env.BASE_URL
+const {navn,kort,tekst,fakta}=omtale(d)
+const url=new URL(base,Astro.site).href
+const korreksjon='Hei! Kan dere kontrollere oppføringen for '+navn+' i Søgne, Kristiansand? Samle gjerne eventuelle duplikater under samme arrangement. Vi ønsker at alle de individuelle distansene er søkbare.\n\n'+tekst+'\n\n'+fakta+'\n\nOppdatert informasjon og påmelding finnes på '+url+'\n\nTakk for hjelpen!'
+const felter=[['Kort omtale',navn+'\n'+kort],['Presentasjon',tekst+'\n\n'+fakta+'\n\n'+url],['Forslag til rettelse',korreksjon],['Nettstedskart',url+'sitemap.xml']]
+const kilder=[
+ ['Søgne Morothon hos Løpskalender','https://www.lopskalender.com/lopssider/sogne_morothon/','Kontroller at datoen er bekreftet.'],
+ ...(d.arrangement.dato==='2027-11-13'?[['Morothon 2027 hos Løpskalender','https://www.lopskalender.com/lopssider/morothon_2027/','Sammenlign med oppføringen over.'],['Morothon 2027 hos RaceUp','https://www.raceup.org/no/event/morothon-2027-2027-11-13-kristiansand','Kontroller distansene før du eventuelt gjør krav på arrangementet.']]:[]),
+ ['Kontakt Løpskalender','https://www.lopskalender.com/kontakt-oss/','Sjekk dato og dubletter før du oppretter en ny oppføring.'],
+ ['GoTrail','https://gotrail.run/no/event/morothon','Kontroller årstallet før du velger «Endre».'],
+ ['Running.life','https://running.life/no/event/morothon','Bruk «Endre» på riktig utgave.'],
+ ['RaceUp','https://www.raceup.org/no/','Søk etter årets løp og bekreft arrangørtilgangen.'],
+ ['Kondis','https://terminlista.kondis.no/','Sjekk terminlista. Be om arrangørtilgang ved behov.'],
+ ['Visit Sørlandet','https://www.visitsorlandet.com/hva-skjer/registrer-arrangement/','Velg Region Kristiansand.'],
+ ['Google Search Console','https://search.google.com/search-console/','Bruk domeneområdet morothon.no. Sjekk indeksering og søk som gir klikk.'],
+ ['Bing Webmaster Tools','https://www.bing.com/webmasters/','Legg til nettstedet og send inn nettstedskartet.']]
+const bilder=[{bilde:d.forside.bilde,bildetekst:d.forside.bildetekst,fotograf:d.forside.fotograf},...d.galleri||[]].filter(b=>safeMedia(b.bilde).startsWith('bilder/'))
+---
+<!doctype html><html lang="nb"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Løpskalendere og søk · {navn}</title></head>
+<body><main class="pakke">
+<a href={base+'admin/'}>← Til redigering</a>
+<h1>{navn}</h1>
+<p>Tekstene følger den publiserte utgaven. Endringer i lokale utkast vises først etter publisering. Kontroller dato, distanser og påmeldingsstatus før du deler.</p>
+{felter.map(([label,value],i)=><section><label for={'felt'+i}>{label}</label>
+<textarea readonly id={'felt'+i} rows={[4,11,14,2][i]}>{value}</textarea>
+<button type="button">Kopier</button> <span role="status"></span></section>)}
+<h2>Bilder fra løpet</h2><p>Velg bilder dere har lov til å dele videre. Oppgi fotograf og avklar bruksrett med fotografen før ekstern publisering.</p>
+<div class="fotos">{bilder.map(b=><a href={base+safeMedia(b.bilde)} download><img src={base+safeMedia(b.bilde)} alt={b.bildetekst} loading="lazy"/>{b.fotograf||'Last ned bilde'} ↓</a>)}</div>
+<h2>Sjekkliste for ny utgave</h2>
+{d.lenker.paamelding&&<p><a href={d.lenker.paamelding}>Sjekk årets oppføring hos EQ Timing</a> først. Kontroller at individuelle løp og stafett er skilt.</p>}
+{ kilder.map(([navn,link,hjelp])=><p><a href={link}>{navn} ↗</a> · {hjelp}</p>)}
+<p>Etter endringer kan det ta tid før kalenderne og søkemotorene viser den nye informasjonen. Sjekk søk, visninger og klikk månedlig og sammenlign samme periode før løpet hvert år.</p>
+</main></body></html>
+<script>
+ for(const b of document.querySelectorAll('section button')){
+  b.addEventListener('click',async()=>{
+   const s=b.parentElement!,t=s.querySelector('textarea')!,m=s.querySelector('span')!
+   try{await navigator.clipboard.writeText(t.value);m.textContent='Kopiert'}
+   catch{t.focus();t.select();m.textContent='Merkingen er klar. Velg Kopier.'}
+  })
+ }
+</script>
+<style>
+.pakke{max-width:50rem;margin:auto;padding:2rem 5% 5rem;overflow-wrap:anywhere}
+.pakke h2{font-size:2rem;margin:2rem 0 1rem}
+.pakke section{margin-block:1.5rem}
+.pakke textarea{display:block;width:100%;margin-block:.5rem;white-space:pre-wrap}
+.pakke label{font-weight:750}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fotos img{width:100%;aspect-ratio:1.55;object-fit:cover;display:block}
+@media(max-width:500px){.fotos{grid-template-columns:1fr}.pakke textarea{min-height:10rem}}
+</style>

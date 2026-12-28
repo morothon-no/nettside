@@ -343,3 +343,17 @@ test('Løypevalget gir en egen knapp for riktig plan og et felleskart uten bilde
   assert(panel.includes('class="knapp planlenke" href="/nettside/lopsplan/?loype='+id+'"'))
  }
 })
+
+import {guider,omtale} from '../src/guide.mjs'
+test('Søketitler, kalendertekst og løypeguider følger ny utgave',()=>{
+ const n=nyUtgave(d,'2028-11-11')
+ n.distanser.find(x=>x.id==='kort').distanse='12 km'
+ n.galleri=[]
+ const g=guider(n),o=omtale(n)
+ assert.equal(new Set(g.map(x=>x.slug)).size,6)
+ assert(o.tekst.includes('11. november 2028')&&o.kort.includes('12 km')&&o.fakta.includes('12 km'))
+ assert(g[0].tittel.includes('12 km')&&g[0].tittel.includes('2028'))
+ assert(!JSON.stringify(o).includes('2027'))
+ assert(g.every(x=>!x.foto))
+ for(const x of g)assert(render(n,'/').includes('href="/'+x.slug+'/"'))
+})

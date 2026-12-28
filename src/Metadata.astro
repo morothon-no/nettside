@@ -1,21 +1,23 @@
 ---
 import data from '../innhold/lop.json'
-import {dato,safeMedia} from './season.mjs'
-const {plan=false}=Astro.props
+import {safeMedia} from './season.mjs'
+import {omtale} from './guide.mjs'
+const {plan=false,guide=null}=Astro.props
 const base=import.meta.env.BASE_URL
 const live=Astro.site.hostname==='www.morothon.no'
 const abs=path=>new URL(base+path,Astro.site).href
 const a=data.arrangement
-const navn=a.navn+' '+a.dato.slice(0,4)
-const title=plan?'Min løpsplan · '+navn:navn+' · Terrengløp i Søgne'
-const description=plan?'Velg Kortmoro eller Langmoro, starttid og ønsket sluttid. Se forventede passeringstider, motbakker og drikkestasjoner.':
- navn+' går fra '+a.sted+' '+dato(a.dato,{dateStyle:'long'}).toLowerCase()+'. Finn løypekart, starttider, priser og påmelding.'
-const url=abs(plan?'lopsplan/':'')
-const photo=safeMedia(data.forside.bilde)
+const {navn,dist,kort,fakta,tekst}=omtale(data)
+const title=guide?.tittel??(plan?'Min løpsplan · '+navn:navn+' – Terrengløp i Kristiansand | '+dist)
+const description=guide?.beskrivelse??(plan?'Velg Kortmoro eller Langmoro, starttid og ønsket sluttid. Se forventede passeringstider, motbakker og drikkestasjoner.':kort)
+const url=abs(guide?guide.slug+'/':plan?'lopsplan/':'')
+const photo=safeMedia(guide?.foto?.bilde||data.forside.bilde)
 const image=abs(photo||'bilder/loper.webp')
-const event={'@context':'https://schema.org','@type':'SportsEvent',name:navn,url,description,image:[image],startDate:a.dato,
- location:{'@type':'Place',name:a.sted,address:{'@type':'PostalAddress',addressLocality:'Søgne',addressCountry:'NO'}},
+const event={'@context':'https://schema.org','@type':'SportsEvent',name:navn,url,description:tekst+"\n"+fakta,image:[image],startDate:a.dato,
+ sport:'Terrengløp',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
+ location:{'@type':'Place',name:a.sted,address:{'@type':'PostalAddress',addressLocality:'Søgne',addressRegion:'Agder',addressCountry:'NO'}},
  organizer:[{'@type':'SportsOrganization',name:'Søgne Friidrett',url:data.lenker.klubb},{'@type':'SportsOrganization',name:'Søgne Skiklubb',url:data.lenker.skiklubb}]}
+const schema=guide||plan?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:a.navn,item:abs('')},{'@type':'ListItem',position:2,name:guide?.navn||'Min løpsplan',item:url}]}:event
 ---
 <title>{title}</title>
 <meta name="description" content={description}/>
@@ -28,6 +30,6 @@ const event={'@context':'https://schema.org','@type':'SportsEvent',name:navn,url
 <meta property="og:url" content={url}/>
 <meta property="og:description" content={description}/>
 <meta property="og:image" content={image}/>
-<meta property="og:image:alt" content={photo?data.forside.bildetekst:a.navn}/>
+<meta property="og:image:alt" content={photo?(guide?.foto?.bildetekst||data.forside.bildetekst):a.navn}/>
 <meta name="twitter:card" content="summary_large_image"/>
-{!plan&&<script type="application/ld+json" set:html={JSON.stringify(event).replaceAll('<','\\u003c')}/>}
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>

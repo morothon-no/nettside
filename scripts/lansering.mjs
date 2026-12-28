@@ -1,3 +1,4 @@
+import {guider} from "../src/guide.mjs"
 import {readFileSync,mkdirSync,writeFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {esc} from '../src/visning.mjs'
@@ -9,7 +10,7 @@ const base=live?'https://www.morothon.no/':'https://morothon-no.github.io/nettsi
 const read=p=>readFileSync('dist/'+p,'utf8')
 const save=(p,s)=>writeFileSync('dist/'+p,s)
 const html=read('index.html')
-const pages=['','lopsplan/']
+const pages=['','lopsplan/',...guider(d).map(g=>g.slug+'/')]
 for(const path of pages){
  const page=read(path+'index.html')
  assert(page.includes('<link rel="canonical" href="'+base+path+'"'))
@@ -17,7 +18,7 @@ for(const path of pages){
  const image=page.match(/property="og:image" content="([^"]+)"/)[1]
  assert(image.startsWith(base)&&existsSync('dist/'+decodeURI(image.slice(base.length))))
 }
-for(const p of ['404.html','admin/index.html'])assert(read(p).includes('content="noindex'))
+for(const p of ['404.html','admin/index.html','admin/omtale/index.html'])assert(read(p).includes('content="noindex'))
 assert.equal(JSON.parse(html.match(/type="application\/ld\+json">([^<]+)/)[1]).startDate,d.arrangement.dato)
 assert(read('morothon.ics').replaceAll('\r\n ','').includes('URL:'+base+'#lopsdagen'))
 if(live){
@@ -42,7 +43,7 @@ for(const [path,target] of Object.entries(redirects)){
 }
 
 // Kontroller interne adresser også når domenet byttes fra en undermappe til roten.
-for(const file of ['index.html','404.html','lopsplan/index.html','admin/index.html']){
+for(const file of [...pages.map(p=>p+'index.html'),'404.html','admin/index.html','admin/omtale/index.html']){
  const page=read(file)
  for(const [,link] of page.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)){
   const u=new URL(link,base)
@@ -52,4 +53,23 @@ for(const file of ['index.html','404.html','lopsplan/index.html','admin/index.ht
   assert(existsSync('dist/'+dest),link)
   if(u.hash&&dest.endsWith('.html'))assert(read(dest).includes('id="'+u.hash.slice(1)+'"'),link)
  }
+}
+const titles=new Set()
+for(const p of pages){
+ const page=read(p+'index.html')
+ const title=page.match(/<title>([^<]+)<\/title>/)[1]
+ assert(!titles.has(title),title)
+ titles.add(title)
+ const schema=JSON.parse(page.match(/type="application\/ld\+json">([^<]+)/)[1])
+ assert.equal(p?schema.itemListElement.at(-1).item:schema.url,base+p)
+ assert.equal((page.match(/<h1[ >]/g)||[]).length,1,p)
+ if(p&&p!=="lopsplan/")assert(html.includes('href="'+new URL(base).pathname+p+'"'))
+ if(live)assert(!page.includes('morothon-no.github.io/nettside/'),p)
+}
+const event=JSON.parse(html.match(/type="application\/ld\+json">([^<]+)/)[1])
+for(const x of d.distanser)assert(event.description.includes(x.navn+' · '+x.distanse))
+if(live){
+ const sitemap=read('sitemap.xml')
+ assert(!sitemap.includes('/admin/')&&!sitemap.includes('github.io'))
+ for(const p of pages)assert(sitemap.includes('<loc>'+base+p+'</loc>'))
 }
