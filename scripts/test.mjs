@@ -201,27 +201,25 @@ test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
   assert(program.includes('Dusj &lt;ved start&gt;'))
   const kart=html.split('id="parkering"')[1].split('</section>')[0]
   assert(kart.includes('Se &lt;skilt&gt;'))
-  assert(kart.includes('src="/nettside/kart/tangvall.svg?v=2"'))
-  assert(kart.includes('href="/nettside/kart/tangvall.svg?v=2"'))
-  assert(kart.includes('Park &amp; Ride')&&kart.includes('7–8 min')&&kart.includes('550 m'))
+  assert(kart.includes('src="/nettside/kart/tangvall.svg?v=3"'))
+  assert(kart.includes('href="/nettside/kart/tangvall.svg?v=3"'))
+  assert(kart.includes('Park &amp; Ride')&&kart.includes('Søgne stadion'))
+  assert.doesNotMatch(kart,/gangvei|gangtid|til fots|550 m|7–8 min/i)
   assert.equal(kart.match(/www\.google\.com\/maps/g)?.length,1)
   assert.doesNotMatch(kart,/Ved banen|Kort stopp|Sentrumsveien|kunstgress/)
  }
 })
 
-test('Gangveien går fra Park & Ride til løypestart og stemmer med oppgitt lengde og gangtid',()=>{
+test('Oversiktskartet viser Park & Ride og stadion uten gangrute eller tidsanslag',()=>{
  const svg=readFileSync('public/kart/tangvall.svg','utf8')
- const punkter=svg.match(/id="gangvei" d="M([^"]+)"/)[1].split(' ').map(p=>p.split(',').map(Number))
+ assert.doesNotMatch(svg,/gangvei|gangtid|550 m|\d+ min|stroke-dasharray/i)
+ const merke=id=>svg.match(new RegExp('<circle id="'+id+'" cx="([0-9]+)" cy="([0-9]+)"')).slice(1).map(Number)
  const kartpunkt=(lat,lon)=>[Math.round((lon-7.8056)*58000),Math.round((58.10058-lat)*110000)]
  const html=render(d,'/nettside/').split('id="parkering"')[1].split('</section>')[0]
  const pos=html.match(/query=([\d.]+)%2C([\d.]+)/)
- assert.deepEqual(punkter[0],kartpunkt(pos[1],pos[2]))
+ assert.deepEqual(merke('parkering'),kartpunkt(pos[1],pos[2]))
  const start=readFileSync('public/kart/kort.gpx','utf8').match(/<trkpt lat="([\d.]+)" lon="([\d.]+)">/)
- assert.deepEqual(punkter.at(-1),kartpunkt(start[1],start[2]))
- const meter=punkter.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot((x-punkter[i][0])*1.015,(y-punkter[i][1])*1.013),0)
- assert.equal(Math.round(meter/50)*50,550)
- assert(meter/75>7&&meter/75<8)
- assert(svg.includes('7–8 min')&&svg.includes('href="#gangvei"'))
+ assert.deepEqual(merke('stadion'),kartpunkt(start[1],start[2]))
 })
 
 test('Felles beskjed alene og eldre utkast viser ikke skjulte parkeringsplasser',()=>{

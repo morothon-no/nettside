@@ -8,7 +8,7 @@ const texts={
   forside:['Forside og kart','Velg hva som skal vises på forsiden. Her kan du prøve filer som allerede finnes. Last opp nye filer i Pages CMS.'],
   lenker:['Lenker','Kontroller at påmeldingen og startlisten gjelder riktig år.'],
   distanser:['Distanser','Åpne en distanse for å justere tid, beskrivelse og lenke.'],
-  oppmote:['Før start','Kontroller startnummer, garderober og parkering. Sjekk at gangveien til stadion er åpen på løpsdagen.'],
+  oppmote:['Før start','Kontroller startnummer, garderober og parkering.'],
   starttider:['Program','Legg startene i tidsrekkefølge. Husk å sjekke klokkeslettene under Distanser også.','start'],
   priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
   praktisk:['Praktisk informasjon','Hjelp løperne med det de lurer på før start.','spørsmål'],

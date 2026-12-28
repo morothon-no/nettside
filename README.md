@@ -37,11 +37,10 @@ Ikke legg inn eget domene i dette prosjektet før arrangørene har godkjent bytt
 
 ## Oppmøte og parkering på Tangvall
 
-Kontroller [løpsdagen](https://morothon-no.github.io/nettside/#lopsdagen) og [parkeringskartet](https://morothon-no.github.io/nettside/#parkering) før hvert løp. Prøv endringer under «Før start» i [lokal admin](https://morothon-no.github.io/nettside/admin/). Publiser under «Startnummer, garderober og parkering» i [Pages CMS](https://app.pagescms.org/github/morothon-no/nettside/main/file/lop). Tøm «Park & Ride ved hovedveien» for å skjule kartet, gangtiden og lenken. Den felles beskjeden om parkering kan stå alene.
+Kontroller [løpsdagen](https://morothon-no.github.io/nettside/#lopsdagen) og [parkeringskartet](https://morothon-no.github.io/nettside/#parkering) før hvert løp. Prøv endringer under «Før start» i [lokal admin](https://morothon-no.github.io/nettside/admin/). Publiser under «Startnummer, garderober og parkering» i [Pages CMS](https://app.pagescms.org/github/morothon-no/nettside/main/file/lop). Tøm «Park & Ride ved hovedveien» for å skjule kartet og lenken. Den felles beskjeden om parkering kan stå alene.
 
 - Bekreft tidspunkt og sted for startnummerutlevering, garderober og eventuelle avsperringer. Sjekk skilt og vilkår for [innfartsparkeringen](https://www.akt.no/planlegg-reisen/innfartsparkering/). Vis bare Park & Ride. For øvrig gjelder parkeringsskiltene på Tangvall.
-- Gangveien går fra vestenden av Park & Ride via østsiden av Tangvall skole og Rådhusveien til løypestart. Den følger i hovedsak løypa i motsatt retning. Sjekk med løypeansvarlig at den er åpen. Ca. 550 meter gir 7–8 minutter ved 4,5 km/t. Beregn ekstra tid fra plasser lenger øst.
-- Kartgrunnlag © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright) (ODbL). Ved en ruteendring må ganglinjen i `public/kart/tangvall.svg`, kartlenken og gangtiden i `src/parkering.mjs` kontrolleres sammen.
+- Kartgrunnlag © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright) (ODbL). Kontroller at Park & Ride og Søgne stadion er riktig markert i `public/kart/tangvall.svg`, og at Google Maps-lenken i `src/parkering.mjs` peker til Park & Ride.
 
 ## Min løpsplan
 

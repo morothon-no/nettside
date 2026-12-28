@@ -1,5 +1,5 @@
 .program .lead a{color:var(--gronn);font-weight:650}
-.program h3:not(.etikett),.p-intro h3{margin:1.15rem 0 .25rem;font-size:1.12rem;line-height:1.3}
+.program h3:not(.etikett){margin:1.15rem 0 .25rem;font-size:1.12rem;line-height:1.3}
 .beskjed{color:var(--tekst);white-space:pre-line;max-width:54ch}
 .tidtopp{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
 .tidtopp a,.planlenke{font-weight:700;color:var(--gronn);display:inline-flex;align-items:center;gap:.4rem}
@@ -9,7 +9,6 @@
 .parkering{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;border-top:1px solid var(--linje);padding-block:clamp(2.5rem,5vw,5rem)}
 .parkering h2{font-size:clamp(2.3rem,3.6vw,3.7rem);margin-bottom:1rem}
 .p-intro:only-child{grid-column:1/-1}
-.p-intro h3 span{white-space:nowrap;color:var(--gronn)}
 .p-lenke{display:inline-flex;align-items:center;gap:.4rem;color:var(--gronn);font-weight:700;min-height:44px}
 .p-skilt{border-top:1px solid var(--linje);margin-top:1.25rem;padding-top:1rem}
 .parkering figure{justify-self:center;width:100%;max-width:35.5rem}

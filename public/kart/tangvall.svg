@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="480" viewBox="0 155 600 480" preserveAspectRatio="xMidYMid slice">
-<title>Gangvei fra Park &amp; Ride til Søgne stadion</title>
-<desc>Gå fra vestenden av Park &amp; Ride forbi Tangvall skole og ta til høyre i Rådhusveien. Omtrent 550 meter til start. Kartdata © OpenStreetMap-bidragsytere, ODbL. https://www.openstreetmap.org/copyright</desc>
+<title>Park &amp; Ride og Søgne stadion på Tangvall</title>
+<desc>Park &amp; Ride ligger ved fv. 439 nordøst for Søgne stadion. Kartdata © OpenStreetMap-bidragsytere, ODbL. https://www.openstreetmap.org/copyright</desc>
 <style>
-/* I stående format fyller gangveien skjermen. Hold begge endepunktene synlige. */
+/* Hold begge stedsnavnene synlige i stående format. */
 @media (max-aspect-ratio: 1/1) {
  .utkant{display:none}
  .parklabel{transform:translate(-102px,-55px)}
  .stadionlabel{transform:translateX(100px)}
- .gangtid{transform:translate(312px,144px) scale(.91)}
  .maalestokk{transform:translateX(-90px)}
  .hovedvei{transform:translate(173px,297px) rotate(-22deg)}
 }
@@ -41,31 +40,19 @@
 <text transform="translate(299 532) rotate(-23)">Rådhusveien</text>
 <text class="hovedvei" transform="translate(140 309) rotate(-22)">Fv. 439</text>
 </g>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-width="16">
-<path id="gangvei" d="M304,257 304,263 273,282 269,282 261,281 258,281 258,289 260,302 267,312 289,332 297,344 315,375 320,385 329,392 341,407 355,436 366,460 366,466 361,471 328,484 295,499 252,517 214,533 201,534 191,529 178,513 169,514 151,528 124,543"/>
-<use href="#gangvei" stroke="#006e67" stroke-width="9" stroke-dasharray="6 13"/>
-</g>
 <g fill="#124346" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold">
 <g class="parklabel">
 <rect x="302" y="233" width="207" height="48" rx="10" fill="#006e67" stroke="white" stroke-width="4"/>
 <text x="414" y="265" font-size="25" fill="white">Park &amp; Ride</text>
 </g>
-<circle cx="304" cy="257" r="28" fill="#006e67" stroke="white" stroke-width="4"/>
+<circle id="parkering" cx="304" cy="257" r="28" fill="#006e67" stroke="white" stroke-width="4"/>
 <text x="304" y="269" font-size="35" fill="white">P</text>
 <path fill="#062e32" d="M124 544l16 31h-32Z"/>
 <g class="stadionlabel">
 <rect fill="#062e32" x="13" y="569" width="222" height="47" rx="10"/>
 <text fill="white" x="124" y="601" font-size="25">Søgne stadion</text>
 </g>
-<circle cx="124" cy="543" r="12" fill="#062e32" stroke="white" stroke-width="4"/>
-<g class="gangtid">
-<rect x="18" y="174" width="166" height="50" rx="25" fill="white"/>
-<g transform="translate(32 182)" fill="none" stroke="#006e67" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="15" cy="4" r="3.5" fill="#006e67" stroke="none"/>
-<path d="M3 18l2-6 8-2 5 6 6 2M13 10l-3 10 7 4 3 8M8 25l-6 7"/>
-</g>
-<text x="117" y="207" font-size="25">7–8 min</text>
-</g>
+<circle id="stadion" cx="124" cy="543" r="12" fill="#062e32" stroke="white" stroke-width="4"/>
 <g class="utkant"><path d="M558 210l-13 35 13-6 13 6Z"/><text x="558" y="202" font-size="19">N</text></g>
 <g class="maalestokk">
 <path d="M460 601v8h99v-8" fill="none" stroke="#124346" stroke-width="3"/><text x="509" y="594" font-size="19">100 m</text>

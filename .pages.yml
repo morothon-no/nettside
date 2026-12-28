@@ -257,7 +257,7 @@ content:
           - name: innfart
             label: Park & Ride ved hovedveien
             type: text
-            description: Tøm feltet for å skjule Park & Ride, kartet og gangtiden. Den felles beskjeden vises fortsatt.
+            description: Tøm feltet for å skjule Park & Ride og kartet. Den felles beskjeden vises fortsatt.
 
       - name: starttider
         label: Program og starttider
