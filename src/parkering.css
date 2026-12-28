@@ -2,8 +2,7 @@
 .program h3:not(.etikett){margin:1.15rem 0 .25rem;font-size:1.12rem;line-height:1.3}
 .beskjed{color:var(--tekst);white-space:pre-line;max-width:54ch}
 .tidtopp{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
-.tidtopp a,.planlenke{font-weight:700;color:var(--gronn);display:inline-flex;align-items:center;gap:.4rem}
-.ruteinfo .planlenke{margin-right:1.25rem;vertical-align:bottom}
+.tidtopp a{font-weight:700;color:var(--gronn);display:inline-flex;align-items:center;gap:.4rem}
 .p-intro .beskjed strong{color:var(--hav)}
 .snarveier{padding-bottom:.85rem;margin-top:1rem;border-bottom:1px solid var(--linje)}
 .parkering{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;border-top:1px solid var(--linje);padding-block:clamp(2.5rem,5vw,5rem)}

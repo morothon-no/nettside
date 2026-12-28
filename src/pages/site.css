@@ -230,7 +230,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Felles kart i designforslagets farger */
-.medkart{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:7%;align-items:center;padding-block:clamp(3.2rem,4.4vw,5rem)}
+.medkart{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:7%;align-items:start;padding-block:clamp(3.2rem,4.4vw,5rem)}
 .medkart .rute{grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:0}
 .medkart .diagram>svg{height:clamp(7.5rem,11vw,11.5rem)}
 .medkart #kort .graf polygon{fill:#ffebbf}
@@ -251,8 +251,8 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .samkart[data-spor=kort] .langlinje,.samkart[data-spor=lang] :is(.kortlinje,.kortkant){display:none}
 .samkart[data-spor=kort] .kortlinje,.samkart[data-spor=lang] .langlinje{stroke-width:8}
 .kartvindu{overflow:auto;overscroll-behavior:contain}
-.spor{width:100%;height:clamp(435px,39vw,580px);display:block}
 .samkart figcaption{font-size:.9rem;line-height:1.5;color:var(--tekst);margin:.72rem .12rem 0}
+.spor{width:100%;height:clamp(435px,39vw,580px);display:block}
 .storkart{border:none;border-radius:12px;padding:0;background:#04252a;color:white;width:min(96vw,840px);max-width:100vw;max-height:96dvh}
 .storkart::backdrop{background:#021517e8}
 .storkart .kartmeny{justify-content:center}
@@ -271,7 +271,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .medkart{gap:2.5rem;grid-template-columns:minmax(0,1fr)}
  .medkart .diagram>svg{height:9.5rem}
  .medkart .samkart{width:min(100%,550px);margin:auto}
- .medkart .verdi-kart{display:inline-block;margin-right:1.5rem}
+ .medkart .verdi-kart{display:inline-flex}
  .medkart .rute{gap:1.55rem}
  .spor{height:clamp(370px,119vw,560px)}
 }
@@ -371,3 +371,16 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .tiltopp:hover{background:var(--gronn);color:white}
 @media(max-width:405px){.lopverktoy{gap:0 .9rem;font-size:.91rem}}
 @media print{.tiltopp,.lopverktoy,.delstatus{display:none}}
+
+.loypevalg{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1.25rem;margin-top:.85rem}
+.loypevalg .bytt{align-items:center;min-height:44px;line-height:44px;padding:0}
+.ruteinfo .planlenke{gap:.6rem;min-height:48px;padding:.65rem 1.45rem}
+@media(min-width:901px){
+ .medkart .samkart{margin-top:.5rem}
+ .medkart .samkart .spor{height:clamp(400px,min(39vw,100svh - 17rem),580px)}
+}
+@media(max-width:600px){
+ .loypevalg{column-gap:.4rem;justify-content:space-between}
+ .medkart .loypevalg .bytt{font-size:clamp(.8rem,3.85vw,.96rem)}
+ .ruteinfo .planlenke{width:100%}
+}

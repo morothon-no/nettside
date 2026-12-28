@@ -333,3 +333,13 @@ test('Kalenderen følger utgaven, alle puljer og norsk tekst uten å splitte UTF
  const flat=cal.replaceAll('\r\n ','')
  for(const part of ['DTSTART;VALUE=DATE:20281111','DTEND;VALUE=DATE:20281112','09.00 – Æøå','10.00 – Siste start','\\; hei\\,\\nny linje'])assert(flat.includes(part))
 })
+
+test('Løypevalget gir en egen knapp for riktig plan og et felleskart uten bildetekst',()=>{
+ const side=render({...d,forside:{...d.forside,karttekst:""}},"/nettside/","2027-05-01")
+ const kart=side.match(/<figure class="samkart"[\s\S]*?<\/figure>/)[0]
+ assert(!kart.includes('<figcaption'))
+ for(const id of ['kort','lang']){
+  const panel=side.split('<article class="rute" id="'+id+'"')[1].split('</article>')[0]
+  assert(panel.includes('class="knapp planlenke" href="/nettside/lopsplan/?loype='+id+'"'))
+ }
+})
