@@ -190,7 +190,7 @@ $('share').onclick=()=>{
   }
   for(const g of groups)(g.list?data[g.name]:[data[g.name]]).forEach((row,i)=>{
     for(const f of getCols(g)){
-      const needed=g.name==='distanser'&&f.name==='paamelding'&&row.id!=='barn'&&!row.paamelding;
+      const needed=data.lenker.paamelding&&g.name==='distanser'&&f.name==='paamelding'&&row.id!=='barn'&&!row.paamelding;
       if(needed||problem(f,row[f.name]))issue(g,i,f.name,(g.list?(row.navn||i+1)+' · ':'')+f.label);
     }
     if(g.name==='priser'&&row.fra>row.til)issue(g,i,'fra',row.navn+' har omvendt datorekkefølge');

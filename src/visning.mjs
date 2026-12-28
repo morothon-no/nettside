@@ -62,7 +62,7 @@ export function render(d,base,today=osloDate()){
  <div><div class="etikett">Påmelding</div><h2>Priser</h2>
  ${prices.map(p=>`<div class="pris"><div><strong>${esc(p.alder)} · ${esc(p.navn)}</strong><small>${p.fra<=today&&today<=p.til?'Til og med '+kortDato(p.til):kortDato(p.fra)+' – '+kortDato(p.til)}</small></div><div><b>${Number(p.pris)+Number(p.lisens)} kr</b><small>inkl. ${esc(p.lisens)} kr lisens</small></div></div>`).join('')}
  <p class="fint">Prisene inkluderer engangslisens. Barneløpet har egen påmelding på stadion. <a href="${url(l.lisens)}">Les om lisens</a>.</p>
- ${open?`<a class="knapp mork" href="${url(l.paamelding)}">Påmelding hos EQ Timing</a>`:phase==='for'?`<p>Påmeldingen åpner ${dato(a.paameldingFra)}.</p>`:`<p>Påmeldingen er stengt.</p>`}</div>
+ ${open?`<a class="knapp mork" href="${url(l.paamelding)}">Påmelding hos EQ Timing</a>`:phase==='for'&&a.paameldingFra>today?`<p>Påmeldingen åpner ${dato(a.paameldingFra)}.</p>`:!l.paamelding&&today<=a.paameldingTil&&phase!=='etter'?`<p>Mer informasjon om påmelding kommer.</p>`:`<p>Påmeldingen er stengt.</p>`}</div>
  <div id="praktisk"><div class="etikett">Spørsmål og svar</div><h2>Praktisk info</h2>
  ${(d.praktisk||[]).map(item=>`<details><summary>${esc(item.sporsmal)}${ic('pluss')}</summary><p>${esc(item.svar)}</p></details>`).join('')}</div>
  </div></section>
@@ -95,7 +95,7 @@ function panel(r,d,open,file,today){
  <div class="etikett">${esc(r.distanse)} · ${esc(r.alder||'Terrengløp')}</div>
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>
  <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(r.drikkestasjoner)} drikkestasjoner</span>`:''}</div>
- <div class="knapper">${r.paamelding&&open?`<a class="knapp mork" href="${url(r.paamelding)}">Meld meg på ${esc(r.distanse)}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
- ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div></div>
+ <div class="knapper">${open&&(r.paamelding||r.id!=='barn')?`<a class="knapp mork" href="${url(r.paamelding||l.paamelding)}">${r.paamelding?'Meld meg på '+esc(r.distanse):'Påmelding hos EQ Timing'}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
+ ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><a class="bytt" href="#loyper">Velg en annen distanse</a></div>
  <div>${graph}<div class="linjer">${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
 }

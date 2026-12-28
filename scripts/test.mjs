@@ -6,6 +6,7 @@ import data from '../innhold/lop.json' with {type:'json'}
 const d=structuredClone(data)
 d.arrangement={...d.arrangement,paameldingFra:'2026-11-14',paameldingTil:'2027-11-13',dato:'2027-11-13'}
 d.forside.fase='auto'
+d.lenker.paamelding='https://example.org/aarlig-paamelding'
 d.priser=[{alder:'Fra 18 år',fra:'2026-12-01',til:'2027-11-07',pris:350,lisens:40},{alder:'Fra 18 år',fra:'2027-11-08',til:'2027-11-13',pris:500,lisens:50}]
 test('Norsk lokaltid med sommer og vinter',()=>{
  assert.equal(osloDate(new Date('2027-11-12T23:10Z')),'2027-11-13')
@@ -48,4 +49,22 @@ test('Interne lenker og ressurser på testsiden',()=>{
  for(const [,id] of text.matchAll(/href="#([^"]+)"/g))assert(ids.includes(id),id)
  for(const [,p] of text.matchAll(/src="([^"]+)"/g))assert(p.startsWith('/nettside/'),p)
  assert(!text.includes('undefined'))
+})
+test('En ny utgave kan vises uten påmelding eller startliste',()=>{
+ const a=structuredClone(d)
+ a.lenker.paamelding='';a.lenker.startliste=''
+ a.forside.fase='for'
+ for(const r of a.distanser)r.paamelding=''
+ const before=render(a,'/nettside/','2026-11-01')
+ assert(before.includes('Påmeldingen åpner 14. november 2026'))
+ assert(!before.includes('Meld meg på'))
+ assert(!before.includes('Startliste hos EQ Timing'))
+ assert(!before.includes('href=""'))
+ const waiting=render(a,'/nettside/','2027-06-10')
+ assert(waiting.includes('Mer informasjon om påmelding kommer'))
+ a.lenker.paamelding=d.lenker.paamelding
+ a.forside.fase='auto'
+ const after=render(a,'/nettside/','2027-06-10')
+ assert(after.includes('Meld meg på'))
+ assert.equal(after.split('href="'+a.lenker.paamelding+'"').length-1,4)
 })

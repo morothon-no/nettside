@@ -72,14 +72,12 @@ content:
           - name: paamelding
             label: Påmeldingsside hos EQ Timing
             type: string
-            required: true
-            description: Bruk siden for årets løp. Oppdater også lenkene under hver distanse.
-            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+            description: La stå tomt til årets påmelding er klar. Oppdater også lenkene under hver distanse.
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: startliste
             label: Årets startliste
             type: string
-            required: true
-            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+            pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: historikk
             label: Morothon-historikk
             type: string

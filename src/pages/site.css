@@ -65,7 +65,8 @@ h1 span{color:white;display:block;font-size:.775em;line-height:.99}
 .valg b{display:block;font-size:clamp(1.95rem,2.85vw,3rem);margin:.45rem 0 .7rem}
 .valg small{font-size:clamp(.9rem,1.15vw,1.13rem);color:var(--tekst);line-height:1.35;display:block}
 .valg[aria-current] i,.valg:hover i{background:var(--mint);border-color:var(--mint);color:var(--natt)}
-.valg[aria-current] i svg path{d:path('M4 12h16')}
+.valg[aria-current] i svg path{d:path('M4 12l5 5L20 6')}
+.bytt{display:inline-block;padding-top:1.1rem;color:var(--gronn);font-weight:650;text-underline-offset:.2em}
 .valg:hover b{color:var(--gronn)}
 .rute,.program,.infogrid,.histGrid,.om{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;padding-block:clamp(3.5rem,6vw,6.5rem)}
 .rute{scroll-margin-top:1rem}

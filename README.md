@@ -1,6 +1,6 @@
 # Søgne Morothon
 
-[Åpne testsiden](https://morothon-no.github.io/nettside/) · [Prøv lokalt utkast](https://morothon-no.github.io/nettside/admin/) · [Rediger i Pages CMS](https://app.pagescms.org/github/morothon-no/nettside)
+[Åpne testsiden](https://morothon-no.github.io/nettside/) · [Prøv lokalt utkast](https://morothon-no.github.io/nettside/admin/) · [Rediger i Pages CMS](https://app.pagescms.org/github/morothon-no/nettside/main/file/lop)
 
 Dette er et separat, offentlig testprosjekt for løpssiden. Domenet og historikksiden forvaltes separat.
 Testsiden ber søkemotorer om å la den være uindeksert. Påmelding hos EQ Timing er reell.
@@ -8,13 +8,13 @@ Testsiden ber søkemotorer om å la den være uindeksert. Påmelding hos EQ Timi
 ## Redigering
 
 - Åpne «For arrangører» for å prøve en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Forkast utkast» henter publisert innhold på nytt.
-- Den som har skrivetilgang kan oppdatere feltene i Pages CMS. Første gang må GitHub-appen til Pages CMS være installert for bare dette prosjektet. Ved lagring på main bygger GitHub testsiden på nytt. Kontroller resultatet i Actions.
+- Den som har skrivetilgang kan oppdatere feltene i Pages CMS. Logg inn med GitHub og åpne Morothon. «Save» gjelder alle som besøker testadressen. Ved lagring på main bygger GitHub testsiden på nytt. Kontroller resultatet i Actions.
 - For å overføre en hel kladd, bruk «Ta med utkast», sammenlign med gjeldende innhold og oppdater innhold/lop.json i GitHub. En redaktør kan også legge inn feltene direkte i Pages CMS. Publiser aldri personopplysninger, hemmeligheter eller originalspor med treningsdata. Alle versjoner i GitHub er offentlige.
 - For å gå tilbake kan en tidligere versjon av innhold/lop.json hentes fra filhistorikken og lagres som en ny endring.
 
 ## Neste utgave
 
-1. Velg «Ny utgave» i kladderedigeringen og angi dato. Kontroller utgavenummer, kalender, tider og priser. Når påmeldingen er klar, erstatt EQ-lenkene for arrangementet, startlisten og hver distanse.
+1. Velg «Ny utgave» i kladderedigeringen og angi dato. Kontroller utgavenummer, kalender, tider og priser. Du kan publisere datoen for neste år med tomme påmeldingslenker. Når påmeldingen er klar, legg til EQ-lenkene for arrangementet, startlisten og hver distanse. Gå tilbake til «Automatisk etter dato» under «Forside og løypefiler».
 2. Bekreft drikkestasjoner, aldersgrenser og løyper. Endre også friteksten i praktisk informasjon. Bruk nye filnavn når du skifter løypefiler. Oppdater høydegrunnlag i innhold/ruter.json ved ny trasé. Profilene fra 2023 vises bare med de opprinnelige spornavnene.
 3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Hovedbildet i testen er en KI-generert illustrasjon. Løpslogo, bakgrunn, partnere, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
 4. Velg «Automatisk etter dato» og kontroller mobil og PC. Før åpning vises løypene. Siste uke kommer programmet først, og etter løpsdagen vises historikken først. Datoene følger norsk tid. Endelig påmeldingsstatus avgjøres av EQ Timing.
