@@ -38,7 +38,7 @@
       "id": "kort",
       "navn": "Kortmoro",
       "distanse": "10 km",
-      "beskrivelse": "En kortere tur gjennom Søgneskogene med rikelig med motbakker. Du velger selv om du vil ha tidtaking.",
+      "beskrivelse": "En kortere tur gjennom Søgneskogene med rikelig med motbakker og flotte opplevelser. Du velger selv om du vil ha tidtaking.",
       "start": "09.00 eller 10.00",
       "alder": "Fra 13 år",
       "drikkestasjoner": "2",
@@ -48,7 +48,7 @@
       "id": "lang",
       "navn": "Langmoro",
       "distanse": "20 km",
-      "beskrivelse": "Den lengste turen gjennom Søgneskogene. Ta deg tid i motbakkene, eller se hvor fort du kommer tilbake til stadion.",
+      "beskrivelse": "Den lengste turen gjennom Søgneskogene. Ta deg tid i motbakkene, sett fart på flatene, lek deg på stiene og se hvor fort du kommer tilbake til stadion.",
       "start": "09.00 eller 10.00",
       "alder": "Fra 15 år",
       "drikkestasjoner": "3",
@@ -76,7 +76,7 @@
     }
   ],
   "oppmote": {
-    "startnummer": "Du kan vanligvis hente startnummeret kvelden før løpet kl. 17.00–19.00. På løpsdagen kan du hente det på [sted] fra kl. 08.30.",
+    "startnummer": "Du kan vanligvis hente startnummeret på Søgne stadion kvelden før løpet kl. 17.00–19.00. \nPå løpsdagen kan du hente det fra kl. 08.30.",
     "garderober": "Det er garderober med dusj på idrettsanlegget rett ved start.",
     "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nFølg ellers parkeringsskiltene på Tangvall.",
     "innfart": "Park & Ride ligger ved fv. 439, like ved bussterminalen."
