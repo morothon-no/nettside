@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--natt:#031e22;--hav:#05292d;--mint:#22f1df;--gronn:#006e67;--papir:#f4f8f6;--linje:#cddedb;--tekst:#34585a;--max:1376px;--bredde:90%;--skrift:'Barlow Condensed',Impact,sans-serif;font:100%/1.55 'DM Sans Variable',system-ui,sans-serif;color:var(--hav);scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+:root{--natt:#031e22;--hav:#05292d;--mint:#22f1df;--gronn:#006e67;--papir:#f4f8f6;--linje:#cddedb;--tekst:#34585a;--max:1376px;--bredde:90%;--skrift:'Morothon Display',Impact,sans-serif;font:100%/1.55 'DM Sans Variable',system-ui,sans-serif;color:var(--hav);scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
 body,figure,h1,h2,h3,p{margin:0}
 body{overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:.24em;text-decoration-thickness:1px}
@@ -47,7 +47,6 @@ header{position:relative;z-index:5}
 .hero-inn{padding:clamp(2.7rem,3.7vw,4.3rem) 0 clamp(2.9rem,4.2vw,4.8rem)}
 h1{font-size:clamp(6.2rem,10.45vw,10rem);line-height:.84;letter-spacing:-.025em;color:var(--mint);margin:.8rem 0 1.15rem -.035em;max-width:52%}
 h1>span{color:white;display:block;font-size:.775em;line-height:.99}
-/* Barlow har stor høyremarg ved Ø og viser bare endene av skråstreken. */
 .slag{font-size:clamp(1.38rem,2.1vw,2.2rem);line-height:1.22;font-weight:700;max-width:47%;letter-spacing:-.02em}
 .fakta{font-weight:620;gap:.6rem clamp(1.15rem,2.6vw,3.5rem);margin:clamp(1rem,1.7vw,1.75rem) 0 clamp(1.45rem,2.3vw,2.4rem);font-size:clamp(1rem,1.35vw,1.25rem);max-width:47.5%}
 .fakta>*{gap:.52rem;text-decoration:none}

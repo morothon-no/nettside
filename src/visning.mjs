@@ -9,9 +9,7 @@ import {season,osloDate,dato,safeLink,kontaktlenke,safeMedia,currentPrice} from 
 import ruter from '../innhold/ruter.json' with {type:'json'}
 const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
 export const esc=v=>String(v??'').replace(/[&<>"']/g,x=>escapeMap[x])
-// Bare stedsnavnet i ordmerket får optisk justering i Barlow Condensed.
-const stedsnavn=v=>esc(v).replace(/^(s)(ø)(?=gne$)/iu,'$1<span class="sogne-o">$2</span>')
-export const ordmerke=(base,til="#topp")=>`<a class="brand" href="${til}" aria-label="Søgne Morothon, til toppen"><img width="56" height="60" src="${base}bilder/loper.webp" alt=""><span>${stedsnavn('Søgne')}<b>Morothon</b></span></a>`
+export const ordmerke=(base,til="#topp")=>`<a class="brand" href="${til}" aria-label="Søgne Morothon, til toppen"><img width="56" height="60" src="${base}bilder/loper.webp" alt=""><span>Søgne<b>Morothon</b></span></a>`
 const paths={
  del:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
  opp:'<path d="M12 20V4m-7 7 7-7 7 7"/>',
@@ -41,7 +39,7 @@ export function render(d,base,today=osloDate()){
  const logo=ordmerke(base)
  const plan=planvalg(d)
  const heroName=a.navn.trim().split(/\s+/)
- const title=heroName.length===1?esc(a.navn):`<span>${stedsnavn(heroName.slice(0,-1).join(' '))}</span> ${esc(heroName.at(-1))}`
+ const title=heroName.length===1?esc(a.navn):`<span>${esc(heroName.slice(0,-1).join(' '))}</span> ${esc(heroName.at(-1))}`
  const under=phase==='etter'?'Takk for turen gjennom Søgneskogene!':phase==='lopsdag'?'Vi ses på startstreken i dag!':esc(f.slagord)
  const bilder=(d.galleri||[]).filter(b=>safeMedia(b.bilde).startsWith('bilder/'))
  const album=url(l.album)

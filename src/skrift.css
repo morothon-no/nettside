@@ -1,0 +1,8 @@
+/* Barlow Condensed med optisk justert Ø og ø. Se scripts/font/juster.py og skrift-OFL.txt. */
+@font-face {
+  font-family: 'Morothon Display';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./morothon-display.woff2') format('woff2');
+}

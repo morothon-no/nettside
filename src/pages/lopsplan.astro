@@ -1,7 +1,7 @@
 ---
 import Metadata from '../Metadata.astro'
 import '@fontsource-variable/dm-sans'
-import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '../skrift.css'
 import '../ordmerke.css'
 import '../lopsplan.css'
 import data from '../../innhold/lop.json'
@@ -33,7 +33,7 @@ const valg=planvalg(data)
 </div></header>
 <main class="wrap" id="plan">
  <div class="intro"><div><div class="eyebrow">{data.arrangement.sted} &nbsp; · &nbsp; {dato(data.arrangement.dato,{day:'numeric',month:'long',year:'numeric'})}</div>
- <h1 aria-label="Min løpsplan">Min l<span class="sogne-o">ø</span>psplan</h1></div>
+ <h1 aria-label="Min løpsplan">Min løpsplan</h1></div>
  {valg && <button class="print" id="print" aria-label="Skriv ut løpsplanen" title="Skriv ut løpsplanen"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#printer"/></svg><span>Skriv ut</span></button>}</div>
  {!valg ? <p>Vi oppdaterer løpsplanen. <a href={base+'#lopsdagen'}>Se løpsprogrammet</a></p> :
  <div id="oppsett" data-valg={JSON.stringify(valg)} data-sted={data.arrangement.sted} data-base={base}>

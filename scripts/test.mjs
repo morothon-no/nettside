@@ -174,17 +174,17 @@ test('Begge GPX-filer og kartet går øst for kunstgressbanen fra felles start',
  assert(Math.hypot((lat-lat2)*111400,(lon-lon2)*58900)<3)
 })
 
-test('Typografi for Søgne er avgrenset til ordmerket og bevarer hele navnet',()=>{
+test('Overskrifter og ordmerker bevarer hele ord uten særskilt merking av Ø',()=>{
  const a=structuredClone(d)
  a.arrangement.navn='Søgne Morothon'
  const html=render(a,'/')
- assert.equal(html.match(/class="sogne-o"/g)?.length,3)
+ assert(!html.includes('sogne-o'))
  const tittel=html.match(/<h1 aria-label="Søgne Morothon">(.*?)<\/h1>/)?.[1]
  assert.equal(tittel?.replace(/<[^>]+>/g,''),'Søgne Morothon')
  assert(html.includes('Søgne stadion'))
  a.arrangement.navn='Øvre "Sør" <Løp>'
  const annet=render(a,'/')
- assert.equal(annet.match(/class="sogne-o"/g)?.length,2)
+ assert(!annet.includes('sogne-o'))
  assert(annet.includes('<h1 aria-label="Øvre &quot;Sør&quot; &lt;Løp&gt;">'))
 })
 

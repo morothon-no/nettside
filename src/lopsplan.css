@@ -4,7 +4,7 @@ button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation
 
 button{font-weight:730;background:none;border:0;padding:0;min-height:44px}
 button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ec841e;outline-offset:3px}
-h1,h2,h3,.display{font:italic 700 35px/.98 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.001em;margin:0}
+h1,h2,h3,.display{font:italic 700 35px/.98 "Morothon Display",Arial,sans-serif;text-transform:uppercase;letter-spacing:.001em;margin:0}
 .wrap{width:min(1120px,93vw);margin:auto}
 
 header{background:#031e22;color:#fff}

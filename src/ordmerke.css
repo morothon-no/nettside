@@ -1,6 +1,4 @@
-.brand{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:700;display:flex;align-items:center;text-transform:uppercase}
+.brand{font-family:"Morothon Display",Impact,sans-serif;font-style:italic;font-weight:700;display:flex;align-items:center;text-transform:uppercase}
 .brand{text-decoration:none;font-size:1.1rem;line-height:.95;gap:.32rem;flex:none}
 .brand img{width:3rem;height:auto;display:block}
 .brand b{display:block;color:var(--mint);font-size:1.82rem;font-weight:700}
-.sogne-o{position:relative;margin-inline:.025em -.05em}
-.sogne-o::after{content:'';position:absolute;pointer-events:none;left:.253em;top:calc(50% + .05em);width:.043em;height:.42em;transform:translate(-50%,-50%) rotate(30deg);background:currentColor}

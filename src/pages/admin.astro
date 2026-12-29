@@ -24,6 +24,7 @@ import config from '../../.pages.yml?raw';
 import data from '../../innhold/lop.json';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/barlow-condensed/700-italic.css';
+import '../skrift.css';
 import '../admin.css';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const fields = YAML.parse(config).content.find((x: {name:string}) => x.name === 'lop').fields;

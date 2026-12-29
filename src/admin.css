@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
 p{color:var(--muted);line-height:1.55}
-h1,h2,.brand{font:italic 700 clamp(2.4rem,5vw,3.7rem)/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+h1,h2,.brand{font:italic 700 clamp(2.4rem,5vw,3.7rem)/1.05 'Morothon Display','Barlow Condensed',sans-serif;text-transform:uppercase}
 h1{margin:.22rem 0 .55rem}
 h2{font-size:clamp(1.9rem,3vw,2.4rem);outline:none}
 h3{font-size:1.125rem;margin:1.35rem 0 .2rem}
