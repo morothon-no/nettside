@@ -1,4 +1,4 @@
-import {dato} from './season.mjs'
+import {dato,kontaktlenke} from './season.mjs'
 import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
 import {oppgraderFakta} from './eldre-utkast.mjs'
 import {fakta,fyll} from './fakta.mjs'
@@ -74,6 +74,7 @@ function problem(f,v){
   if(f.type==='number'&&(!Number.isInteger(v)||v<f.options.min))return 'Skriv et helt tall fra '+f.options.min+'.';
   if(f.type==='date'&&!Number.isFinite(localDate(v).getTime()))return 'Velg en gyldig dato.';
   if(f.pattern && !new RegExp(f.pattern.regex||f.pattern).test(v))return f.pattern.message||'Kontroller feltet.';
+  if(f.pattern?.regex?.includes('@')&&kontaktlenke(v).startsWith('mailto:'))return '';
   if(f.pattern?.regex?.includes('https:')){try{if(new URL(v).protocol!=='https:')return 'Bruk https://.'}catch{return 'Kontroller nettadressen.'}}
   if(f.type==='image'||f.type==='file'){
     if(!v.startsWith(f.options.media+'/')||v.includes('..')||!/^[-\p{L}\p{N}_. /]+$/u.test(v)||!(f.options.extensions||['jpg','jpeg','png','webp','avif']).includes(v.split('.').pop().toLowerCase()))return 'Velg en gyldig fil i '+f.options.media+'/.';
@@ -90,7 +91,7 @@ function field(group,f,row,index,update){
   control.id=id;control.name=id;control.required=!!f.required;
   if(f.type==='select')for(const opt of f.options.values)control.add(new Option(opt.label,opt.value));
   else if(f.type==='text')control.rows=group.name==='om'?10:4;
-  else if(url)control.type='url';
+  else if(url&&!f.pattern.regex.includes('@'))control.type='url';
   else if(f.type==='date'||f.type==='number'){control.type=f.type;if(f.options.min!=null)control.min=f.options.min}
   control.value=row[f.name]??'';
   wrap.append(label,control);

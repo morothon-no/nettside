@@ -5,7 +5,7 @@ import {planvalg} from './planvalg.mjs'
 import {profilpunkter,profilTak} from './punkter.mjs'
 import {tegnKart} from './loypekart.mjs'
 import {visParkering} from './parkering.mjs'
-import {season,osloDate,dato,safeLink,safeMedia,currentPrice} from './season.mjs'
+import {season,osloDate,dato,safeLink,kontaktlenke,safeMedia,currentPrice} from './season.mjs'
 import ruter from '../innhold/ruter.json' with {type:'json'}
 const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
 export const esc=v=>String(v??'').replace(/[&<>"']/g,x=>escapeMap[x])
@@ -131,7 +131,7 @@ export function render(d,base,today=osloDate()){
    return lenke?`<a href="${lenke}">${img}</a>`:img
  }).join('')}</div></section>`:''}
  </main>
- <footer id="kontakt"><div class="inn bunn">${logo}<div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${url(k.url)}">${esc(k.navn)}</a>`).join('')}</div>
+ <footer id="kontakt"><div class="inn bunn">${logo}<div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${esc(kontaktlenke(k.url))}">${esc(k.navn)}</a>`).join('')}</div>
  <div><h3>Arrangører</h3><a href="${url(l.klubb)}">Søgne Friidrett</a><a href="${url(l.skiklubb)}">Søgne Skiklubb</a></div></div>
  <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><details class="om-statistikk"><summary>Besøksstatistikk</summary><p>Vi bruker Cloudflare Web Analytics for å se hvor mange som besøker sidene, hvor trafikken kommer fra og hvor raskt sidene laster. Målingen bruker ingen informasjonskapsler. Vi respekterer Do Not Track og Global Privacy Control. <a href="https://www.cloudflare.com/web-analytics/">Les om Cloudflare Web Analytics</a></p></details><a href="${base}admin/">For arrangører</a></div></footer>
  <a class="tiltopp" href="#topp" aria-label="Til toppen" title="Til toppen" hidden>${ic('opp')}</a>`

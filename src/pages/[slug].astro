@@ -13,7 +13,7 @@ import {guider,omtale} from '../guide.mjs'
 import '../parkering.css'
 import {visParkering} from '../parkering.mjs'
 import {ordmerke,esc} from '../visning.mjs'
-import {safeMedia,safeLink} from '../season.mjs'
+import {safeMedia,safeLink,kontaktlenke} from '../season.mjs'
 import {iLoype} from '../punkter.mjs'
 import {planvalg} from '../planvalg.mjs'
 export function getStaticPaths(){
@@ -98,7 +98,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 <div class="merker">{[5,10,15].map(n=><img src={base+'bilder/merke-'+n+'.webp'} alt={n+' deltakelser'}/>)}</div>
 <p>Bronse, sølv og gull for 5, 10 og 15 deltakelser. <a href={safeLink(l.historikk)}>Finn dine løp og merker</a>.</p>
 </>}
-{slug==='sporsmal'&&<><h2>Før du møter opp</h2><Fragment set:html={visParkering(o,base,esc)}/>{spm.map(([q,s])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{s}</p></details>)}<p><a href={base+'#kontakt'}>Spør arrangøren</a></p></>}
+{slug==='sporsmal'&&<><h2>Før du møter opp</h2><Fragment set:html={visParkering(o,base,esc)}/>{spm.map(([q,s])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{s}</p></details>)}<p><a href={kontaktlenke(d.kontakt.find(k=>k.navn==='Spør arrangøren')?.url)||base+'#kontakt'}>Spør arrangøren</a></p></>}
 </article>
 <aside><div class="etikett">{a.utgave}. utgave · {dag}</div><h3>{a.sted}</h3><p>Tangvall, Kristiansand · Agder</p>
 <a href={base+'#lopsdagen'}>Program og starttider</a>

@@ -579,3 +579,13 @@ test('Kilometer følger GPS-avstand, og kartbakgrunnen er på som standard',()=>
   }
  }
 })
+test('Kontakt godtar e-post uten å åpne andre lenkefelt for e-post',()=>{
+ const a=structuredClone(d)
+ a.kontakt=[{navn:'Spør arrangøren',url:'info@morothon.no'}]
+ const gruppe={name:'kontakt',list:{},fields:[{name:'url',pattern:{regex:'https:'}}]}
+ assert.deepEqual(kontroller(a,[gruppe],()=>null),[])
+ assert(render(a,'/').includes('href="mailto:info@morothon.no">Spør arrangøren</a>'))
+ assert.equal(safeLink('info@morothon.no'),'')
+ a.kontakt[0].url='info@morothon.no?bcc=test@example.org'
+ assert.equal(kontroller(a,[gruppe],()=>null).length,1)
+})

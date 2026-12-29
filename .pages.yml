@@ -426,4 +426,4 @@ content:
             label: Kontaktlenke
             type: string
             required: true
-            pattern: { regex: '^https://[^\s]+$', message: Skriv hele nettadressen med https:// først. }
+            pattern: { regex: '^(https://[^\s]+|[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$', message: Skriv en e-postadresse eller en nettadresse med https:// først. }

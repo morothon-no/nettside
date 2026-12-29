@@ -1,4 +1,4 @@
-import {safeLink,safeMedia} from './season.mjs'
+import {safeLink,kontaktlenke,safeMedia} from './season.mjs'
 
 const sha=/^[a-f0-9]{40}$/
 export const lik=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
@@ -27,7 +27,7 @@ export function kontroller(d,grupper,feltfeil){
         if(msg)add(f,msg)
         else if(v && f.type==='select'&&!f.options.values.some(o=>o.value===v))add(f,'Velg en gyldig verdi.')
         else if(v && ['file','image'].includes(f.type)&&!safeMedia(v))add(f,'Kontroller filnavnet.')
-        else if(v && f.pattern?.regex?.includes('https:')&&!safeLink(v))add(f,'Ugyldig lenke.')
+        else if(v && f.pattern?.regex?.includes('https:')&&!(g.name==='kontakt'?kontaktlenke:safeLink)(v))add(f,'Ugyldig lenke.')
       }
       if(g.name==='priser'){
         if(row.fra>row.til||row.til>d.arrangement.dato||row.til<d.arrangement.paameldingFra)add(null,'Sjekk prisperioden mot løpsdato og påmeldingsstart.')

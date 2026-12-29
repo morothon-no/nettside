@@ -1,6 +1,6 @@
 import {existsSync,readFileSync} from 'node:fs'
 import {parse} from 'yaml'
-import {safeMedia,safeLink} from '../src/season.mjs'
+import {safeMedia,safeLink,kontaktlenke} from '../src/season.mjs'
 import assert from 'node:assert/strict'
 const config=parse(readFileSync('.pages.yml','utf8'))
 const d=JSON.parse(readFileSync('innhold/lop.json','utf8'))
@@ -22,7 +22,8 @@ function check(fields,data){
 check(config.content[0].fields,d)
 assert.deepEqual(d.distanser.map(l=>l.id).sort(),['barn','junior','kort','lang'])
 assert(d.arrangement.paameldingFra<=d.arrangement.paameldingTil&&d.arrangement.paameldingTil<=d.arrangement.dato,'Sjekk påmeldingsperioden')
-for(const a of [...Object.values(d.lenker),...d.distanser.map(l=>l.paamelding),...[...d.kontakt,...(d.sponsorer||[]),...(d.nyheter||[])].map(l=>l.url)])if(a)assert(safeLink(a),'Ugyldig lenke '+a)
+for(const k of d.kontakt)assert(kontaktlenke(k.url),'Ugyldig kontaktlenke')
+for(const a of [...Object.values(d.lenker),...d.distanser.map(l=>l.paamelding),...[...(d.sponsorer||[]),...(d.nyheter||[])].map(l=>l.url)])if(a)assert(safeLink(a),'Ugyldig lenke '+a)
 for(const p of d.priser){
   assert(p.fra<=p.til&&p.til<=d.arrangement.dato&&p.til>=d.arrangement.paameldingFra,'Kontroller datoer for '+p.navn)
   assert(!d.priser.some(q=>q!==p && p.alder===q.alder && q.fra<=p.til && q.til>=p.fra),'Prisperioder overlapper: '+p.navn)

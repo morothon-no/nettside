@@ -25,3 +25,5 @@ export const safeMedia=s=>typeof s==='string'&&/^\/?(?:kart|bilder)\/(?!.*\.\.)(
 export const currentPrice=(d,id,today=osloDate())=>d.priser.find(p=>p.fra<=today&&p.til>=today&&
   (id==='junior'?p.alder.includes('17'):id==='barn'?false:p.alder.includes('18')))
 
+
+export const kontaktlenke=s=>/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(s)?'mailto:'+s:safeLink(s)
