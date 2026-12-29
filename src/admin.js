@@ -1,4 +1,5 @@
-import {dato,kontaktlenke} from './season.mjs'
+import {omrader,tekster as texts,sideFor,anker} from './adminstruktur.mjs'
+import {dato,kontaktlenke,season} from './season.mjs'
 import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
 import {oppgraderFakta} from './eldre-utkast.mjs'
 import {fakta,fyll} from './fakta.mjs'
@@ -10,43 +11,58 @@ const groups=JSON.parse(fields);let original=JSON.parse(source);
 const mediafiler=new Set(JSON.parse(document.body.dataset.media))
 const key='morothon:utkast:v1',preview=base+'?utkast=1';
 const clone=x=>JSON.parse(JSON.stringify(x));
-const texts={
-  arrangement:['Årets løp','Oppdater opplysningene som vises på forsiden. Bruk «Ny utgave» når du skal klargjøre neste løp.'],
-  forside:['Forside og kart','Velg hva som skal vises på forsiden. Her kan du prøve filer som allerede finnes. Last opp nye filer i Pages CMS.'],
-  lenker:['Lenker','Kontroller at påmeldingen og startlisten gjelder riktig år.'],
-  distanser:['Distanser','Åpne en distanse for å justere tid, beskrivelse og lenke.'],
-  oppmote:['Før start','Kontroller startnummer, garderober og parkering.'],
-  starttider:['Program','Startene hentes automatisk fra Distanser. Legg til andre aktiviteter nedenfor.','programpost'],
-  priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
-  praktisk:['Praktisk informasjon','Tekst i klammer fylles ut automatisk. Se det ferdige svaret under feltet. Parkering redigeres under «Før start».','spørsmål'],
-  nyheter:['Nyheter','Her kan du legge inn aktuelle beskjeder fra arrangørene.','nyhet'],
-  galleri:['Bilder fra løpet','Velg godkjente bilder. Du kan bytte rekkefølge eller fjerne bilder her. Legg inn albumadressen under Lenker.','bilde'],
-  sponsorer:['Sponsorer','Velg en eksisterende logo eller angi filnavnet som skal brukes i Pages CMS.','sponsor'],
-  om:['Om Morothon','Bruk en tom linje for å starte et nytt avsnitt.'],
-  kontakt:['Kontakt','Her redigerer du kontaktlenker og Facebook-siden. Bildealbumet har egen adresse under Lenker.','kontaktlenke']
-};
 const $el=(tag,text,style)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(style)e.className=style;return e};
 const button=(name,handler,style)=>{const b=$el('button',name,style);b.type='button';b.onclick=handler;return b};
 const getCols=g=>g.fields.filter(f=>!f.hidden);
 const localDate=x=>new Date(x+'T12:00:00Z');
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const baseKey=key+':grunnlag'
-let grunnlag=clone(original),lastDraft,otherTab=false
-let data=clone(original),active=groups[0],saved=true;
+let grunnlag=clone(original),lastDraft,otherTab=false,loadError=false
+let data=clone(original),active='arrangement',lastField='',saved=true;
 try{
   lastDraft=localStorage.getItem(key);const previous=JSON.parse(lastDraft||'null');
   if(previous && typeof previous==='object')previous.oppmote??=clone(original.oppmote||{});
   if(previous && groups.every(g=>g.list?Array.isArray(previous[g.name]||[]):previous[g.name]&&typeof previous[g.name]==='object')){
     data=oppgraderFakta(oppgraderProgram(previous));
     grunnlag=oppgraderFakta(oppgraderProgram(JSON.parse(localStorage.getItem(baseKey)||'null')))||null;
-    $('saved').textContent='Lokalt utkast åpnet. Endringer lagres bare i denne nettleseren.';
+
   }
-}catch{$('saved').textContent='Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.'}
+}catch{loadError=true}
 function init(){for(const g of groups)data[g.name]??=g.list?[]:{}}
 init();
+function validationErrors(target){
+  return kontroller(target,groups,(f,value)=>{
+    const error=problem(f,value)
+    if(error)return error
+    if(value&&['image','file'].includes(f.type)&&!mediafiler.has(value))return 'Filen mangler. Last den opp i Pages CMS og last siden på nytt.'
+    return ''
+  })
+}
 function status(message,problem=false){
-  $('title').textContent='Morothon '+(data.arrangement.dato||'').slice(0,4);
-  if(message){$('saved').textContent=message;$('saved').classList.toggle('warn',problem)}
+  $('title').textContent='Morothon '+(data.arrangement.dato||'').slice(0,4)
+  const changes=endringer(original,data)
+  const count=changes.length
+  $('changeCount').hidden=!count
+  $('changeCount').textContent=String(count)
+  const errors=validationErrors(data)
+  const fix=$('fix')
+  fix.hidden=!errors.length
+  if(errors.length){
+    const {g,i,f,text}=errors[0]
+    fix.textContent=(errors.length===1?'Rett én feil':'Rett '+errors.length+' feil')+' · '+texts[sideFor(g.name,targetField(g,i,f))][0]+' · '+text
+    fix.onclick=()=>choose(g,i,f)
+  }
+  const changed=new Set(changes.map(v=>sideFor(v.path[0],v.path[1])))
+  for(const el of $('nav').querySelectorAll('[data-section]')){
+    const dirty=changed.has(el.dataset.section)
+    el.classList.toggle('changed',dirty)
+    el.setAttribute('aria-label',el.textContent+(dirty?', endret':''))
+  }
+  const savedNote=$('saved')
+  savedNote.classList.toggle('warn',problem)
+  savedNote.classList.toggle('draft',!!count)
+  savedNote.textContent=message||(count?'Utkast lagret lokalt · '+count+(count===1?' endring':' endringer')+' ikke publisert':'Ingen lokale endringer · Lagrer automatisk')
+  updateEnrollment()
 }
 function save(){
   try{
@@ -57,8 +73,7 @@ function save(){
     const val=JSON.stringify(data)
     if(grunnlag)localStorage.setItem(baseKey,JSON.stringify(grunnlag))
     localStorage.setItem(key,val);lastDraft=val;
-    if(!saved||!$('saved').textContent.startsWith('Lagret lokalt'))status('Lagret lokalt i denne nettleseren. Andre ser ingen endringer.');
-    else status();
+    status()
     saved=true;
   }catch{saved=false;status('Lagring er blokkert. Last ned utkastet før du lukker siden.',true)}
   return saved;
@@ -81,6 +96,26 @@ function problem(f,v){
   }
   return '';
 }
+function pickImage(control,files,logo){
+  const list=$('mediaList')
+  list.replaceChildren()
+  $('mediaTitle').textContent=logo?'Velg logo':'Velg bilde'
+  const logos=new Set((data.sponsorer||[]).map(s=>s.bilde))
+  const priority=file=>file===control.value?0:logos.has(file)===logo?1:2
+  files.sort((a,b)=>priority(a)-priority(b))
+  for(const file of files){
+    const img=$el('img');img.alt='';img.loading=list.childElementCount<6?'eager':'lazy';img.src=base+file
+    const b=button('',()=>{
+      control.value=file
+      control.dispatchEvent(new Event('input',{bubbles:true}))
+      $('media').close()
+    })
+    b.setAttribute('aria-pressed',String(file===control.value))
+    b.append(img,$el('span',file.split('/').pop()))
+    list.append(b)
+  }
+  $('media').showModal();$('media').scrollTop=0
+}
 function field(group,f,row,index,update){
   const id=[group.name,index,f.name].join('-');
   const wrap=$el('div'),label=$el('label',f.label);
@@ -95,7 +130,9 @@ function field(group,f,row,index,update){
   else if(f.type==='date'||f.type==='number'){control.type=f.type;if(f.options.min!=null)control.min=f.options.min}
   control.value=row[f.name]??'';
   wrap.append(label,control);
-  if(f.description)wrap.append($el('small',f.description));
+  if(f.description){
+    const help=$el('small',f.description);help.id=id+'-hjelp';wrap.append(help)
+  }
   let img;
   if(media){
     const list=$el('datalist');list.id=id+'-liste';control.setAttribute('list',list.id);
@@ -104,10 +141,17 @@ function field(group,f,row,index,update){
     wrap.append(list);
     if(!f.options.extensions?.includes('gpx')){
       img=$el('img','','thumb');img.alt='';img.onerror=()=>{img.hidden=true;img.style.display='none'};
-      img.onload=()=>{img.hidden=false;img.style.display='block'};wrap.append(img);
+      img.onload=()=>{img.hidden=false;img.style.display='block'}
+      const strip=$el('div','','imageControls')
+      strip.append(img)
+      if(f.type==='image'){
+        const logo=group.name==='sponsorer'
+        strip.append(button(logo?'Velg logo':'Velg bilde',()=>pickImage(control,Array.from(list.options,o=>o.value),logo)))
+      }
+      wrap.append(strip)
     }
   }
-  const note=$el('small','','err');note.id=id+'-varsel';control.setAttribute('aria-describedby',note.id);wrap.append(note);
+  const note=$el('small','','err');note.id=id+'-varsel';control.setAttribute('aria-describedby',(f.description?id+'-hjelp ':'')+note.id);wrap.append(note);
   const visFakta=['svar','startnummer','beskrivelse','tekst'].includes(f.name)&&['praktisk','oppmote','distanser','om'].includes(group.name)
   const ferdig=$el('small','','utfylt')
   if(visFakta)wrap.append(ferdig)
@@ -122,17 +166,108 @@ function field(group,f,row,index,update){
     if(img){if(!msg&&v)img.src=base+v;else{img.removeAttribute('src');img.style.display='none'}}
   }
   control.oninput=()=>{
+    lastField=id
     row[f.name]=control.type==='number'&&control.value!==''?Number(control.value):control.value;
     save();update?.();check();
   };
   check();return wrap;
 }
+function buildMenu(){
+  for(const area of omrader){
+    const name=area.sider[0],box=$el('div','','area')
+    box.dataset.area=name
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true')
+    const path=document.createElementNS(icon.namespaceURI,'path')
+    path.setAttribute('d',area.ikon);icon.append(path)
+    const head=button(area.navn,()=>{
+      if(links.hidden)selectPage(area.sider.includes(active)?active:name)
+      else{links.hidden=true;head.setAttribute('aria-expanded','false')}
+    },'areaTitle')
+    head.prepend(icon)
+    const links=$el('div','','choices')
+    links.id='menu-'+name
+    head.setAttribute('aria-controls',links.id)
+    const opt=$el('optgroup');opt.label=area.navn
+    for(const page of area.sider){
+      const title=texts[page][0]
+      const item=button(title,()=>selectPage(page))
+      item.dataset.section=page
+      links.append(item)
+      opt.append(new Option(title,page))
+    }
+    box.append(head,links);$('nav').append(box);$('sections').append(opt)
+  }
+  $('sections').onchange=e=>selectPage(e.target.value)
+}
+function targetField(g,idx,focus){
+  if(focus)return focus
+  if(g.name==='arrangement'&&idx===0)return 'paameldingFra'
+  if(g.name==='priser'&&idx>=0)return 'fra'
+  return ''
+}
 function choose(g,idx=-1,focus='',scroll=true){
-  active=g;$('sections').value=g.name;
-  for(const b of $('nav').children)b.setAttribute('aria-current',String(b.dataset.section===g.name));
-  const rows=data[g.name],container=$('editor');
-  $('section').textContent=texts[g.name][0];$('hint').textContent=texts[g.name][1];
-  container.replaceChildren();
+  const name=targetField(g,idx,focus)
+  selectPage(sideFor(g.name,name),idx,name?g.name+'-'+Math.max(idx,0)+'-'+name:'',scroll)
+}
+function selectPage(page,idx=-1,focus='',scroll=true){
+  active=page;lastField=''
+  $('sections').value=page
+  const area=omrader.find(x=>x.sider.includes(page))
+  for(const box of $('nav').children){
+    const here=box.dataset.area===area.sider[0]
+    box.querySelector('.areaTitle').setAttribute('aria-expanded',String(here))
+    box.querySelector('.choices').hidden=!here
+  }
+  for(const b of $('nav').querySelectorAll('[data-section]'))b.setAttribute('aria-current',String(b.dataset.section===page))
+  $('areaName').textContent=area.navn
+  $('section').textContent=texts[page][0];$('hint').textContent=texts[page][1]
+  const container=$('editor')
+  container.replaceChildren()
+  const list=groups.find(g=>g.name===page&&g.list)
+  if(list)renderList(list,idx,container)
+  for(const g of groups.filter(g=>!g.list)){
+    const cols=getCols(g).filter(f=>sideFor(g.name,f.name)===page)
+    if(!cols.length)continue
+    const grid=$el('div','','grid')
+    for(const f of cols)grid.append(field(g,f,data[g.name],0))
+    container.append(grid)
+  }
+  if(page==='arrangement'||page==='paamelding'){
+    const block=$el('div','','enrollment')
+    const info=$el('div')
+    info.append($el('strong','','phase'),$el('p','','period'))
+    block.append(info,button(page==='arrangement'?'Påmelding':'Priser',()=>selectPage(page==='arrangement'?'paamelding':'priser'),'linkArrow'))
+    container.append(block)
+    updateEnrollment()
+  }
+  if(page==='praktisk')container.append(button('Rediger parkering',()=>choose(groups.find(x=>x.name==='oppmote'),0,'innfart'),'add'))
+  if(page==='distanser')container.append(button('Rediger resten av programmet',()=>selectPage('starttider'),'add'))
+  if(page==='paamelding')container.append(button('Påmeldingslenker for hver distanse',()=>selectPage('distanser'),'add'))
+  const dest=(focus&&$(focus))||(idx>=0&&container.querySelector('details[open] summary'))||$('section')
+  if(scroll){
+    dest.focus({preventScroll:true})
+    if(dest===$('section')){
+      if($('sections').offsetWidth)document.querySelector('aside').scrollIntoView({block:'nearest'})
+      else document.querySelector('.paper').scrollIntoView({block:'nearest'})
+    }
+    const r=dest.getBoundingClientRect()
+    if(r.top<90||r.bottom>innerHeight-40)dest.scrollIntoView({block:'start'})
+  }
+}
+function updateEnrollment(){
+  const box=$('editor').querySelector('.enrollment')
+  if(!box)return
+  const a=data.arrangement
+  const {open,phase}=season(data,today())
+  const mangler=!data.lenker.paamelding&&today()<=a.paameldingTil&&phase!=='etter'
+  const senere=phase==='for'&&a.paameldingFra>today()
+  box.classList.toggle('missing',mangler)
+  box.querySelector('.phase').textContent=mangler?'Felleslenke mangler':open?'Påmeldingen er åpen':senere?'Påmeldingen åpner '+dato(a.paameldingFra):'Påmeldingen er stengt'
+  box.querySelector('.period').textContent=mangler?'Legg inn lenken fra EQ Timing når den er klar.':open?'Siste dag er '+dato(a.paameldingTil)+'.':phase==='etter'?'Resultatene er fremhevet.':'Kontroller datoene og visningen under Forside.'
+}
+function renderList(g,idx,container){
+  const rows=data[g.name]
   const schedule=$el('div','','programliste')
   function refresh(){
     if(g.name!=='starttider'&&g.name!=='distanser')return
@@ -154,43 +289,42 @@ function choose(g,idx=-1,focus='',scroll=true){
     for(const f of getCols(g))grid.append(field(g,f,row,i,update));
     return grid;
   }
-  if(!g.list)container.append(grid(rows,0));
-  else{
-    if(!rows.length&&g.name!=='starttider')container.append($el('p','Ingen oppføringer ennå.','empty'));
-    rows.forEach((row,i)=>{
-      const details=$el('details'),summary=$el('summary');
-      details.open=idx===i;
-      const update=()=>{summary.textContent=g.list.collapsible.summary.replace(/\{(\w+)\}/g,(_,k)=>row[k]??'').trim()||(g.name==='galleri'?'Nytt bilde':'Ny '+texts[g.name][2])};
-      update();details.append(summary,grid(row,i,()=>{update();refresh()}));
-      const tools=$el('div','','tools');
-      const move=to=>{rows.splice(to,0,...rows.splice(i,1));save();choose(g,to)};
-      if(!g.list.max){
-        if(g.name!=='starttider'&&i>0)tools.append(button('Flytt opp',()=>move(i-1)));
-        if(g.name!=='starttider'&&i+1<rows.length)tools.append(button('Flytt ned',()=>move(i+1)));
-        if(rows.length>(g.list.min||0))tools.append(button('Fjern',()=>confirmChange('Fjerne oppføringen?',summary.textContent,'Fjern',()=>{rows.splice(i,1);save();choose(g)}),'remove'));
-      }
-      if(tools.children.length)details.append(tools);
-      container.append(details);
-    });
-    if(!g.list.max||rows.length<g.list.max)container.append(button('Legg til '+texts[g.name][2],()=>{
-      rows.push(Object.fromEntries(g.fields.map(f=>[f.name,f.default??(f.type==='date'?today():'')])));
-      save();choose(g,rows.length-1,g.fields[0].name);
-    },'add'));
-  }
+  if(!rows.length&&g.name!=='starttider')container.append($el('p','Ingen oppføringer ennå.','empty'));
+  rows.forEach((row,i)=>{
+    const details=$el('details'),summary=$el('summary');
+    if(g.name==='distanser')details.dataset.distance=row.id
+    details.open=idx===i;
+    const update=()=>{
+      summary.textContent=g.list.collapsible.summary.replace(/\{(\w+)\}/g,(_,k)=>row[k]??'').trim()||(g.name==='galleri'?'Nytt bilde':'Ny '+texts[g.name][2])
+      if(g.name==='distanser'&&row.start)summary.append($el('span',row.start,'startTime'))
+      if(g.name==='priser'&&Number.isFinite(row.pris)&&Number.isFinite(row.lisens))summary.textContent=row.navn+' · '+row.alder+' · '+(row.pris+row.lisens)+' kr inkl. lisens'
+    };
+    update();details.append(summary,grid(row,i,()=>{update();refresh()}));
+    const tools=$el('div','','tools');
+    const move=to=>{rows.splice(to,0,...rows.splice(i,1));save();choose(g,to)};
+    if(!g.list.max){
+      if(g.name!=='starttider'&&i>0)tools.append(button('Flytt opp',()=>move(i-1)));
+      if(g.name!=='starttider'&&i+1<rows.length)tools.append(button('Flytt ned',()=>move(i+1)));
+      if(rows.length>(g.list.min||0))tools.append(button('Fjern',()=>confirmChange('Fjerne oppføringen?',summary.textContent,'Fjern',()=>{rows.splice(i,1);save();choose(g)}),'remove'));
+    }
+    if(tools.children.length)details.append(tools);
+    container.append(details);
+  });
+  if(!g.list.max||rows.length<g.list.max)container.append(button('Legg til '+texts[g.name][2],()=>{
+    rows.push(Object.fromEntries(g.fields.map(f=>[f.name,f.default??(f.type==='date'?today():'')])));
+    save();choose(g,rows.length-1,g.fields[0].name);
+  },'add'));
   if(g.name==='distanser')container.append(schedule)
-  if(g.name==='praktisk')container.prepend(button('Rediger parkering',()=>choose(groups.find(x=>x.name==='oppmote'),0,'innfart'),'add'))
-  const dest=focus?$(g.name+'-'+Math.max(idx,0)+'-'+focus):idx>=0?container.querySelector('details[open] summary'):$('section');
-  if(scroll&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});if(dest.getBoundingClientRect().top<105)window.scrollBy(0,dest.getBoundingClientRect().top-120)}
 }
-for(const g of groups){
-  const b=button(texts[g.name][0],()=>choose(g));b.dataset.section=g.name;$('nav').append(b);
-  $('sections').add(new Option(texts[g.name][0],g.name));
-}
-$('sections').onchange=e=>choose(groups.find(g=>g.name===e.target.value));
+buildMenu()
+$('tools').onclick=()=>{$('utilities').showModal();$('utilities').scrollTop=0}
+$('utilities').addEventListener('click',e=>{
+  if(e.target.closest('button'))$('utilities').close()
+},true)
 $('reset').onclick=()=>otherTab?location.reload():confirmChange('Forkaste utkastet?','Alle endringer i denne nettleseren erstattes med innholdet fra nettsiden.','Forkast',()=>{
   data=clone(original);init();
   try{localStorage.removeItem(key);localStorage.removeItem(baseKey);lastDraft=null;grunnlag=clone(original);otherTab=false;status('Utkastet er forkastet. Viser innholdet fra nettsiden.')}catch{save()}
-  choose(active);
+  selectPage(active);
 });
 const backupKey=key+':utgavekopi'
 function backupLabel(){
@@ -206,7 +340,7 @@ function switchDraft(next,message){
   if(otherTab||lastDraft===undefined)throw Error('Kontroller lagring og last siden på nytt før du bytter utkast.')
   lastDraft=byttUtkast(localStorage,key,lastDraft,{data,grunnlag},next)
   data=next.data;grunnlag=next.grunnlag;saved=true
-  init();backupLabel();choose(groups[0]);status(message)
+  init();backupLabel();selectPage('arrangement',-1,'',false);status(message+' Bytt tilbake under Verktøy.');window.scrollTo(0,0)
 }
 $('restoreEdition').onclick=()=>{
   try{
@@ -310,12 +444,16 @@ yearForm.onsubmit=e=>{
     return
   }
   try{
-    switchDraft({data:candidate,grunnlag},'Ny lokal utgave. Forrige utkast er lagret her. '+(candidate.lenker.paamelding?'Forsiden styres automatisk av datoene.':'Legg til felles påmeldingslenke under Lenker når den er klar.'))
+    switchDraft({data:candidate,grunnlag},'Ny lokal utgave. Forrige utkast er lagret her. '+(candidate.lenker.paamelding?'Forsiden styres automatisk av datoene.':'Legg til felleslenken under Påmelding når den er klar.'))
     $('new').close()
   }catch{
     $('yearError').textContent='Kunne ikke lagre sikkerhetskopi og utkast. Sjekk lagringsplass og andre faner. Din gamle kladd er beholdt.'
   }
 }
+$('editor').addEventListener('focusin',e=>{
+  if(e.target.id)lastField=e.target.id
+  else if(e.target.matches('summary'))lastField=e.target.parentElement.querySelector('[name]')?.id||''
+})
 let mobile=window.innerWidth<720;
 function fit(){
   const screen=$('screen'),w=screen.clientWidth,h=screen.clientHeight;
@@ -327,7 +465,13 @@ function fit(){
 $('phone').onclick=()=>{mobile=true;fit()};$('desktop').onclick=()=>{mobile=false;fit()};
 $('preview').onclick=()=>{
   if(!save())return;
-  $('view').showModal();fit();$('site').src=preview;
+  const row=$(lastField)?.closest('details[open]')||$('editor').querySelector('details[open]')
+  const distance=active==='distanser'&&row?.dataset.distance
+  const parkering=['oppmote-0-parkeringsinfo','oppmote-0-innfart'].includes(lastField)
+  const hash=anker(active,distance,parkering)
+  const link=preview+(hash?'#'+hash:'')
+  $('previewTab').href=link
+  $('view').showModal();fit();$('site').src=link;
 };
 $('view').onclose=()=>{$('site').src='about:blank'};
 new ResizeObserver(fit).observe($('screen'));
@@ -336,7 +480,7 @@ $('share').onclick=()=>{
   const area=$('issues');area.replaceChildren();
   function issue(g,i,f,text){
     if(!area.children.length)area.append($el('strong','Sjekk før du overfører'));
-    area.append(button(texts[g.name][0]+' · '+text,()=>{$('export').close();choose(g,i,f)}));
+    area.append(button(texts[sideFor(g.name,targetField(g,i,f))][0]+' · '+text,()=>{$('export').close();choose(g,i,f)}));
   }
   for(const g of groups)(g.list?data[g.name]:[data[g.name]]).forEach((row,i)=>{
     for(const f of getCols(g)){
@@ -355,7 +499,7 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('json').value);$('copyfeedback').textContent='Utkastet er kopiert.'}
   catch{$('json').closest('details').open=true;$('json').select();$('copyfeedback').textContent='Kopier den markerte teksten manuelt.'}
 };
-status();choose(active,-1,'',false);
+selectPage(active,-1,'',false);status(loadError?'Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.':'',loadError);
 
 const api=github(), review=$('review')
 let baseline={data:clone(original),sha:document.body.dataset.blob}
@@ -369,6 +513,7 @@ const msg=(text,warn=false)=>{
 window.addEventListener('storage',e=>{
   if(e.key===key||e.key===null){
     otherTab=true
+    $('reset').textContent='Last inn nyere utkast'
     status('Utkastet ble endret i en annen fane. Ta vare på lokale endringer og last siden på nytt.',true)
     if(review.open&&!sending)review.close()
   }
@@ -390,8 +535,9 @@ function setSession(value){
   }else{
     try{sessionStorage.removeItem(authKey)}catch{}
   }
-  $('who').textContent=session?'Innlogget som '+session.login:'Du kan lage utkast uten å logge inn.'
+  $('who').textContent=session?session.login:''
   $('login').textContent=session?'Logg ut':'Logg inn med GitHub'
+  $('login').dataset.compact=session?'Logg ut':'Logg inn'
   if(pending)$('send').textContent=actionLabel(pending.undo)
 }
 async function login(action){
@@ -420,7 +566,7 @@ async function receive(){
   const params=new URLSearchParams(location.search)
   const callback=params.has('code')||params.has('error')
   if(callback)history.replaceState(null,'',location.pathname)
-  if(!secure){$('login').disabled=true;return}
+  if(!secure){$('login').disabled=true;$('login').dataset.compact='Logg inn';return}
   try{
     if(!callback){setSession(JSON.parse(sessionStorage.getItem(authKey)));return}
     const request=JSON.parse(sessionStorage.getItem(pendingKey))
@@ -443,7 +589,7 @@ function showDiff(list,valg){
   for(const {path,from,to} of list){
     const g=groups.find(x=>x.name===path[0])
     const field=g?.fields.find(x=>x.name===path.at(-1))
-    const title=[texts[path[0]]?.[0]||path[0],g?.list&&path.length>1&&(data[path[0]]?.[path[1]]?.navn||'Nr. '+(+path[1]+1)),field?.label].filter(Boolean)
+    const title=[texts[sideFor(path[0],path[1])]?.[0]||path[0],g?.list&&path.length>1&&(data[path[0]]?.[path[1]]?.navn||'Nr. '+(+path[1]+1)),field?.label].filter(Boolean)
     const box=$el('div','','diff')
     if(valg){
       const cb=$el('input')
@@ -464,14 +610,9 @@ function showDiff(list,valg){
   }
 }
 function issues(target,undo){
-  const errors=kontroller(target,groups,(f,value)=>{
-    const error=problem(f,value)
-    if(error)return error
-    if(value&&['image','file'].includes(f.type)&&!mediafiler.has(value))return 'Filen mangler. Last den opp i Pages CMS og last siden på nytt.'
-    return ''
-  })
+  const errors=validationErrors(target)
   for(const {g,i,f,text} of errors){
-    const title=texts[g.name][0]+' · '+text
+    const title=texts[sideFor(g.name,targetField(g,i,f))][0]+' · '+text
     $('checks').append(undo?$el('p',title):button(title,()=>{review.close();choose(g,i,f)}))
   }
   if(errors.length)msg(undo?'Den gamle versjonen passer ikke lenger til dagens skjema.':'Rett feltene under før publisering. Trykk for å gå til feltet.',true)
@@ -587,6 +728,7 @@ $('send').onclick=async()=>{
       previousContent=prev
       original=clone(latest.data)
       refreshRequired=false
+      status()
       review.close()
       progress('Hentet nyeste innhold fra GitHub. Åpne kontrollen på nytt og velg endringene du vil beholde.')
       return
@@ -598,8 +740,8 @@ $('send').onclick=async()=>{
     const dirty=partial||(undo&&!lik(data,grunnlag))
     if(!dirty){
       data=clone(target);grunnlag=clone(target)
-      if(save())status('Lokalt utkast samsvarer med innholdet sendt til GitHub.')
-      choose(active,-1,'',false)
+      if(save())status()
+      selectPage(active,-1,'',false)
     }else{
       grunnlag=null
       try{localStorage.removeItem(baseKey)}catch{}

@@ -6,18 +6,30 @@ Dette prosjektet publiserer løpssiden på www.morothon.no. Påmeldingen hos EQ 
 
 ## Redigering
 
-- Åpne «For arrangører» for å prøve en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Forkast utkast» henter publisert innhold på nytt.
-- Velg «Publiser på nettsiden». Kontroller før- og etterverdier. For eldre utkast må du velge hvilke endringer som skal bli med. Hele listen må velges samlet når rekkefølgen eller antall rader er endret.
+- Åpne «For arrangører» for å prøve en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Verktøy» samler besøksstatistikk, bilder, kopiering av utkast og angre. «Forkast utkast» henter den innlastede versjonen på nytt.
+- Velg «Publiser». Kontroller før- og etterverdier. For eldre utkast må du velge hvilke endringer som skal bli med. Hele listen må velges samlet når rekkefølgen eller antall rader er endret.
 - Velg «Logg inn med GitHub» på https://www.morothon.no/admin/. Du må ha skrivetilgang til nettside. Økten varer i inntil tre timer i samme fane. Logg ut etter bruk. Lokale utkast blir liggende.
 - En bekreftelse oppdaterer innhold/lop.json på main med versjonskontroll. Vent på bekreftelse fra nettsiden. Ved feil kan du følge publiseringen i Actions. En avvist endring kan kontrolleres på nytt uten å forkaste utkastet.
 - «Angre siste publisering» viser forrige versjon av innhold/lop.json og lagrer den som en ny endring etter bekreftelse. Dette gjelder også endringer fra Pages CMS og siste lagring som eventuelt feilet under bygging. Bilder, kode og andre filer endres ikke.
 - Nye filer lastes opp i Pages CMS før de velges i admin. «Ta med utkast» gir en lokal kopi. Ikke publiser hemmeligheter eller originalspor med treningsdata. GitHub-historikken er offentlig.
 
+### Finn riktig felt
+
+| Meny | Her redigerer du |
+| --- | --- |
+| Årets løp | Dato, sted, utgave, påmeldingsperiode, EQ Timing, startliste og priser |
+| Løyper | Distanser, starttider, direkte påmeldingslenker, kart og GPX |
+| Løpsdagen | Andre programposter, startnummer, garderober, parkering, spørsmål og svar |
+| Forside og bilder | Hovedbilde, slagord, beskjeder, visning før og etter løpet, nyheter og album |
+| Om og kontakt | Historien, sponsorer, kontakt, resultater og klubblenker |
+
+På mobil åpner du feltlisten under «Rediger». Programmet bygges fra starttidene i «Distanser». Bruk en tom linje etter innledningen i «Om løpet» for å velge hvor mye som vises på forsiden.
+
 ## Neste utgave
 
-1. Velg «Ny utgave» og dato. Legg inn felles påmeldingslenke og startliste hvis de er klare. De kan også legges inn senere under «Lenker». Direktelenker for Kortmoro, Langmoro og Juniormoro er valgfrie. Sjekk oversikten og trykk «Bekreft og opprett utkast». Dette lagrer bare lokalt.
+1. Velg «Ny utgave» og dato. Legg inn felles påmeldingslenke og startliste hvis de er klare. De kan også legges inn senere under «Årets løp» → «Påmelding». Direktelenker for Kortmoro, Langmoro og Juniormoro er valgfrie. Sjekk oversikten og trykk «Bekreft og opprett utkast». Dette lagrer bare lokalt.
 2. Bekreft drikkestasjoner, aldersgrenser og løyper. Svar med felt i klammer følger automatisk Årets løp og Distanser. Kontroller øvrig fritekst, tidtakingsregler og de offisielle klassenavnene hos EQ Timing. Bruk nye filnavn når du skifter løypefiler. Oppdater høydegrunnlag i innhold/ruter.json ved ny trasé. Profilene, felleskartet og løpsplanen er knyttet til de kontrollerte spornavnene. Kartet viser begge distansene fra start. Det kan forstørres og filtreres på distanse. Direkte lenke ligger på /#loypekart.
-3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Velg hovedbilde i «Forside og løypefiler» og fyll inn bildets beskrivelse og navn på fotograf. Uten hovedbilde vises arrangørens egen løpergrafikk. Løpslogo, bakgrunn, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
+3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Velg hovedbilde i «Forside og bilder» → «Forside» og fyll inn bildets beskrivelse og navn på fotograf. Uten hovedbilde vises arrangørens egen løpergrafikk. Løpslogo, bakgrunn, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
 4. Kontroller mobil og PC. «Automatisk etter dato» velges av veiviseren. Før åpning vises løypene. Siste uke kommer programmet først, og etter løpsdagen vises historikken først. Datoene følger norsk tid. Endelig påmeldingsstatus avgjøres av EQ Timing.
 5. Les gjennom alle tekster og test lenkene etter publisering. Unngå å gjennomføre en reell bestilling ved testing.
 
@@ -29,7 +41,7 @@ Bruk Node 22.12 eller nyere og npm ci, npm test og npm run build. Med npm run de
 ## Løpsbilder og interaktivt kart
 
 - [Hovedbildet av løperne i myra](https://www.facebook.com/photo.php?fbid=1767481441918128&set=pb.100059688681571.-2207520000&type=3) er levert av arrangøren. Filen public/bilder/morothon-i-myra.webp er uendret og kreditert ambientlight.no som angitt på bildet.
-- [Det tidligere hovedbildet med startnummer 152](https://www.facebook.com/photo/?fbid=1778258664173739) og bildene av [løperen i høstsol](https://www.facebook.com/photo/?fbid=1778254837507455), [to deltakere på stien](https://www.facebook.com/photo/?fbid=1778259027507036) og [feltet på heia](https://www.facebook.com/photo/?fbid=1778259354173670) er fra arrangørens eget album 7. november 2026. Filene i public/bilder er uendret. Utsnittet styres med object-position i src/galleri.css. De vises uten tilkobling til Facebook. Bytt hovedbilde under «Forside og kart», og rediger resten under «Bilder fra løpet». Adressen til hele albumet ligger under «Lenker». Hvis du vil skjule hele galleriet, tøm både listen og albumlenken.
+- [Det tidligere hovedbildet med startnummer 152](https://www.facebook.com/photo/?fbid=1778258664173739) og bildene av [løperen i høstsol](https://www.facebook.com/photo/?fbid=1778254837507455), [to deltakere på stien](https://www.facebook.com/photo/?fbid=1778259027507036) og [feltet på heia](https://www.facebook.com/photo/?fbid=1778259354173670) er fra arrangørens eget album 7. november 2026. Filene i public/bilder er uendret. Utsnittet styres med object-position i src/galleri.css. De vises uten tilkobling til Facebook. Bytt hovedbilde under «Forside og bilder» → «Forside», og rediger resten under «Bilder». Adressen til hele albumet ligger under bildene. Hvis du vil skjule hele galleriet, tøm både listen og albumlenken.
 - På mobil åpner «Utforsk løypa» kartet, høydeprofilen og GPX-lenken. På [felleskartet](https://www.morothon.no/#loypekart) kan besøkende sammenligne de tre GPS-sporene. I fellesvisningen følger avspilleren den valgte distansen. Velger man en topp som bare finnes på Langmoro, går avspilleren og høydeprofilen over til Langmoro. Påmeldingen og løpsplanen følger fortsatt den valgte distansen helt til deltakeren selv velger en annen. Skyveknappen kan også styres med piltastene i steg på 100 meter.
 - Punktene i src/punkter.mjs følger meter langs hvert av GPS-sporene i public/kart. Feltet xy er prosent fra venstre og toppen av hvert enkelt kartbilde. Høydeprofil, bevegelse og avstander følger samme spor. I innhold/ruter.json angir meters tilbakelagt distanse i originalsporet ved hvert bevart knekkpunkt i path. Ved endret trasé må disse verdiene, kart og punkter kontrolleres samlet.
 - Kortmoro har felles start med [Langmoro 2023](https://www.morothon.no/morothon-2025/kartfiler/) de første 952 meterne, øst for kunstgressbanen. Derfra følger traséen arrangørens Kortmoro-spor fra 2026, fra 863 m i opptaket. Endepunktene i skjøten ligger under én meter fra hverandre. En høydeforskjell på to meter mellom opptakene er jevnet ut over de neste 100 meterne. Både GPX-filen og felleskartet følger den avklarte traséen. Avstanden på 10,917 km og 358 høydemeter er GPS-estimater for den sammensatte traséen. Den offisielle distansen er 10 km.
@@ -81,4 +93,4 @@ Kontroller HTTPS for både www og rotdomenet. Registrer domenet hos Google Searc
 
 ## Automatisk utfylling
 
-Under «Praktisk informasjon» ser du ferdige svar under redigeringsfeltene. Behold klammene der fakta skal følge endringer. [sted] bruker startstedet. [puljer] og [tidtaking] bruker tidene fra voksenløypene. Den første av flere starter regnes som tidlig start og den siste som hovedstart. [drikke] viser antall drikkestasjoner. [kort], [lang], [junior] og [juniordistanse] henter løypenavn, juniorens aldersgruppe og distanse. Kartkoordinater og hentetider må sjekkes separat. Facebook-siden endres under «Kontakt» og bildealbumet under «Lenker».
+Under «Løpsdagen» → «Spørsmål og svar» ser du ferdige svar under redigeringsfeltene. Behold klammene der fakta skal følge endringer. [sted] bruker startstedet. [puljer] og [tidtaking] bruker tidene fra voksenløypene. Den første av flere starter regnes som tidlig start og den siste som hovedstart. [drikke] viser antall drikkestasjoner. [kort], [lang], [junior] og [juniordistanse] henter løypenavn, juniorens aldersgruppe og distanse. Kartkoordinater og hentetider må sjekkes separat. Facebook-siden endres under «Kontakt» og bildealbumet under «Lenker».

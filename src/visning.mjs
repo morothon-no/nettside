@@ -90,7 +90,7 @@ export function render(d,base,today=osloDate()){
  </section>
  ${early?'':program}
  ${phase==='etter'?'':history}
- ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
+ ${d.nyheter?.length?`<section class="inn nyheter" id="aktuelt"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
  ${galleri}
  <section class="inn om" id="om"><div><div class="etikett" id="guide-navn">Terrengløp i Søgne, Kristiansand · Agder</div><h2>${esc(d.om.tittel)}</h2></div>
  <div><p>${esc(intro)}</p><div class="linjer"><a href="${base}historien/">Les hele historien</a>${galleri?'<a href="#bilder">Bilder fra løpet</a>':''}</div></div></section>

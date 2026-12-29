@@ -650,3 +650,48 @@ test('Løypesider og forside skiller puljene og respekterer egne starttekster',(
  for(const r of d.distanser)if(r.paamelding)assert(!html.includes('href="'+esc(r.paamelding)+'"'))
  assert(html.includes('id="lopsdagen"')&&html.includes('<details id="priser">')&&html.includes('<details id="praktisk">'))
 })
+
+import YAML from 'yaml'
+import {omrader,tekster,sideFor,anker} from '../src/adminstruktur.mjs'
+
+test('Alle redigerbare felt har én plass i admin, også når lister er tomme',()=>{
+ const schema=YAML.parse(readFileSync('.pages.yml','utf8')).content.find(x=>x.name==='lop')
+ const sider=omrader.flatMap(x=>x.sider)
+ assert.equal(new Set(sider).size,sider.length)
+ const brukt=new Set()
+ for(const gruppe of schema.fields){
+  for(const felt of gruppe.fields.filter(f=>!f.hidden)){
+   const side=sideFor(gruppe.name,felt.name)
+   assert(sider.includes(side),gruppe.name+'.'+felt.name)
+   assert(tekster[side][0]&&tekster[side][1])
+   if(gruppe.list)assert.equal(side,gruppe.name)
+   brukt.add(side)
+  }
+ }
+ assert.deepEqual(brukt,new Set(sider))
+})
+
+test('Felt fra samme innholdskilde kan redigeres under riktig oppgave',()=>{
+ for(const [gruppe,felt] of [['arrangement','paameldingFra'],['arrangement','paameldingTil'],['lenker','paamelding'],['lenker','startliste']]){
+  assert.equal(sideFor(gruppe,felt),'paamelding')
+ }
+ assert.equal(sideFor('distanser','paamelding'),'distanser')
+ assert.equal(sideFor('forside','sporKort'),'kart')
+ assert.equal(sideFor('lenker','lisens'),'priser')
+ assert.equal(sideFor('lenker','kart'),'oppmote')
+ assert.equal(sideFor('lenker','album'),'galleri')
+})
+
+test('Forhåndsvisning peker på riktig distanse og riktig del av utkastet',()=>{
+ const a=structuredClone(d)
+ a.nyheter=[{tittel:'Nyhet',tekst:'Prøve',dato:a.arrangement.dato}]
+ a.oppmote={...a.oppmote,innfart:'Park & Ride'}
+ a.forside.sporKort='kart/kort.gpx';a.forside.sporLang='kart/lang.gpx'
+ const html=render(a,'/','2027-05-01')
+ for(const id of ['kort','lang','junior','barn'])assert.equal(anker('distanser',id),id)
+ assert.equal(anker('distanser'),'loyper')
+ assert.equal(anker('oppmote',null,true),'parkering')
+ for(const side of ['nyheter','oppmote','starttider','priser','paamelding','kart','praktisk','om','kontakt','lenker']){
+  assert(html.includes('id="'+anker(side)+'"'),side)
+ }
+})

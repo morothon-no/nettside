@@ -43,53 +43,73 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
 <body data-blob={version} data-previous={JSON.stringify(previous)} data-media={JSON.stringify(media)} data-versjon={process.env.GITHUB_SHA || "lokal"} data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
 <header>
   <div class="wrap bar">
-    <a class="brand" href={base} aria-label="Gå til Morothon">Søgne <strong>Morothon</strong></a>
+    <a class="brand" href={base} aria-label="Se nettsiden">Søgne <strong>Morothon</strong></a>
     <div class="actions">
       <a href={base} class="back">Se nettsiden</a>
-      <button id="store" class="transfer">Lagre utkast</button>
       <button id="preview" class="transfer">Forhåndsvis</button>
-      <button id="publish" class="primary">Publiser<span> på nettsiden</span></button>
+      <button id="publish" class="primary">Publiser<span id="changeCount" hidden></span></button>
     </div>
   </div>
 </header>
 <main class="wrap">
   <noscript>Slå på JavaScript i nettleseren for å redigere utkast.</noscript>
   <div class="heading">
-    <div>
-      <span class="eyebrow">Nettsideredaktør</span>
+    <div class="identity">
       <h1 id="title">Morothon</h1>
-      <div class="account"><button class="dark" id="login">Logg inn med GitHub</button><small id="who" role="status">Du kan lage utkast uten å logge inn.</small></div>
-      <p id="saved" role="status">Endringene lagres i denne nettleseren. Ingen andre ser dem.</p>
-      <p class="publish"><a href="https://dash.cloudflare.com/7abd3bf4d65ed1b4395258ef99938ee5/web-analytics/overview?siteTag~in=82d26e195b3f4f378770a7b2ea80d1f6&amp;excludeBots=Yes" target="_blank" rel="noopener noreferrer">Besøksstatistikk <span class="lenkepil" aria-hidden="true"></span></a> Krever innlogging hos Cloudflare.</p>
-      <p class="publish"><a href={base+"admin/omtale/"}>Løpskalendere, bilder og søk <span class="lenkepil" aria-hidden="true"></span></a></p>
-      <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Bilder og filer i Pages CMS <span class="lenkepil" aria-hidden="true"></span></a></p>
-      <div class="actions extras">
-        <button class="quiet" id="undo">Angre siste publisering</button>
-        <button class="quiet" id="restoreEdition" hidden>Hent forrige utkast</button>
-        <button class="quiet" id="share">Ta med utkast</button>
-      </div>
-      <p id="progress" role="status" hidden></p>
+      <p id="saved" role="status">Endringer lagres automatisk i denne nettleseren.</p>
     </div>
-    <button id="edition">Ny utgave</button>
+    <div class="actions">
+      <button id="edition"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ny utgave</button>
+      <button id="tools" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Verktøy</button>
+      <div class="account"><small id="who" role="status"></small><button class="dark" id="login" data-compact="Logg inn">Logg inn med GitHub</button></div>
+    </div>
   </div>
+  <p id="progress" role="status" hidden></p>
+  <button id="fix" hidden></button>
   <div class="layout">
     <aside>
-      <label class="mobile">Velg innhold<select id="sections"></select></label>
+      <label class="mobile"><span>Rediger</span><select id="sections"></select></label>
       <nav id="nav" aria-label="Rediger innhold"></nav>
     </aside>
     <section class="paper" aria-labelledby="section">
-      <div class="headrow"><h2 id="section" tabindex="-1">Årets løp</h2><button class="quiet" id="reset">Forkast utkast</button></div>
+      <div class="eyebrow" id="areaName">Årets løp</div>
+      <h2 id="section" tabindex="-1">Dato og sted</h2>
       <p id="hint"></p>
       <div id="editor"></div>
     </section>
   </div>
 </main>
+<dialog id="utilities" aria-labelledby="toolTitle">
+  <div class="headrow"><h2 id="toolTitle">Verktøy</h2><button data-close>Lukk</button></div>
+  <h3>Nettsiden</h3>
+  <div class="toolset">
+    <a href={base} target="_blank" rel="noopener">Se nettsiden <span class="lenkepil" aria-hidden="true"></span></a>
+    <a href="https://dash.cloudflare.com/7abd3bf4d65ed1b4395258ef99938ee5/web-analytics/overview?siteTag~in=82d26e195b3f4f378770a7b2ea80d1f6&amp;excludeBots=Yes" target="_blank" rel="noopener noreferrer">Besøksstatistikk i Cloudflare <span class="lenkepil" aria-hidden="true"></span></a>
+    <a href={base+"admin/omtale/"}>Løpskalendere, bilder og søk <span class="lenkepil" aria-hidden="true"></span></a>
+    <a id="cms" href={cms} target="_blank" rel="noopener noreferrer">Bilder og filer i Pages CMS <span class="lenkepil" aria-hidden="true"></span></a>
+  </div>
+  <h3>Utkast på denne enheten</h3>
+  <div class="toolset">
+    <button id="store">Lagre utkast</button>
+    <button id="share">Ta med utkast</button>
+    <button id="restoreEdition" hidden>Hent forrige utkast</button>
+    <button id="reset">Forkast utkast</button>
+  </div>
+  <h3>Publisert innhold</h3>
+  <div class="toolset"><button id="undo">Angre siste publisering</button></div>
+  <small>Du får se endringene før du bekrefter.</small>
+</dialog>
+<dialog id="media" aria-labelledby="mediaTitle">
+  <div class="headrow"><h2 id="mediaTitle">Velg bilde</h2><button data-close>Lukk</button></div>
+  <p>Velg en fil som allerede ligger på nettsiden. <a href={cms} target="_blank" rel="noopener noreferrer">Last opp i Pages CMS <span class="lenkepil" aria-hidden="true"></span></a></p>
+  <div id="mediaList"></div>
+</dialog>
 <dialog id="view" aria-labelledby="viewtitle">
   <div class="bar toolbar">
     <h2 id="viewtitle">Forhåndsvisning</h2>
     <div class="actions">
       <button id="phone">Mobil</button><button id="desktop">PC</button>
-      <a href={base+'?utkast=1'} target="_blank" rel="noopener">Egen fane</a>
+      <a id="previewTab" href={base+'?utkast=1'} target="_blank" rel="noopener">Egen fane</a>
       <button data-close>Lukk</button>
     </div>
   </div>
@@ -108,7 +128,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
         <small>Priser inkludert lisens</small><div id="yearPrices"></div>
       </div>
       <h3>EQ Timing</h3>
-      <small>Begge lenkene kan legges inn senere under Lenker. Påmeldingen åpner automatisk når datoen er nådd og felleslenken er på plass.</small>
+      <small>Begge lenkene kan legges inn senere under «Årets løp» → «Påmelding». Påmeldingen åpner automatisk når datoen er nådd og felleslenken er på plass.</small>
       <div class="grid">
         <label>Felles påmeldingslenke<input type="url" placeholder="https://" id="yearRegistration" /></label>
         <label>Startliste<input type="url" placeholder="https://" id="yearList" /></label>
@@ -133,7 +153,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <p>Utkastet er bare lagret her. Du må ha redigeringstilgang for å endre nettsiden for andre.</p>
   <div id="issues"></div>
   <h3>Rediger i Pages CMS</h3>
-  <p>Bruk «Publiser på nettsiden» i admin for å publisere utkastet direkte. I Pages CMS kan du laste opp nye filer eller redigere feltene manuelt.</p>
+  <p>Bruk «Publiser» i admin for å publisere utkastet direkte. I Pages CMS kan du laste opp nye filer eller redigere feltene manuelt.</p>
   <a class="btn dark" href={cms} target="_blank" rel="noopener noreferrer">Åpne Pages CMS</a>
   <h3>Ta vare på en kopi</h3>
   <div class="actions"><button id="download">Last ned JSON</button><button id="copy">Kopier JSON</button></div>

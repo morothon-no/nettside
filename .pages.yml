@@ -61,7 +61,7 @@ content:
             type: date
             required: true
             options: { format: yyyy-MM-dd }
-            description: Husk å oppdatere lenker, starttider og priser når du endrer løpsåret.
+            description: Velg samme sluttdato som hos EQ Timing. Hele dagen er med.
 
       - name: lenker
         label: Påmelding, startliste og andre lenker
@@ -72,10 +72,11 @@ content:
           - name: paamelding
             label: Påmeldingsside hos EQ Timing
             type: string
-            description: Felles for Kortmoro, Langmoro og Juniormoro. La stå tomt til påmeldingen er klar.
+            description: Felleslenken må være på plass selv om hver distanse har sin egen lenke.
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: startliste
             label: Årets startliste
+            description: Vises under «Løpsdagen». La feltet stå tomt til årets liste er klar.
             type: string
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: historikk
@@ -145,7 +146,7 @@ content:
             type: select
             required: true
             default: auto
-            description: Velg automatisk for å la datoene styre forsiden. De øvrige valgene gjelder til du endrer dem.
+            description: «Automatisk etter dato» fremhever programmet siste uke og deretter resultatene.
             options:
               values:
                 - { value: auto, label: Automatisk etter dato }
@@ -157,9 +158,10 @@ content:
           - name: melding
             label: Viktig beskjed
             type: text
-            description: Tøm feltet når beskjeden ikke lenger gjelder.
+            description: Vises øverst på forsiden. Tøm feltet når beskjeden utløper.
           - name: karttekst
             label: Tekst om løypekartene
+            description: Vises under kartet og i «Min løpsplan». La feltet stå tomt for å skjule teksten.
             type: text
           - name: kartKort
             label: Løypekart for Kortmoro
@@ -180,13 +182,13 @@ content:
             label: GPX-spor for Kortmoro
             type: file
             required: true
-            description: Bruk et løypespor uten personlige treningsdata.
+            description: Bruk et spor uten treningsdata. Et nytt filnavn skjuler felleskartet og «Min løpsplan».
             options: { media: kart, extensions: [gpx] }
           - name: sporLang
             label: GPX-spor for Langmoro
             type: file
             required: true
-            description: Bruk et løypespor uten personlige treningsdata.
+            description: Bruk et spor uten treningsdata. Et nytt filnavn skjuler felleskartet og «Min løpsplan».
             options: { media: kart, extensions: [gpx] }
 
       - name: distanser
@@ -221,7 +223,7 @@ content:
             label: Starttid
             type: string
             required: true
-            description: Programmet oppdateres automatisk. Skriv f.eks. 09.00 eller 10.00 for to starter, eller Ca. 10.15.
+            description: Skriv «09.00 eller 10.00» for to starter. Programmet oppdateres automatisk.
             pattern:
               regex: '^\s*(?:[Cc][Aa]\.?\s+)?(?:[01]?\d|2[0-3])[.:][0-5]\d(?:(?:\s+(?:eller|og)\s+|,\s*)(?:[01]?\d|2[0-3])[.:][0-5]\d)*\s*$'
               message: Skriv et klokkeslett som 10.05, Ca. 10.15 eller 09.00 eller 10.00.
@@ -230,12 +232,13 @@ content:
             type: string
           - name: drikkestasjoner
             label: Antall drikkestasjoner
+            description: Endrer teksten. Kartpunktene må oppdateres separat.
             type: string
             pattern: { regex: '^[0-9]*$', message: Skriv et helt tall eller la feltet stå tomt. }
           - name: paamelding
             label: Direkte lenke til påmelding
             type: string
-            description: Valgfritt. Tomt felt bruker felleslenken. Barneløpet har påmelding på stedet.
+            description: Uten egen lenke brukes felleslenken. La feltet stå tomt for barneløpet.
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
 
       - name: oppmote
@@ -246,17 +249,18 @@ content:
           - name: startnummer
             label: Henting av startnummer
             type: text
-            description: Sjekk hentetidene. [sted] henter startstedet fra Årets løp.
+            description: Vises under «Løpsdagen» og i spørsmål og svar. Skriv [sted] for å hente startstedet.
           - name: garderober
             label: Garderober og dusj
             type: text
           - name: parkeringsinfo
             label: Felles beskjed om parkering
+            description: Vises under «Hvor kan jeg parkere?». Snarveien under «Løpsdagen» åpner svaret.
             type: text
           - name: innfart
             label: Park & Ride ved hovedveien
             type: text
-            description: Vises under «Hvor kan jeg parkere?». Tøm feltet for å skjule Park & Ride og kartet. Den felles beskjeden vises fortsatt.
+            description: Tøm feltet for å skjule Park & Ride og kartet. Fellesbeskjeden vises fortsatt.
 
       - name: starttider
         label: Andre programposter
@@ -311,6 +315,7 @@ content:
             options: { min: 0 }
           - name: lisens
             label: Lisens i kroner
+            description: Deltakerne ser totalprisen med lisens.
             type: number
             required: true
             options: { min: 0 }
@@ -327,7 +332,7 @@ content:
             required: true
           - name: svar
             label: Svar
-            description: Felt i klammer fylles automatisk fra Årets løp og Distanser.
+            description: Behold felt som [sted] og [puljer] for å få oppdaterte svar automatisk.
             type: text
             required: true
 
@@ -408,7 +413,7 @@ content:
             label: Historien om løpet
             type: text
             required: true
-            description: Bruk en tom linje mellom avsnitt.
+            description: Forsiden viser første avsnitt frem til en tom linje. «Les hele historien» viser alt.
 
       - name: kontakt
         label: Kontakt
@@ -424,6 +429,7 @@ content:
             required: true
           - name: url
             label: Kontaktlenke
+            description: Skriv en e-postadresse eller en full nettadresse med https:// først.
             type: string
             required: true
             pattern: { regex: '^(https://[^\s]+|[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$', message: Skriv en e-postadresse eller en nettadresse med https:// først. }
