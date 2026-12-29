@@ -5,7 +5,7 @@ export function kobleProfil(figur,bytt){
  const finn=s=>figur.querySelector(s)
  const spill=finn('.spill'), slider=finn('.framdrift'), prikk=finn('.posisjon')
  const leser=finn('.kartstatus'), info=finn('.kartinfo'), liten=finn('.minigraf')
- const profiler=[...document.querySelectorAll('.rute .diagram[data-id]')]
+ const profiler=[...document.querySelectorAll('.diagram[data-id]')]
  const punktknapper=[...figur.querySelectorAll('[data-punkt]'),...profiler.flatMap(g=>[...g.querySelectorAll('button')])]
  const navnFor=r=>document.getElementById(r)?.getAttribute('aria-label')||''
  let id, meter, diagram, valgt, frame, sist, detalj, punktliste

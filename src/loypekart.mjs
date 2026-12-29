@@ -83,6 +83,7 @@ export function tegnKart(ruter,lop,esc,merknad,base,enkelt=null){
     </div>`}
     <button type="button" class="stor" aria-label="Forstørr løypekartet" title="Forstørr løypekartet"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
    </div>
+   ${enkelt?'':'<div class="kartbytte" hidden><span></span><a></a></div>'}
    <div class="kartvindu">
     <svg class="spor" viewBox="-65 -4 530 748" role="group" aria-label="Juniormoro, Kortmoro og Langmoro har start og mål på Søgne stadion.">
      <image class="terreng" data-src="${base}kart/sogne.webp" x="-80" y="-8" width="560" height="760" preserveAspectRatio="none" aria-hidden="true"/>
@@ -131,7 +132,7 @@ export function tegnKart(ruter,lop,esc,merknad,base,enkelt=null){
  </figure>`
 }
 
-export function aktivtKart(figur,velgDistanse){
+export function aktivtKart(figur,vedVisning){
  const valg=figur.querySelectorAll('[data-vis]'),linjer=figur.querySelector('.spor')
  // Lokalt kart tegnet fra OpenFreeMap (OpenMapTiles / OpenStreetMap, des. 2026).
  const lag=figur.querySelector('.bakgrunn'),kartbilde=linjer.querySelector('.terreng')
@@ -148,21 +149,19 @@ export function aktivtKart(figur,velgDistanse){
  kartbilde.setAttribute('href',kartbilde.dataset.src)
  const begge=linjer.getAttribute('aria-label')
  let nullstillZoom
- const profil=kobleProfil(figur,velgDistanse)
+ const profil=kobleProfil(figur,velg)
  function velg(id){
   if(figur.dataset.spor!==id)nullstillZoom?.()
   figur.dataset.spor=id
-  profil.velg(document.querySelector('.rute:not([hidden])')?.id)
+  const aktiv=id==='begge'?document.querySelector('.rute:not([hidden])')?.id:id
+  profil.velg(aktiv)
+  vedVisning?.(aktiv)
   const utsnitt=id==='junior'?'260 552 100 140':id==='kort'?'-29 270 468 466':'-65 -4 530 748'
   linjer.setAttribute('viewBox',utsnitt)
   for(const b of valg)b.setAttribute('aria-pressed',String(b.dataset.vis===id))
   linjer.setAttribute('aria-label',id==='begge'?begge:figur.querySelector('.folger').textContent+' fra Søgne stadion og tilbake.')
  }
- for(const b of valg)b.onclick=()=>{
-  const id=b.dataset.vis
-  if(id!=='begge')velgDistanse(id)
-  velg(id)
- }
+ for(const b of valg)b.onclick=()=>velg(b.dataset.vis)
  const knapp=figur.querySelector('.stor'),flate=figur.querySelector('.kartflate')
  if(typeof HTMLDialogElement==='undefined'){knapp.hidden=true;return velg}
  knapp.onclick=()=>{

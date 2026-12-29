@@ -1,4 +1,4 @@
-import {planvalg} from './planvalg.mjs'
+import {planvalg,valgtLoype} from './planvalg.mjs'
 import {dato} from './season.mjs'
 import {iLoype,km,total} from './punkter.mjs'
 import {passering,verdi,klokke,varighet} from './planmodell.mjs'
@@ -125,7 +125,8 @@ $('scrub').onkeydown=e=>{
  if(diff){e.preventDefault();$('scrub').value=m+diff;$('scrub').oninput(e)}
 }
 bind('print',()=>window.print())
-choose(new URLSearchParams(location.search).get('loype')==='kort'?'kort':'lang')
+const params=new URLSearchParams(location.search)
+choose(valgtLoype(params.get('loype'),params.get('utkast')==='1',['kort','lang']))
 new ResizeObserver(paint).observe($('graph'))
 window.addEventListener('beforeprint',paint)
 }

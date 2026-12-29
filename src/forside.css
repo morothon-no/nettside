@@ -1,0 +1,52 @@
+/* Påmeldingen hører til valgt distanse. Høydeprofilen følger sporet i kartet. */
+.detalj.medkart{row-gap:1.6rem}
+.rutehode,.kartbytte{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.rutehode .bytt{color:var(--gronn);font-size:.93rem;font-weight:670;white-space:nowrap;padding:.65rem 0}
+.rutehode+h2{margin:.25rem 0 1rem}
+.detalj .rutefakta{gap:.6rem 1.25rem}
+.rutefakta svg{width:1.2em}
+.detalj .loypevalg{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+.utforsk,.detalj .planlenke{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;border:1.5px solid #80bdb6;border-radius:6px;font-weight:720;font-size:1rem;line-height:1.2;padding:.7rem 1.2rem;background:#effaf7;color:#005e59}
+.utforsk:hover,.utforsk[aria-expanded=true],.detalj .planlenke:hover{background:#cff6ef;border-color:var(--gronn)}
+.utforsk{display:none}
+.profilfelt .linjer{column-gap:1.1rem;font-size:.98rem}
+.profilfelt .linjer a{min-height:42px}
+.profilfelt[data-profil=kort] .graf polygon{fill:#ffebbf}
+.profilfelt[data-profil=kort] .graf polyline{stroke:#995500}
+.profilfelt[data-profil=junior] .graf polygon{fill:#ffe1ef}
+.profilfelt[data-profil=junior] .graf polyline{stroke:#a22d69}
+.visningsnavn{font-size:1.06rem;font-weight:750;color:var(--gronn);margin-bottom:.6rem}
+.kartbytte{padding:0 1rem;color:white;background:#164146;font-size:.94rem;margin-top:.35rem}
+.kartbytte a{color:var(--mint);font-weight:750;padding:.58rem 0}
+@media(min-width:901px){
+ .detalj.medkart{grid-template-rows:auto 1fr}
+ .detalj.medkart .rute{grid-column:1;grid-row:1}
+ .detalj.medkart .profilfelt{grid-column:1;grid-row:2}
+ .detalj.medkart .samkart{grid-column:2;grid-row:1/3}
+}
+@media(max-width:900px){
+ .detalj.medkart:not(.utfoldet) :is(.profilfelt,.samkart){display:none}
+ .detalj.medkart{padding-block:1.65rem 2.2rem}
+ .detalj .loypevalg{max-width:28rem}
+ .detalj .rute .knapper{margin-top:1.3rem}
+ .detalj .planlenke,.utforsk{display:flex;flex:1 1 0;width:auto;padding:.65rem .35rem;font-size:clamp(.87rem,3.9vw,1rem);gap:.36rem}
+ .detalj .loypevalg svg{width:1.22em}
+ .profilfelt .linjer{margin-top:.5rem;gap:.1rem 1rem}
+ .profilfelt .linjer a{font-size:.94rem}
+}
+@media(max-width:700px){
+ .bunn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 1rem}
+ .bunn .brand,.bunn .lesmer{grid-column:1/-1}
+ .bunn>div a{padding-block:.35rem}
+ .bunn h3{margin-bottom:.2rem}
+ .bunn>div{font-size:.94rem}
+ .fotnote{flex-direction:row;gap:.7rem 1rem}
+}
+@media(max-width:370px){
+ .navknapp .knapp{display:flex;padding:.45rem .6rem;font-size:.84rem}
+ .topp .brand img{width:1.85rem}
+ .detalj .loypevalg{gap:.4rem}
+ .rutehode .bytt{font-size:.85rem}
+ .bunn>div{font-size:.86rem}
+ .detalj .loypevalg :is(.utforsk,.planlenke){gap:.24rem;font-size:.85rem}
+}

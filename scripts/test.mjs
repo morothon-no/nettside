@@ -195,7 +195,7 @@ test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
  for(const dato of ['2027-06-01','2027-11-12','2027-11-13','2027-11-14']){
   const html=render(a,'/nettside/',dato)
   assert.equal(html.match(/id="parkering"/g)?.length,1)
-  assert(!html.includes('href="#parkering"'))
+  assert.equal(html.match(/href="#parkering"/g)?.length,1)
   assert(html.indexOf('id="parkering"')>html.indexOf('id="praktisk"'))
   assert(html.includes('<details id="parkering"><summary>Hvor kan jeg parkere?'))
   const program=html.split('id="lopsdagen"')[1].split('</section>')[0]
@@ -242,7 +242,7 @@ test('Felles beskjed alene og eldre utkast viser ikke skjulte parkeringsplasser'
 
 import stigning from '../innhold/stigning.json' with {type:'json'}
 import {passering,verdi,klokke,varighet} from '../src/planmodell.mjs'
-import {planvalg,starter} from '../src/planvalg.mjs'
+import {planvalg,starter,startvalg,valgtLoype} from '../src/planvalg.mjs'
 test('Løpsplanen bruker startene fra distansene og skjules ved nye GPX-filer',()=>{
  const a=structuredClone(d)
  for(const r of a.distanser)if(['kort','lang'].includes(r.id))r.start='09.00 eller 10.00'
@@ -250,10 +250,16 @@ test('Løpsplanen bruker startene fra distansene og skjules ved nye GPX-filer',(
  assert.deepEqual(planvalg(a).kort.tider,[540,600])
  assert.deepEqual(starter('kl. 9.15 og 10:05'),[555,605])
  assert.deepEqual(starter('Tid kommer'),[])
- const html=render(a,'/nettside/')
+ const html=render(a,'/nettside/',a.arrangement.paameldingFra)
  for(const id of ['kort','lang'])assert(html.includes('href="/nettside/lopsplan/?loype='+id+'"'))
  for(const del of [html.split('<nav ')[1].split('</nav>')[0],html.split('class="inn hero-inn"')[1].split('</section>')[0],html.split('id="lopsdagen"')[1].split('</section>')[0]]){
-  assert(del.includes('href="/nettside/lopsplan/"')&&del.includes('Min løpsplan'))
+  assert(!del.includes('lopsplan/'))
+ }
+ assert(html.includes('class="planfot" href="/nettside/lopsplan/"'))
+ assert.deepEqual([...html.split('<nav ')[1].split('</nav>')[0].matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),['loyper','lopsdagen','historikk','om'])
+ for(const id of ['kort','lang','junior']){
+  assert(html.includes('aria-controls="loypekart profil-'+id+'"'))
+  assert(html.includes('id="profil-'+id+'"'))
  }
  a.forside.sporKort='kart/neste.gpx'
  assert.equal(planvalg(a),null)
@@ -604,4 +610,43 @@ test('Løypeguidene deler kart og høydeprofil med forsiden og åpner på valgt 
   assert(!kart.includes('data-vis='))
   assert(kart.includes('class="framdrift"'))
  }
+})
+
+test('Valg av løype er adskilt fra kartvisning og lokalt utkast',()=>{
+ const utvalg=['kort','lang','junior','barn']
+ const minne=new Map()
+ const opprinnelig=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage')
+ try{
+  Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{
+   getItem:k=>minne.get(k),setItem:(k,v)=>minne.set(k,v)
+  }})
+  assert.equal(valgtLoype(null,false,utvalg),'kort')
+  assert.equal(valgtLoype('lang',false,utvalg,true),'lang')
+  assert.equal(valgtLoype(null,true,utvalg),'kort')
+  assert.equal(valgtLoype('kort',false,['kort','lang']),'kort')
+  assert.equal(valgtLoype('ukjent',false,utvalg),'lang')
+  assert.equal(valgtLoype('junior',false,utvalg,true),'junior')
+  assert.equal(valgtLoype(null,false,['kort','lang']),'kort')
+  delete globalThis.sessionStorage
+  assert.equal(valgtLoype('lang',false,utvalg,true),'lang')
+  assert.equal(valgtLoype(null,false,utvalg),'kort')
+ }finally{
+  if(opprinnelig)Object.defineProperty(globalThis,'sessionStorage',opprinnelig)
+  else delete globalThis.sessionStorage
+ }
+})
+
+test('Løypesider og forside skiller puljene og respekterer egne starttekster',()=>{
+ const start='08.45 eller 10.30'
+ assert.equal(startvalg({id:'kort',start}),'08.45 tidlig start · 10.30 hovedstart')
+ assert.equal(startvalg({id:'lang',start:'Kl. 09.00, fellesstart'}),'Kl. 09.00, fellesstart')
+ assert.equal(startvalg({id:'barn',start:'Ca. 10.15'}),'Ca. 10.15')
+ const n=nyUtgave(d,'2028-11-11')
+ n.distanser.find(r=>r.id==='lang').start=start
+ const html=render(n,'/','2028-02-06')
+ assert(html.includes('08.45 tidlig start · 10.30 hovedstart'))
+ const panel=html.split('<article class="rute" id="lang"')[1].split('</article>')[0]
+ assert(panel.includes('href="#lopsdagen">Se programmet'))
+ for(const r of d.distanser)if(r.paamelding)assert(!html.includes('href="'+esc(r.paamelding)+'"'))
+ assert(html.includes('id="lopsdagen"')&&html.includes('<details id="priser">')&&html.includes('<details id="praktisk">'))
 })

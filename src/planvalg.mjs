@@ -1,3 +1,4 @@
+import {klokke} from './planmodell.mjs'
 import {safeMedia} from './season.mjs'
 
 // Beregn klokkeslett fra de samme startene som redaktøren viser under Distanser.
@@ -16,4 +17,25 @@ export function planvalg(d){
   valg[id]={navn:r.navn,distanse:r.distanse,tider}
  }
  return valg
+}
+
+// Samme puljer og rekkefølge som i programmet, også etter redigering i admin.
+export function startvalg(r){
+ const tider=starter(r.start)
+ if(!['kort','lang'].includes(r.id)||tider.length!==2||!/^\s*\d{1,2}[.:]\d\d\s+(?:eller|og)\s+\d{1,2}[.:]\d\d\s*$/i.test(r.start))return r.start
+ return klokke(tider[0])+' tidlig start · '+klokke(tider[1])+' hovedstart'
+}
+
+// Bare eksplisitte løypevalg på forsiden lagres. Utkast holdes adskilt fra publikumsvisningen.
+export function valgtLoype(onske,utkast,gyldige,husk=false){
+ const nokkel=utkast?'morothon:utkast:loype':'morothon:loype'
+ if(gyldige.includes(onske)){
+  if(husk)try{sessionStorage.setItem(nokkel,onske)}catch{}
+  return onske
+ }
+ try{
+  const sist=sessionStorage.getItem(nokkel)
+  if(gyldige.includes(sist))return sist
+ }catch{}
+ return gyldige.includes('kort')?'kort':gyldige[0]
 }

@@ -1,5 +1,6 @@
 import {aktivtKart,detaljkart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
+import {valgtLoype} from './planvalg.mjs'
 import {render} from './visning.mjs'
 import {oppgraderFakta} from './eldre-utkast.mjs'
 import {oppgraderProgram} from './program.mjs'
@@ -71,51 +72,106 @@ const renderScreen=()=>{
  toggle.onclick=()=>setMenu(!menu.classList.contains('vis'))
  document.onclick=e=>{if(!toggle.contains(e.target))setMenu(false)}
  document.onkeydown=e=>{if(e.key==='Escape'&&menu.classList.contains('vis')){setMenu(false);toggle.focus()}}
- const tabs=[...document.querySelectorAll('[data-valg]')], panels=[...document.querySelectorAll('.rute')]
+ const tabs=[...root.querySelectorAll('[data-valg]')], panels=[...root.querySelectorAll('.rute')]
+ const detalj=root.querySelector('.detalj'), felt=[...root.querySelectorAll('[data-profil]')]
+ const planfot=root.querySelector('.planfot')
+ const gyldige=tabs.map(t=>t.dataset.valg)
+ const har=id=>gyldige.includes(id)
+ const kanVise=id=>felt.some(p=>p.dataset.profil===id)
+ const distanse=id=>data.distanser.find(r=>r.id===id)?.distanse
+ let valgt
+ // Kart og høydeprofil er en forhåndsvisning. Bare et aktivt løypevalg endrer påmeldingen.
  const visKart=kart?aktivtKart(kart,id=>{
-   // Behold plassen i kartet, men vis riktig pris, påmeldingslenke og høydeprofil.
-   const y=kart.getBoundingClientRect().top
-   choose(id)
-   if(['#kort','#lang','#junior'].includes(location.hash))history.replaceState(null,'','#'+id)
-   window.scrollBy(0,kart.getBoundingClientRect().top-y)
+   const bytte=kart.querySelector('.kartbytte')
+   for(const p of felt){
+     p.hidden=p.dataset.profil!==id
+     if(p.hidden)continue
+     const navn=p.querySelector('.visningsnavn')
+     navn.hidden=id===valgt
+     navn.textContent='Viser '+document.getElementById(id).getAttribute('aria-label')+' · '+distanse(id)
+   }
+   bytte.hidden=id===valgt
+   bytte.querySelector('span').textContent='Valgt løp · '+distanse(valgt)
+   const a=bytte.querySelector('a')
+   a.textContent='Velg '+distanse(id)
+   a.href='#'+id
+   a.onclick=()=>kart.querySelector('dialog')?.close()
  }):null
- function choose(id) {
-  if(!tabs.some(t=>t.dataset.valg===id))id=tabs[0].dataset.valg
-  tabs.forEach(t=>{if(t.dataset.valg===id)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})
-  panels.forEach(p=>p.hidden=p.id!==id)
-  if(kart){
-    kart.hidden=!['kort','lang','junior'].includes(id)
-    kart.parentElement.classList.toggle('medkart',!kart.hidden)
-    visKart(['kort','lang','junior'].includes(id)?id:'begge')
-  }
+ function utforsk(vis){
+   detalj.classList.toggle('utfoldet',vis)
+   for(const knapp of detalj.querySelectorAll('.utforsk')){
+     const aktiv=vis&&knapp.closest('.rute').id===valgt
+     knapp.setAttribute('aria-expanded',String(aktiv))
+     knapp.querySelector('span').textContent=aktiv?'Skjul løypa':'Utforsk løypa'
+   }
+ }
+ for(const knapp of detalj.querySelectorAll('.utforsk')){
+   knapp.onclick=()=>{
+     const vis=!detalj.classList.contains('utfoldet')
+     utforsk(vis)
+     if(!vis)visKart(valgt)
+   }
+ }
+ function choose(id){
+   const byttet=valgt!==id
+   valgt=id
+   tabs.forEach(t=>{if(t.dataset.valg===id)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})
+   panels.forEach(p=>p.hidden=p.id!==id)
+   if(planfot){
+     planfot.hidden=!['kort','lang'].includes(id)
+     const link=new URL(planfot.href)
+     if(planfot.hidden)link.searchParams.delete('loype')
+     else link.searchParams.set('loype',id)
+     planfot.href=link.href
+   }
+   if(kart){
+     kart.hidden=!kanVise(id)
+     detalj.classList.toggle('medkart',!kart.hidden)
+     if(byttet)utforsk(false)
+     if(!kart.hidden)visKart(id)
+     else{
+       kart.querySelector('.spiller')?.click()
+       for(const p of felt)p.hidden=true
+     }
+   }
  }
  function route(initial){
-  const id=location.hash.slice(1)
-  if(id==='stafett'||id==='parkering'){
-    if(initial)choose('kort')
-    const faq=document.getElementById(id)
-    if(faq)faq.open=true
-    ;(faq||document.getElementById('praktisk')).scrollIntoView({behavior:'instant'})
-  }else if(id==='loypekart'&&kart){
-    if(initial||kart.hidden)choose('kort')
-    visKart('begge')
-    kart.scrollIntoView({behavior:'instant',block:'center'})
-  }else if(tabs.some(t=>t.dataset.valg===id)){
-    choose(id);document.getElementById(id).scrollIntoView({behavior:'instant'})
-  }else if(initial){
-    choose('kort')
-    if(kart)visKart('begge')
-    if(id)document.getElementById(id)?.scrollIntoView({behavior:'instant'})
-  }
+   const id=location.hash.slice(1)
+   if(initial||har(id)){
+     const params=new URL(location.href)
+     const fraGuide=params.searchParams.get('loype')
+     const onske=har(id)?id:fraGuide
+     choose(valgtLoype(onske,draft,gyldige,true))
+     if(har(id)&&fraGuide&&fraGuide!==id){
+       params.searchParams.delete('loype')
+       history.replaceState(null,'',params)
+     }
+     if(!har(onske)&&kart&&!kart.hidden)visKart('begge')
+   }
+   let el=document.getElementById(id)
+   if(id==='loypekart'&&kart){
+     if(kart.hidden)choose('kort')
+     utforsk(true)
+     visKart('begge')
+     kart.scrollIntoView({behavior:'instant',block:'center'})
+     return
+   }
+   if(!el&&['parkering','stafett'].includes(id))el=document.getElementById('praktisk')
+   if(el?.matches('details')){
+     for(let p=el;p;p=p.parentElement.closest('details'))p.open=true
+   }
+   if(har(id)&&document.activeElement?.matches('a:focus-visible'))el.focus({preventScroll:true})
+   if(el&&(initial||har(id)||el.matches('details')))el.scrollIntoView({behavior:'instant'})
  }
- tabs.forEach(t=>t.onclick=()=>choose(t.dataset.valg))
- document.querySelectorAll('.verdi-kart').forEach(a=>a.onclick=()=>visKart('begge'))
- document.querySelectorAll('.til-junior').forEach(a=>a.onclick=e=>{
-   e.preventDefault()
-   visKart('junior')
-   kart.scrollIntoView({behavior:'instant',block:'center'})
-   kart.querySelector('[data-vis=junior]').focus({preventScroll:true})
- })
+ // Også et nytt klikk på et allerede aktivt anker skal åpne et lukket svar.
+ root.onclick=e=>{
+   const link=e.target.closest('a[href^="#"]')
+   if(!link||link.hash!==location.hash||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return
+   if(har(link.hash.slice(1))||link.hash==='#loypekart'||document.getElementById(link.hash.slice(1))?.matches('details')){
+     e.preventDefault()
+     route(false)
+   }
+ }
  window.onhashchange=()=>route(false)
  route(true)
  document.querySelectorAll('a.kartlenke').forEach(a=>a.addEventListener('click',e=>{

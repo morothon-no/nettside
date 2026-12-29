@@ -41,7 +41,12 @@
 .guidekart .ruteinfo p+p{margin-top:1rem}
 .kartnavn{display:flex;align-items:center;gap:.55rem;padding-left:.3rem}
 .samkart[data-spor=lang] .kartnavn i{background:#1ff5e7}
-.kartanker{display:inline-flex;align-items:center;gap:.45em;font-weight:700;color:var(--mint);padding-block:.6rem;margin:.45rem 0 -.6rem}
+.guidelenker{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem 1.35rem;margin:.45rem 0 -.6rem}
+.guidelenker a{display:inline-flex;align-items:center;gap:.45em;font-weight:700;color:var(--mint);padding-block:.65rem}
+#guide-status{font-size:.95rem}
+.guidekart .guidetider,.gbody .guidetider{font-weight:700;color:var(--gronn)}
+.guidekart .guidetider+p{margin-top:.35rem}
+.gintro .knapper:has(#guide-program:not([hidden])) #guide-plan{flex-basis:100%;min-height:40px;padding:.5rem 0;border:none;color:var(--mint);text-decoration:underline;background:transparent;justify-content:flex-start}
 .guidekart+.gbody{padding-top:clamp(2rem,3.5vw,3.5rem)}
 .guidekart .linjer a{padding-block:.4rem}
 @media(min-width:901px){

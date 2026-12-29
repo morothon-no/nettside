@@ -1,0 +1,52 @@
+/* Hold de viktigste opplysningene synlige. Vis detaljer etter behov. */
+#lopsdagen .program{
+ grid-template-areas:"sted tider" "henting tider";
+ grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+ align-items:start;row-gap:0;padding-block:clamp(2.2rem,4vw,4rem)
+}
+.dagssted{grid-area:sted}
+.dagssted h2{margin-bottom:.5rem}
+.dagslenker,.dagslenker a,.dagsliste{display:flex;align-items:center}
+.dagslenker{gap:0 1.25rem;flex-wrap:wrap}
+.dagslenker a,.dagsliste{min-height:44px;font-weight:700;color:var(--gronn);gap:.42em}
+.dagslenker svg{width:1.2em}
+.dagsprogram{grid-area:tider;align-self:center}
+.dagsprogram h3{margin:0 0 .8rem}
+.dagsprogram .tidliste>div{padding-block:1rem}
+.dagsliste{width:fit-content;margin-top:.45rem}
+.dagshenting{grid-area:henting}
+.dagshenting .beskjed,.dagsprogram .tidliste span{text-wrap:pretty;overflow-wrap:anywhere}
+.dagshenting .lopverktoy{margin-top:.9rem}
+.dagsvalg{
+ display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+ align-items:start;column-gap:7%;padding-block:1rem
+}
+.dagsvalg>details{scroll-margin-top:1.5rem}
+.dagsvalg>details>summary{font-weight:760;font-size:clamp(1.1rem,1.45vw,1.4rem);border:0}
+.dagsvalg>details[open]{padding-bottom:1.25rem}
+.dagsvalg>details[open]>summary{border-bottom:1px solid var(--linje)}
+.dagsvalg summary svg{flex:none}
+.dagsvalg summary:hover{color:var(--gronn)}
+/* En åpen gruppe skal ikke markere spørsmål som fortsatt er lukket. */
+#praktisk details:not([open])>summary{color:var(--hav);border-bottom:1px solid var(--linje)}
+#praktisk details:not([open])>summary svg{transform:none}
+.dagsvalg #parkering,.dagsvalg #stafett{scroll-margin-top:1rem}
+.dagsvalg .fint{padding-block:1rem;border:none}
+.dagsvalg .fint a{font-weight:650;color:var(--gronn)}
+.dagsvalg .knapp{margin-top:0}
+@media(max-width:900px){
+ #lopsdagen .program,.dagsvalg{grid-template-columns:minmax(0,1fr)}
+ #lopsdagen .program{grid-template-areas:"sted" "tider" "henting";padding-block:2rem 1.5rem}
+ .dagsprogram{margin-top:1rem}
+ .dagsprogram h3{margin-bottom:.5rem}
+ .dagsprogram .tidliste>div,.dagsvalg .pris{padding-block:.75rem}
+ .dagsvalg{padding-block:.25rem}
+ .dagsvalg>details:first-child{border-bottom:1px solid var(--linje)}
+ .dagsvalg>details>summary{padding-block:1rem}
+ .dagsvalg details details summary{font-size:1rem;padding-block:.9rem}
+}
+@media(max-width:370px){
+ .dagslenker,.dagshenting .lopverktoy{column-gap:.8rem;font-size:.9rem}
+ .dagsprogram .tidliste>div{gap:.5rem}
+ .dagsprogram .tidliste b{min-width:4.9rem}
+}
