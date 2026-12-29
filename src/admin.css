@@ -109,3 +109,35 @@ dialog details summary{padding:.8rem .1rem}
   .paper{padding:.95rem}
 }
 @media(max-width:370px){header .bar{flex-wrap:wrap;justify-content:center;padding:.5rem 0}.brand{max-width:none}}
+[hidden]{display:none!important}
+#publish{gap:0;white-space:pre}
+.extras{margin-top:.65rem;gap:.3rem .9rem}
+.extras .quiet{background:none;padding:0;text-decoration:underline;text-underline-offset:.2em}
+#review{max-width:min(94vw,680px);overscroll-behavior:contain;overflow-wrap:anywhere}
+#review h2{font-size:clamp(1.65rem,5vw,2.25rem)}
+#review details{margin:0 0 1rem}
+#review ol{padding-left:1.2rem;margin-bottom:.3rem}
+#review li+li{margin-top:.55rem}
+#review label{display:block}
+#review .diff{padding:.8rem 1rem;background:var(--light);border-radius:.65rem;margin:.5rem 0}
+.diff div{white-space:pre-wrap;margin-top:.25rem;color:#496467}
+.diff div:last-child{color:var(--ink);font-weight:600}
+#checks button{display:block;text-align:left;width:100%;color:#852410;margin-bottom:.5rem}
+#progress:not([hidden]){background:#d7f3ea;border-left:3px solid var(--teal);padding:.8rem 1rem;margin-top:.7rem;color:var(--ink)}
+#send{width:100%}
+@media(max-width:940px){header .back{display:none}#publish span{display:none}}
+@media(max-width:710px){
+ header .bar{display:block;padding-block:.55rem}
+ header .brand{display:none}
+ header .actions{display:grid;grid-template-columns:1fr 1fr 1fr}
+ header button{font-size:clamp(.8rem,3.7vw,.95rem);padding:.45rem .15rem}
+ .heading .extras,.heading #progress{order:5;width:100%}
+ .heading .extras button{min-height:42px;font-size:.86rem}
+ .headrow{flex-wrap:wrap}
+ .toolbar .actions{flex-wrap:wrap}
+ #review input{font-size:16px}
+}
+.diff label{display:flex;gap:.65rem;align-items:center;cursor:pointer;min-height:42px}
+.diff input{width:1.3rem;height:1.3rem;min-height:0;flex-shrink:0;margin:0;accent-color:var(--teal)}
+.diff:has(:checked){outline:2px solid var(--teal)}
+#reconcile{width:100%;white-space:normal}

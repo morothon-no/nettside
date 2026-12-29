@@ -1,15 +1,17 @@
 # Søgne Morothon
 
-[Åpne nettsiden](https://www.morothon.no/) · [Prøv lokalt utkast](https://www.morothon.no/admin/) · [Rediger i Pages CMS](https://app.pagescms.org/github/morothon-no/nettside/main/file/lop)
+[Åpne nettsiden](https://www.morothon.no/) · [Rediger og publiser](https://www.morothon.no/admin/) · [Rediger i Pages CMS](https://app.pagescms.org/github/morothon-no/nettside/main/file/lop)
 
 Dette prosjektet publiserer løpssiden på www.morothon.no. Påmeldingen hos EQ Timing er reell. Historikk og e-post driftes separat.
 
 ## Redigering
 
 - Åpne «For arrangører» for å prøve en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Forkast utkast» henter publisert innhold på nytt.
-- Den som har skrivetilgang kan oppdatere feltene i Pages CMS. Logg inn med GitHub og åpne Morothon. «Save» gjelder alle som besøker nettsiden. Ved lagring på main bygger GitHub nettsiden på nytt. Kontroller resultatet i Actions.
-- For å overføre en hel kladd, bruk «Ta med utkast», sammenlign med gjeldende innhold og oppdater innhold/lop.json i GitHub. En redaktør kan også legge inn feltene direkte i Pages CMS. Publiser aldri personopplysninger, hemmeligheter eller originalspor med treningsdata. Alle versjoner i GitHub er offentlige.
-- For å gå tilbake kan en tidligere versjon av innhold/lop.json hentes fra filhistorikken og lagres som en ny endring.
+- Velg «Publiser på nettsiden». Kontroller før- og etterverdier. For eldre utkast må du velge hvilke endringer som skal bli med. Hele listen må velges samlet når rekkefølgen eller antall rader er endret.
+- Bruk bare admin direkte på https://www.morothon.no/admin/ med sikker tilkobling. Følg «Første gang?» for å opprette en personlig, tidsbegrenset fine-grained token hos GitHub med eier morothon-no, kun nettside og Contents med lesing og skriving. Nøkkelen gir skrivetilgang til hele dette prosjektet. Velg kortest praktiske levetid og oppbevar den i din egen passordbehandler. Lim den kun inn i nøkkelfeltet ved bekreftelse. Trekk tilbake nøkkelen hos GitHub hvis den kommer på avveie.
+- En bekreftelse oppdaterer innhold/lop.json på main med versjonskontroll. Vent på bekreftelse fra nettsiden. Ved feil kan du følge publiseringen i Actions. En avvist endring kan kontrolleres på nytt uten å forkaste utkastet.
+- «Angre siste publisering» viser forrige versjon av innhold/lop.json og lagrer den som en ny endring etter bekreftelse. Dette gjelder også endringer fra Pages CMS og siste lagring som eventuelt feilet under bygging. Bilder, kode og andre filer endres ikke.
+- Nye filer lastes opp i Pages CMS før de velges i admin. «Ta med utkast» gir en lokal kopi. Ikke publiser hemmeligheter eller originalspor med treningsdata. GitHub-historikken er offentlig.
 
 ## Neste utgave
 

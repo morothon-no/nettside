@@ -1,4 +1,6 @@
 ---
+import {readdirSync} from 'node:fs'
+const media=['bilder','kart'].flatMap(dir=>readdirSync('public/'+dir,{recursive:true}).map(file=>dir+'/'+String(file).replaceAll('\\','/')))
 import YAML from 'yaml';
 import config from '../../.pages.yml?raw';
 import data from '../../innhold/lop.json';
@@ -15,16 +17,18 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/>
-  <title>Rediger utkast · Søgne Morothon</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <title>Rediger nettsiden · Søgne Morothon</title>
 </head>
-<body data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
+<body data-media={JSON.stringify(media)} data-versjon={process.env.GITHUB_SHA || "lokal"} data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
 <header>
   <div class="wrap bar">
     <a class="brand" href={base} aria-label="Gå til Morothon">Søgne <strong>Morothon</strong></a>
     <div class="actions">
       <a href={base} class="back">Se nettsiden</a>
-      <button id="preview" class="primary">Forhåndsvis</button>
-      <button id="share" class="transfer">Ta med utkast</button>
+      <button id="store" class="transfer">Lagre utkast</button>
+      <button id="preview" class="transfer">Forhåndsvis</button>
+      <button id="publish" class="primary">Publiser<span> på nettsiden</span></button>
     </div>
   </div>
 </header>
@@ -32,12 +36,17 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <noscript>Slå på JavaScript i nettleseren for å redigere utkast.</noscript>
   <div class="heading">
     <div>
-      <span class="eyebrow">Nettsideredaktør · Lokalt utkast</span>
+      <span class="eyebrow">Nettsideredaktør</span>
       <h1 id="title">Morothon</h1>
       <p id="saved" role="status">Endringene lagres i denne nettleseren. Ingen andre ser dem.</p>
       <p class="publish"><a href="https://dash.cloudflare.com/7abd3bf4d65ed1b4395258ef99938ee5/web-analytics/overview?siteTag~in=82d26e195b3f4f378770a7b2ea80d1f6&amp;excludeBots=Yes" target="_blank" rel="noopener noreferrer">Besøksstatistikk ↗</a> Krever innlogging hos Cloudflare.</p>
       <p class="publish"><a href={base+"admin/omtale/"}>Løpskalendere, bilder og søk ↗</a></p>
-      <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Rediger i Pages CMS ↗</a> for å oppdatere nettsiden for alle. Lokale utkast overføres ikke automatisk.</p>
+      <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Bilder og filer i Pages CMS ↗</a></p>
+      <div class="actions extras">
+        <button class="quiet" id="undo">Angre siste publisering</button>
+        <button class="quiet" id="share">Ta med utkast</button>
+      </div>
+      <p id="progress" role="status" hidden></p>
     </div>
     <button id="edition">Ny utgave</button>
   </div>
@@ -79,7 +88,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <p>Utkastet er bare lagret her. Du må ha redigeringstilgang for å endre nettsiden for andre.</p>
   <div id="issues"></div>
   <h3>Rediger i Pages CMS</h3>
-  <p>Åpne Morothon og overfør endringene til de samme feltene. Last opp nye bilder og kart der. En lagring i Pages CMS kan oppdatere nettsiden for alle.</p>
+  <p>Bruk «Publiser på nettsiden» i admin for å publisere utkastet direkte. I Pages CMS kan du laste opp nye filer eller redigere feltene manuelt.</p>
   <a class="btn dark" href={cms} target="_blank" rel="noopener noreferrer">Åpne Pages CMS</a>
   <h3>Ta vare på en kopi</h3>
   <div class="actions"><button id="download">Last ned JSON</button><button id="copy">Kopier JSON</button></div>
@@ -90,6 +99,33 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
     <a target="_blank" rel="noopener noreferrer" href="https://github.com/morothon-no/nettside/edit/main/innhold/lop.json">Rediger lop.json på GitHub</a>
     <textarea id="json" aria-label="Innhold i JSON-format" rows="5" readonly></textarea>
   </details>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="headrow">
+    <h2 id="reviewTitle" tabindex="-1" autofocus>Publiser på nettsiden</h2>
+    <button id="cancelPublish" class="quiet" data-close>Lukk</button>
+  </div>
+  <p id="summary" role="status"></p>
+  <div id="checks"></div>
+  <div id="changes"></div>
+  <button class="dark" id="reconcile" hidden>Se gjennom valgte endringer</button>
+  <section id="authorize" hidden>
+    <p>Forrige versjon lagres automatisk i GitHub. Du kan angre fra admin.</p>
+    <details>
+      <summary>Første gang? Opprett publiseringsnøkkel</summary>
+      <ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=Morothon+publisering&amp;target_name=morothon-no&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Åpne GitHub ↗</a> og logg inn med din egen konto.</li>
+        <li>Under «Resource owner» velger du morothon-no. Velg «Only select repositories» og kun <strong>nettside</strong>.</li>
+        <li>Kontroller «Contents · Read and write». La andre rettigheter stå uendret. Velg «Generate token».</li>
+        <li>Ta vare på nøkkelen i en passordbehandler. Den gir skrivetilgang til prosjektet. Ikke del den, heller ikke i chat.</li>
+      </ol>
+    </details>
+    <label for="access">Personlig GitHub-nøkkel</label>
+    <input id="access" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" />
+    <small>Nøkkelen sendes bare til GitHub. Admin lagrer den ikke.</small>
+    <p id="failure" class="warn" role="alert"></p>
+    <button class="dark" id="send">Bekreft publisering</button>
+  </section>
 </dialog>
 <dialog id="ask" aria-labelledby="question">
   <h2 id="question">Forkaste utkastet?</h2><p id="explanation"></p>

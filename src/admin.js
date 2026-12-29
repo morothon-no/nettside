@@ -1,7 +1,9 @@
+import {github,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
 import {nyUtgave} from './utgave.mjs'
 const $=id=>document.getElementById(id);
 const {base,fields,source}=document.body.dataset;
-const groups=JSON.parse(fields),original=JSON.parse(source);
+const groups=JSON.parse(fields);let original=JSON.parse(source);
+const mediafiler=new Set(JSON.parse(document.body.dataset.media))
 const key='morothon:utkast:v1',preview=base+'?utkast=1';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const texts={
@@ -24,12 +26,15 @@ const button=(name,handler,style)=>{const b=$el('button',name,style);b.type='but
 const getCols=g=>g.fields.filter(f=>!f.hidden);
 const localDate=x=>new Date(x+'T12:00:00Z');
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const baseKey=key+':grunnlag'
+let grunnlag=clone(original),lastDraft,otherTab=false
 let data=clone(original),active=groups[0],saved=true;
 try{
-  const previous=JSON.parse(localStorage.getItem(key)||'null');
+  lastDraft=localStorage.getItem(key);const previous=JSON.parse(lastDraft||'null');
   if(previous && typeof previous==='object')previous.oppmote??=clone(original.oppmote||{});
   if(previous && groups.every(g=>g.list?Array.isArray(previous[g.name]||[]):previous[g.name]&&typeof previous[g.name]==='object')){
     data=previous;
+    grunnlag=JSON.parse(localStorage.getItem(baseKey)||'null')||null;
     $('saved').textContent='Lokalt utkast åpnet. Endringer lagres bare i denne nettleseren.';
   }
 }catch{$('saved').textContent='Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.'}
@@ -41,7 +46,13 @@ function status(message,problem=false){
 }
 function save(){
   try{
-    localStorage.setItem(key,JSON.stringify(data));
+    if(otherTab || (lastDraft!==undefined&&localStorage.getItem(key)!==lastDraft)){
+      status('En annen fane har lagret et utkast. Ta med utkastet herfra før du laster på nytt.',true)
+      return false
+    }
+    const val=JSON.stringify(data)
+    if(grunnlag)localStorage.setItem(baseKey,JSON.stringify(grunnlag))
+    localStorage.setItem(key,val);lastDraft=val;
     if(!saved||!$('saved').textContent.startsWith('Lagret lokalt'))status('Lagret lokalt i denne nettleseren. Andre ser ingen endringer.');
     else status();
     saved=true;
@@ -83,7 +94,7 @@ function field(group,f,row,index,update){
   let img;
   if(media){
     const list=$el('datalist');list.id=id+'-liste';control.setAttribute('list',list.id);
-    const files=new Set([...Object.values(original.forside),...(original.galleri||[]).map(s=>s.bilde),...(original.sponsorer||[]).map(s=>s.bilde)]);
+    const files=mediafiler;
     for(const name of files)if(name&&!problem(f,name))list.append(new Option(name,name));
     wrap.append(list);
     if(!f.options.extensions?.includes('gpx')){
@@ -145,9 +156,9 @@ for(const g of groups){
   $('sections').add(new Option(texts[g.name][0],g.name));
 }
 $('sections').onchange=e=>choose(groups.find(g=>g.name===e.target.value));
-$('reset').onclick=()=>confirmChange('Forkaste utkastet?','Alle endringer i denne nettleseren erstattes med innholdet fra nettsiden.','Forkast',()=>{
+$('reset').onclick=()=>otherTab?location.reload():confirmChange('Forkaste utkastet?','Alle endringer i denne nettleseren erstattes med innholdet fra nettsiden.','Forkast',()=>{
   data=clone(original);init();
-  try{localStorage.removeItem(key);status('Utkastet er forkastet. Viser innholdet fra nettsiden.')}catch{save()}
+  try{localStorage.removeItem(key);localStorage.removeItem(baseKey);lastDraft=null;grunnlag=clone(original);otherTab=false;status('Utkastet er forkastet. Viser innholdet fra nettsiden.')}catch{save()}
   choose(active);
 });
 $('edition').onclick=()=>{
@@ -203,3 +214,181 @@ $('copy').onclick=async()=>{
   catch{$('json').closest('details').open=true;$('json').select();$('copyfeedback').textContent='Kopier den markerte teksten manuelt.'}
 };
 status();choose(active,-1,'',false);
+
+const api=github(), review=$('review')
+let generation=0, pending, sending=false, watching=0
+const msg=(text,warn=false)=>{
+  $('summary').textContent=text
+  $('summary').classList.toggle('warn',warn)
+}
+window.addEventListener('storage',e=>{
+  if(e.key===key||e.key===null){
+    otherTab=true
+    status('Utkastet ble endret i en annen fane. Ta vare på lokale endringer og last siden på nytt.',true)
+    if(review.open&&!sending)review.close()
+  }
+})
+$('store').onclick=()=>{if(save())status('Utkast lagret på denne enheten kl. '+new Date().toLocaleTimeString('nb-NO')+'. Ingen endringer er publisert.')}
+function clearKey(){$('access').value=''}
+review.oncancel=e=>{if(sending)e.preventDefault()}
+review.onclose=()=>{clearKey();generation++;pending=null}
+window.addEventListener('pagehide',clearKey)
+const display=v=>v==null||v===''?'(tomt)':typeof v==='object'?Object.values(v).filter(Boolean).join(' · '):String(v)
+function showDiff(list,valg){
+  $('changes').replaceChildren()
+  for(const {path,from,to} of list){
+    const g=groups.find(x=>x.name===path[0])
+    const field=g?.fields.find(x=>x.name===path.at(-1))
+    const title=[texts[path[0]]?.[0]||path[0],g?.list&&path.length>1&&(data[path[0]]?.[path[1]]?.navn||'Nr. '+(+path[1]+1)),field?.label].filter(Boolean)
+    const box=$el('div','','diff')
+    if(valg){
+      const cb=$el('input')
+      cb.type='checkbox'
+      cb.onchange=()=>{
+        const item=list.find(v=>v.path===path)
+        if(cb.checked)valg.add(item);else valg.delete(item)
+        $('reconcile').disabled=!valg.size
+        $('reconcile').textContent='Se gjennom valgte endringer ('+valg.size+')'
+      }
+      const label=$el('label')
+      label.append(cb,document.createTextNode(title.join(' · ')))
+      box.append(label)
+    }else box.append($el('strong',title.join(' · ')))
+    const format=x=>Array.isArray(x)?x.map(display).join('\n'):display(x)
+    box.append($el('div','Før · '+format(from)),$el('div',(valg?'Utkast':'Nå')+' · '+format(to)))
+    $('changes').append(box)
+  }
+}
+function issues(target,undo){
+  const errors=kontroller(target,groups,(f,value)=>{
+    const error=problem(f,value)
+    if(error)return error
+    if(value&&['image','file'].includes(f.type)&&!mediafiler.has(value))return 'Filen mangler. Last den opp i Pages CMS og last siden på nytt.'
+    return ''
+  })
+  for(const {g,i,f,text} of errors){
+    const title=texts[g.name][0]+' · '+text
+    $('checks').append(undo?$el('p',title):button(title,()=>{review.close();choose(g,i,f)}))
+  }
+  if(errors.length)msg(undo?'Den gamle versjonen passer ikke lenger til dagens skjema.':'Rett feltene under før publisering. Trykk for å gå til feltet.',true)
+  return errors.length
+}
+async function prepare(undo){
+  if(sending||!save())return
+  const id=++generation
+  pending=null
+  $('reviewTitle').textContent=undo?'Angre siste publisering':'Publiser på nettsiden'
+  $('changes').replaceChildren()
+  $('checks').replaceChildren()
+  $('failure').textContent=''
+  $('authorize').hidden=$('reconcile').hidden=true
+  clearKey()
+  msg('Kontrollerer innholdet mot siste versjon …')
+  review.showModal()
+  review.scrollTop=0
+  try{
+    const current=await api.les()
+    if(id!==generation)return
+    let target=undo?await api.forrige(current):clone(data)
+    if(id!==generation)return
+    if(undo&&issues(target,true))return
+    let list=endringer(current.data,target)
+    if(!list.length){
+      msg('Innholdet er allerede lagret i GitHub. Hvis du nettopp publiserte, kan nettsiden fortsatt være under oppdatering.')
+      return
+    }
+    const stale=!undo&&(!grunnlag||!lik(grunnlag,current.data))
+    if(stale){
+      const valgt=new Set()
+      msg((grunnlag?'GitHub har nyere innhold. ':'Du har et eldre utkast. ')+'Kryss av for det du vil publisere. Andre felt beholder verdiene fra GitHub. Hele utkastet blir liggende lokalt.',true)
+      showDiff(valgListe(current.data,target),valgt)
+      $('reconcile').hidden=false
+      $('reconcile').disabled=true
+      $('reconcile').textContent='Velg endringer over'
+      $('reconcile').onclick=()=>{
+        if(id!==generation||!valgt.size)return
+        target=velg(current.data,valgt)
+        list=endringer(current.data,target)
+        $('checks').replaceChildren()
+        review.scrollTop=0
+        if(issues(target,false))return
+        ready()
+      }
+    }else if(undo||!issues(target,false))ready()
+    function ready(){
+      showDiff(list)
+      pending={target,sha:current.sha,undo,partial:stale&&!lik(target,data)}
+      $('reconcile').hidden=true
+      if(window.top!==window.self || location.origin!=='https://www.morothon.no'){
+        msg('Åpne www.morothon.no/admin/ direkte i en sikker fane for å publisere.',true)
+        return
+      }
+      $('authorize').hidden=false
+      $('send').textContent=undo?'Gjenopprett og publiser':'Bekreft publisering'
+      msg(undo?'Forrige versjon av løpsinnholdet publiseres på nytt. Lokale endringer beholdes i utkastet.':list.length+' '+(list.length===1?'endring blir synlig':'endringer blir synlige')+' på morothon.no når kontrollene er godkjent.')
+    }
+  }catch(err){if(id===generation)msg(err.message,true)}
+}
+$('publish').onclick=()=>prepare(false)
+$('undo').onclick=()=>prepare(true)
+function progress(text){
+  const box=$('progress')
+  box.hidden=false
+  box.replaceChildren(document.createTextNode(text+' '))
+  const a=$el('a','Følg publiseringen ↗')
+  a.href='https://github.com/morothon-no/nettside/actions/workflows/nettside.yml'
+  a.rel='noopener noreferrer';a.target='_blank'
+  box.append(a)
+}
+async function monitor(commit,target){
+  const id=++watching
+  for(let i=0;i<20;i++){
+    await new Promise(done=>setTimeout(done,9000))
+    if(id!==watching)return
+    try{
+      const r=await fetch(base+'admin/?versjon='+commit+'&sjekk='+i,{cache:'no-store',signal:AbortSignal.timeout(8000)})
+      if(!r.ok)continue
+      const page=new DOMParser().parseFromString(await r.text(),'text/html')
+      if(id===watching&&page.body.dataset.versjon===commit&&lik(JSON.parse(page.body.dataset.source),target)){
+        progress('Publisert på morothon.no.');return
+      }
+    }catch{}
+  }
+  if(id===watching)progress('GitHub har lagret endringen, men publisering er ikke bekreftet. Sjekk byggestatus.')
+}
+$('send').onclick=async()=>{
+  if(!pending||sending)return
+  if(window.top!==window.self || location.origin!=='https://www.morothon.no'){
+    $('failure').textContent='Publisering er bare tilgjengelig direkte på www.morothon.no/admin/.';return
+  }
+  const {target,sha,undo,partial}=pending
+  if(!save()){review.close();return}
+  const token=$('access').value.trim()
+  clearKey()
+  if(!token){$('failure').textContent='Fyll inn din personlige publiseringsnøkkel.';$('access').focus();return}
+  sending=$('cancelPublish').disabled=$('send').disabled=true
+  $('failure').textContent=''
+  $('send').textContent='Sender til GitHub …'
+  try{
+    const commit=await api.publiser(target,sha,token,undo)
+    original=clone(target)
+    const dirty=partial||(undo&&!lik(data,grunnlag))
+    if(!dirty){
+      data=clone(target);grunnlag=clone(target)
+      if(save())status('Lokalt utkast samsvarer med innholdet sendt til GitHub.')
+      choose(active,-1,'',false)
+    }else{
+      grunnlag=null
+      try{localStorage.removeItem(baseKey)}catch{}
+      status('Hele utkastet er beholdt på enheten. Ved neste publisering velger du feltene på nytt.')
+    }
+    review.close()
+    progress('Lagret i GitHub. Venter på at nettsiden skal bli oppdatert …')
+    $('progress').scrollIntoView({block:'center'})
+    monitor(commit,target)
+  }catch(err){$('failure').textContent=err.message}
+  finally{
+    sending=$('cancelPublish').disabled=$('send').disabled=false
+    $('send').textContent=undo?'Gjenopprett og publiser':'Bekreft publisering'
+  }
+}

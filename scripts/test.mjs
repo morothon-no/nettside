@@ -377,3 +377,66 @@ test('Besøksstatistikk gjelder bare publiserte sider og respekterer personvernv
  assert(!testUrl('/',false))
  assert(!testUrl('/',true,true))
 })
+
+import {github,valgListe,velg,endringer,kontroller} from '../src/publisering.mjs'
+const versjon='a'.repeat(40), eldre='b'.repeat(40)
+const simulert='github_pat_test'
+test('Eldre kladd kan publisere én aldersgrense uten å bytte ut sponsorene',()=>{
+ const kladd=structuredClone(data)
+ kladd.distanser[0].alder='Fra 13 år'
+ kladd.sponsorer.reverse()
+ const valg=valgListe(data,kladd)
+ assert.equal(valg.length,2)
+ assert.deepEqual(valg[1].path,['sponsorer'])
+ const resultat=velg(data,[valg[0]])
+ assert.deepEqual(resultat.sponsorer,data.sponsorer)
+ assert.equal(resultat.distanser[0].alder,'Fra 13 år')
+ assert.equal(endringer(data,resultat).length,1)
+ assert.deepEqual(velg(data,valg),kladd)
+})
+test('Publisering låser riktig fil og utgave og bevarer norsk tekst',async()=>{
+ const klient=github(async (url,opts)=>{
+   assert.equal(url,'https://api.github.com/repos/morothon-no/nettside/contents/innhold/lop.json')
+   assert.equal(opts.method,'PUT')
+   assert.equal(opts.redirect,'error')
+   assert.equal(opts.credentials,'omit')
+   assert.equal(opts.headers.Authorization,'Bearer '+simulert)
+   const body=JSON.parse(opts.body)
+   assert.equal(body.sha,versjon)
+   assert.equal(body.branch,'main')
+   assert.deepEqual(JSON.parse(Buffer.from(body.content,'base64').toString()),data)
+   return Response.json({commit:{sha:eldre}})
+ })
+ assert.equal(await klient.publiser(data,versjon,simulert),eldre)
+})
+test('Feil nøkkel og versjon stoppes før skriving',async()=>{
+ const k=github(()=>assert.fail())
+ await assert.rejects(k.publiser(data,versjon,''),/avgrenset/)
+ await assert.rejects(k.publiser(data,'main',simulert),/avgrenset/)
+})
+test('Ingen automatisk overskriving ved avslag, konflikt eller tidsavbrudd',async()=>{
+ for(const status of [401,403,409,422,500,0]){
+  let n=0
+  const k=github(()=>{n++;if(!status)throw Error();return new Response('',{status})})
+  await assert.rejects(k.publiser(data,versjon,simulert),/GitHub|ugyldig/)
+  assert.equal(n,1)
+ }
+})
+test('Angre henter innhold fra forelder til siste filendring og sjekker versjonen',async()=>{
+ const k=github(async (path,o)=>{
+   assert.equal(o.headers.Authorization,undefined)
+   if(path.includes('commits?'))return Response.json([{sha:versjon,parents:[{sha:eldre}]}])
+   const a=path.endsWith(eldre)
+   return Response.json({sha:a?eldre:versjon,encoding:'base64',content:Buffer.from(JSON.stringify(a?d:data)).toString('base64')})
+ })
+ assert.deepEqual(await k.forrige({sha:versjon}),d)
+ await assert.rejects(k.forrige({sha:eldre}),/endret/)
+})
+test('Ugyldig påmeldingsperiode og overlappende priser stopper publisering',()=>{
+ const g=[{name:'priser',list:{},fields:[]},{name:'arrangement',fields:[]}]
+ const feil=x=>kontroller(x,g,()=>null)
+ assert.deepEqual(feil(data),[])
+ const a=structuredClone(data)
+ a.priser.push(a.priser[0]);a.arrangement.paameldingTil='2099-12-12'
+ assert.equal(feil(a).length,2)
+})
