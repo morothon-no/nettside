@@ -144,3 +144,7 @@ dialog details summary{padding:.8rem .1rem}
 .account{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;margin:.75rem 0}
 .account small{margin:0}
 @media(max-width:710px){.heading .account{order:4;width:100%}.heading .account button{order:0}}
+.programliste{margin:1.25rem 0;padding:1rem;background:#edf8f5;border-radius:.65rem}
+.programliste h3{margin:0 0 .6rem}
+.programliste>div{display:grid;grid-template-columns:minmax(5.5rem,auto) 1fr;gap:.6rem;padding:.65rem 0;border-top:1px solid #c9e2dc;overflow-wrap:anywhere}
+.programliste strong{font-variant-numeric:tabular-nums;color:#00675e}

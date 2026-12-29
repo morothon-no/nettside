@@ -2,14 +2,19 @@
 import {readdirSync,readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {oppgraderProgram} from '../program.mjs'
 const filename='innhold/lop.json'
 const bytes=readFileSync(filename)
 const version=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')
 let previous=null
 if(process.env.GITHUB_ACTIONS==='true'){
   const git=(...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim()
-  const revisions=git('log','-2','--format=%H','--',filename).split('\n')
-  if(revisions[1])previous=JSON.parse(git('show',revisions[1]+':'+filename))
+  const revisions=git('log','-4','--format=%H','--',filename).split('\n')
+  // En ren overgang fra manuell til automatisk startliste er ikke en redaksjonell endring.
+  for(const revision of revisions.slice(1)){
+    const candidate=oppgraderProgram(JSON.parse(git('show',revision+':'+filename)))
+    if(JSON.stringify(candidate)!==JSON.stringify(JSON.parse(bytes.toString()))){previous=candidate;break}
+  }
 }
 
 const media=['bilder','kart'].flatMap(dir=>readdirSync('public/'+dir,{recursive:true}).map(file=>dir+'/'+String(file).replaceAll('\\','/')))

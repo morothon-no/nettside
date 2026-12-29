@@ -82,24 +82,7 @@
     "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nFølg ellers parkeringsskiltene på Tangvall.",
     "innfart": "Park & Ride ligger ved fv. 439, like ved bussterminalen."
   },
-  "starttider": [
-    {
-      "tid": "09.00",
-      "tekst": "Tidlig start for 10 og 20 km, med eller uten tidtaking"
-    },
-    {
-      "tid": "10.00",
-      "tekst": "Hovedstart for 10 og 20 km"
-    },
-    {
-      "tid": "10.05",
-      "tekst": "Juniormoro, 3,1 km"
-    },
-    {
-      "tid": "Ca. 10.15",
-      "tekst": "Barneløp ved stadion"
-    }
-  ],
+  "starttider": [],
   "priser": [
     {
       "navn": "Tidlig påmelding",

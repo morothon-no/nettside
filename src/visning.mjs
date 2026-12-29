@@ -1,3 +1,4 @@
+import {program as lopsprogram} from './program.mjs'
 import {guider} from "./guide.mjs"
 import {planvalg} from './planvalg.mjs'
 import {profilpunkter} from './punkter.mjs'
@@ -60,7 +61,7 @@ export function render(d,base,today=osloDate()){
  const submenu=`<a href="#loyper">Løyper</a>${plansnarvei}<a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a>${galleri?'<a href="#bilder">Bilder</a>':''}<a href="#om">Om løpet</a>`
  const cta=`<a class="knapp" href="${anchor(top[1])}">${esc(top[0])}</a>`
  const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
- const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?'Ca. kl. '+esc(r.start.replace(/^ca\.\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
+ const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?(/^ca\.?\s/i.test(r.start)?'Ca. kl. ':'Start kl. ')+esc(r.start.replace(/^ca\.?\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
  const foto=safeMedia(f.bilde)
  const myrbilde=foto==='bilder/morothon-i-myra.webp'
  const maal=myrbilde?'width="1889" height="1261"':'width="1536" height="2048"'
@@ -77,7 +78,7 @@ export function render(d,base,today=osloDate()){
   ${oppmote.startnummer?`<h3>Startnummer</h3><p class="beskjed">${esc(oppmote.startnummer)}</p>`:''}
   ${oppmote.garderober?`<h3>Garderober og dusj</h3><p class="beskjed">${esc(oppmote.garderober)}</p>`:''}
   <div class="linjer">${parkering?`<a href="#parkering">${ic('kart')} Parkering på Tangvall</a>`:''}${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
-  <div><div class="tidtopp"><h3 class="etikett">Starttider</h3>${plan?`<a href="${base}lopsplan/">${ic('tid')} Min løpsplan</a>`:''}</div><div class="tidliste">${d.starttider.map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div></div>
+  <div><div class="tidtopp"><h3 class="etikett">Starttider</h3>${plan?`<a href="${base}lopsplan/">${ic('tid')} Min løpsplan</a>`:''}</div><div class="tidliste">${lopsprogram(d).map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div></div>
  </section>${parkering}`
  const early=['snart','lopsdag'].includes(phase)
  const history=`<section class="historie" id="historikk"><div class="inn histGrid">

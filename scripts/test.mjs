@@ -450,3 +450,30 @@ test('Ugyldig påmeldingsperiode og overlappende priser stopper publisering',()=
  a.priser.push(a.priser[0]);a.arrangement.paameldingTil='2099-12-12'
  assert.equal(feil(a).length,2)
 })
+
+import {program,oppgraderProgram} from '../src/program.mjs'
+test('Program samler felles puljer, skiller ulike starter og sorterer andre aktiviteter',()=>{
+ const n={distanser:[
+  {id:'kort',navn:'Kortmoro',start:'9:00 eller 10.00',distanse:'11 km'},
+  {id:'lang',navn:'Langmoro',start:'09.00 eller 10.30',distanse:'21 km'},
+  {id:'barn',navn:'Barneløp',start:'Ca. 10.15',distanse:'400 m'}
+ ],starttider:[{tid:'08.30',tekst:'Åpning'}]}
+ const p=program(n)
+ assert.deepEqual(p.map(x=>x.tid),['08.30','09.00','10.00','Ca. 10.15','10.30'])
+ assert.match(p[1].tekst,/11 og 21 km/)
+ assert.match(p[2].tekst,/Kortmoro, 11 km/)
+ assert.match(p[4].tekst,/Langmoro, 21 km/)
+})
+test('Eldre utkast beholder egne poster. Endret juniorstart følger nettsiden og kalenderen',()=>{
+ const n=structuredClone(d)
+ n.starttider=[{tid:'10.05',tekst:'Juniormoro, 3,1 km'},{tid:'Ca. 10.15',tekst:'Barneløp ved stadion'},{tid:'12.00',tekst:'Premieutdeling'}]
+ oppgraderProgram(n)
+ assert.equal(n.starttider.length,1)
+ Object.assign(n.distanser.find(r=>r.id==='junior'),{start:'11:25',distanse:'4 km',navn:'Testjunior'})
+ const html=render(n,'/','2027-05-01')
+ assert(html.includes('<b>11.25</b><span>Testjunior, 4 km</span>'))
+ assert(!html.includes('Juniormoro, 3,1 km'))
+ const cal=kalender(n,'https://www.morothon.no/').replaceAll('\r\n ','')
+ assert(cal.includes('11.25 – Testjunior\\, 4 km'))
+ assert(cal.includes('12.00 – Premieutdeling'))
+})

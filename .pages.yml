@@ -225,7 +225,10 @@ content:
             label: Starttid
             type: string
             required: true
-            description: Oppdater også programmet dersom tidspunktet endres.
+            description: Programmet oppdateres automatisk. Skriv f.eks. 09.00 eller 10.00 for to starter, eller Ca. 10.15.
+            pattern:
+              regex: '^\s*(?:[Cc][Aa]\.?\s+)?(?:[01]?\d|2[0-3])[.:][0-5]\d(?:(?:\s+(?:eller|og)\s+|,\s*)(?:[01]?\d|2[0-3])[.:][0-5]\d)*\s*$'
+              message: Skriv et klokkeslett som 10.05, Ca. 10.15 eller 09.00 eller 10.00.
           - name: alder
             label: Aldersgruppe
             type: string
@@ -260,11 +263,11 @@ content:
             description: Tøm feltet for å skjule Park & Ride og kartet. Den felles beskjeden vises fortsatt.
 
       - name: starttider
-        label: Program og starttider
+        label: Andre programposter
+        description: Løpsstartene hentes fra Distanser. Legg bare inn andre aktiviteter her.
         type: object
-        required: true
         list:
-          min: 1
+          min: 0
           collapsible: { collapsed: true, summary: "{tid} · {tekst}" }
         fields:
           - name: tid

@@ -1,4 +1,5 @@
 import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
+import {program,oppgraderProgram} from './program.mjs'
 import {nyUtgave} from './utgave.mjs'
 const $=id=>document.getElementById(id);
 const {base,fields,source}=document.body.dataset;
@@ -12,7 +13,7 @@ const texts={
   lenker:['Lenker','Kontroller at påmeldingen og startlisten gjelder riktig år.'],
   distanser:['Distanser','Åpne en distanse for å justere tid, beskrivelse og lenke.'],
   oppmote:['Før start','Kontroller startnummer, garderober og parkering.'],
-  starttider:['Program','Legg startene i tidsrekkefølge. Husk å sjekke klokkeslettene under Distanser også.','start'],
+  starttider:['Program','Startene hentes automatisk fra Distanser. Legg til andre aktiviteter nedenfor.','programpost'],
   priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
   praktisk:['Praktisk informasjon','Hjelp løperne med det de lurer på før start.','spørsmål'],
   nyheter:['Nyheter','Her kan du legge inn aktuelle beskjeder fra arrangørene.','nyhet'],
@@ -33,8 +34,8 @@ try{
   lastDraft=localStorage.getItem(key);const previous=JSON.parse(lastDraft||'null');
   if(previous && typeof previous==='object')previous.oppmote??=clone(original.oppmote||{});
   if(previous && groups.every(g=>g.list?Array.isArray(previous[g.name]||[]):previous[g.name]&&typeof previous[g.name]==='object')){
-    data=previous;
-    grunnlag=JSON.parse(localStorage.getItem(baseKey)||'null')||null;
+    data=oppgraderProgram(previous);
+    grunnlag=oppgraderProgram(JSON.parse(localStorage.getItem(baseKey)||'null'))||null;
     $('saved').textContent='Lokalt utkast åpnet. Endringer lagres bare i denne nettleseren.';
   }
 }catch{$('saved').textContent='Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.'}
@@ -120,6 +121,22 @@ function choose(g,idx=-1,focus='',scroll=true){
   const rows=data[g.name],container=$('editor');
   $('section').textContent=texts[g.name][0];$('hint').textContent=texts[g.name][1];
   container.replaceChildren();
+  const schedule=$el('div','','programliste')
+  function refresh(){
+    if(g.name!=='starttider'&&g.name!=='distanser')return
+    schedule.replaceChildren($el('h3','Dagens program'))
+    for(const {tid,tekst} of program(data)){
+      const line=$el('div')
+      line.append($el('strong',tid),$el('span',tekst))
+      schedule.append(line)
+    }
+  }
+  if(g.name==='starttider'||g.name==='distanser'){
+    refresh()
+    if(g.name==='starttider'){
+      container.append(schedule,button('Endre distanser og starttider',()=>choose(groups.find(x=>x.name==='distanser')),'add'),$el('h3','Andre programposter'))
+    }
+  }
   function grid(row,i,update){
     const grid=$el('div','','grid');
     for(const f of getCols(g))grid.append(field(g,f,row,i,update));
@@ -127,17 +144,17 @@ function choose(g,idx=-1,focus='',scroll=true){
   }
   if(!g.list)container.append(grid(rows,0));
   else{
-    if(!rows.length)container.append($el('p','Ingen oppføringer ennå.','empty'));
+    if(!rows.length&&g.name!=='starttider')container.append($el('p','Ingen oppføringer ennå.','empty'));
     rows.forEach((row,i)=>{
       const details=$el('details'),summary=$el('summary');
       details.open=idx===i;
       const update=()=>{summary.textContent=g.list.collapsible.summary.replace(/\{(\w+)\}/g,(_,k)=>row[k]??'').trim()||(g.name==='galleri'?'Nytt bilde':'Ny '+texts[g.name][2])};
-      update();details.append(summary,grid(row,i,update));
+      update();details.append(summary,grid(row,i,()=>{update();refresh()}));
       const tools=$el('div','','tools');
       const move=to=>{rows.splice(to,0,...rows.splice(i,1));save();choose(g,to)};
       if(!g.list.max){
-        if(i>0)tools.append(button('Flytt opp',()=>move(i-1)));
-        if(i+1<rows.length)tools.append(button('Flytt ned',()=>move(i+1)));
+        if(g.name!=='starttider'&&i>0)tools.append(button('Flytt opp',()=>move(i-1)));
+        if(g.name!=='starttider'&&i+1<rows.length)tools.append(button('Flytt ned',()=>move(i+1)));
         if(rows.length>(g.list.min||0))tools.append(button('Fjern',()=>confirmChange('Fjerne oppføringen?',summary.textContent,'Fjern',()=>{rows.splice(i,1);save();choose(g)}),'remove'));
       }
       if(tools.children.length)details.append(tools);
@@ -148,6 +165,7 @@ function choose(g,idx=-1,focus='',scroll=true){
       save();choose(g,rows.length-1,g.fields[0].name);
     },'add'));
   }
+  if(g.name==='distanser')container.append(schedule)
   const dest=focus?$(g.name+'-'+Math.max(idx,0)+'-'+focus):idx>=0?container.querySelector('details[open] summary'):$('section');
   if(scroll&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});if(dest.getBoundingClientRect().top<105)window.scrollBy(0,dest.getBoundingClientRect().top-120)}
 }
@@ -217,7 +235,7 @@ status();choose(active,-1,'',false);
 
 const api=github(), review=$('review')
 let baseline={data:clone(original),sha:document.body.dataset.blob}
-let previousContent=JSON.parse(document.body.dataset.previous)
+let previousContent=oppgraderProgram(JSON.parse(document.body.dataset.previous))
 let refreshRequired=false
 let generation=0, pending, sending=false, watching=0
 const msg=(text,warn=false)=>{
@@ -440,7 +458,7 @@ $('send').onclick=async()=>{
   try{
     if(refreshRequired){
       const latest=await api.les('main',token)
-      const prev=undo?await api.forrige(latest,token):null
+      const prev=undo?oppgraderProgram(await api.forrige(latest,token)):null
       baseline=latest
       previousContent=prev
       original=clone(latest.data)

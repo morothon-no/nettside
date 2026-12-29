@@ -1,3 +1,4 @@
+import {program as lopsprogram} from './program.mjs'
 // Legg løpet inn som en heldag. Løperen velger selv startpulje.
 const ren=s=>String(s??'').replaceAll('\\','\\\\').replace(/[,;]/g,x=>'\\'+x).replace(/\r\n?|\n/g,'\\n')
 function brett(linje){
@@ -13,7 +14,7 @@ export function kalender(d,url,now=new Date()){
  const {navn,sted,dato,utgave}=d.arrangement
  const dag=new Date(dato+'T00:00:00Z')
  dag.setUTCDate(dag.getUTCDate()+1)
- const program=d.starttider.map(x=>x.tid+' – '+x.tekst).join('\n')
+ const program=lopsprogram(d).map(x=>x.tid+' – '+x.tekst).join('\n')
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sogne Morothon//Lopsdag//NB','CALSCALE:GREGORIAN','BEGIN:VEVENT',
   'UID:morothon-'+Number(utgave)+'@morothon.no','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
   'DTSTART;VALUE=DATE:'+dato.replaceAll('-',''),'DTEND;VALUE=DATE:'+dag.toISOString().slice(0,10).replaceAll('-',''),

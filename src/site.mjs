@@ -1,6 +1,7 @@
 import {aktivtKart,detaljkart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
 import {render} from './visning.mjs'
+import {oppgraderProgram} from './program.mjs'
 import {kalender} from './kalender.mjs'
 const base=import.meta.env.BASE_URL
 const root=document.getElementById('side')
@@ -10,7 +11,7 @@ const renderScreen=()=>{
  if(draft){
   try {
     const pending=JSON.parse(localStorage.getItem('morothon:utkast:v1')||'null')
-    if(pending){data=pending;notice='Forhåndsvisning av lokalt utkast'}
+    if(pending){data=oppgraderProgram(pending);notice='Forhåndsvisning av lokalt utkast'}
     else notice='Ingen lokal kladd. Viser nettsiden.'
   }catch{notice='Kunne ikke lese kladden. Viser nettsiden.'}
  }
