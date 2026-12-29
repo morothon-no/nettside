@@ -27,7 +27,7 @@ for(const p of d.priser){
   assert(p.fra<=p.til&&p.til<=d.arrangement.dato&&p.til>=d.arrangement.paameldingFra,'Kontroller datoer for '+p.navn)
   assert(!d.priser.some(q=>q!==p && p.alder===q.alder && q.fra<=p.til && q.til>=p.fra),'Prisperioder overlapper: '+p.navn)
 }
-for(const s of [d.forside.sporKort,d.forside.sporLang]){
+for(const s of [d.forside.sporKort,d.forside.sporLang,'kart/junior.gpx']){
  const gpx=readFileSync('public/'+safeMedia(s),'utf8')
  assert(gpx.includes('<trkpt ')&&!/<(?:\w+:)?(?:hr|cad|heartrate|email|author|time|extensions)\b/i.test(gpx),'Velg en renset GPX-fil uten treningsdata')
 }

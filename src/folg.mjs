@@ -1,4 +1,4 @@
-import {punkter,km,type,beskriv,hoyde,total,posisjon,iLoype} from './punkter.mjs'
+import {punkter,km,type,beskriv,hoyde,total,profilTak,posisjon,iLoype} from './punkter.mjs'
 import ruter from '../innhold/ruter.json' with {type:'json'}
 
 export function kobleProfil(figur,bytt){
@@ -7,6 +7,7 @@ export function kobleProfil(figur,bytt){
  const leser=finn('.kartstatus'), info=finn('.kartinfo'), liten=finn('.minigraf')
  const profiler=[...document.querySelectorAll('.rute .diagram[data-id]')]
  const punktknapper=[...figur.querySelectorAll('[data-punkt]'),...profiler.flatMap(g=>[...g.querySelectorAll('button')])]
+ const navnFor=r=>document.getElementById(r).querySelector('h2').textContent
  let id, meter, diagram, valgt, frame, sist, detalj, punktliste
  function vis(m,punkt){
   meter=Math.max(0,Math.min(m,total(id)))
@@ -16,7 +17,8 @@ export function kobleProfil(figur,bytt){
   const z=hoyde(id,meter)
   const [x,y]=posisjon(id,meter)
   const andel=meter/total(id)*100
-  const hvor=p?p.navn:!meter?'Start':!kmIgjen?'Mål':''
+  const vending=id==='junior'&&Math.abs(meter-ruter.junior.turnM)<20
+  const hvor=vending?'Vending':p?p.navn:!meter?'Start':!kmIgjen?'Mål':''
   if(p!==valgt){
    for(const el of punktknapper)el.classList.toggle('valgt',punkter[el.dataset.punkt]===p)
    valgt=p
@@ -24,7 +26,7 @@ export function kobleProfil(figur,bytt){
   prikk.setAttribute('transform','translate('+x+' '+y+')')
   prikk.style.visibility=p?'hidden':'visible'
   diagram.style.setProperty('--x',andel+'%')
-  diagram.style.setProperty('--y',(167-z/250*154)/170*100+'%')
+  diagram.style.setProperty('--y',(167-z/profilTak(id)*154)/170*100+'%')
   slider.value=String(Math.round(meter))
   slider.parentElement.style.setProperty('--x',andel+'%')
   const dist=km(meter)+' · '+Math.round(z)+' moh.'
@@ -41,8 +43,8 @@ export function kobleProfil(figur,bytt){
  function stopp(){
   if(frame)cancelAnimationFrame(frame)
   frame=0
-  spill.textContent='▶'
-  spill.setAttribute('aria-label','Spill av '+(id==='kort'?'Kortmoro':'Langmoro'))
+  spill.classList.remove('spiller')
+  spill.setAttribute('aria-label','Spill av '+navnFor(id||'kort'))
   spill.title=spill.getAttribute('aria-label')
  }
  function steg(tid){
@@ -62,7 +64,7 @@ export function kobleProfil(figur,bytt){
  spill.onclick=()=>{
   if(frame)return stopp()
   if(meter>=total(id))vis(0)
-  spill.textContent='Ⅱ'
+  spill.classList.add('spiller')
   spill.title='Pause'
   spill.setAttribute('aria-label','Pause')
   sist=performance.now()
@@ -77,10 +79,16 @@ export function kobleProfil(figur,bytt){
   stopp()
   vis(meter+diff)
  }
+ for(const el of figur.querySelectorAll('[data-meter]')){
+  el.onclick=()=>{stopp();vis(Number(el.dataset.meter))}
+  el.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}
+  }
+ }
  for(const el of punktknapper){
   el.onclick=()=>{
    const p=punkter[el.dataset.punkt]
-   if(!p[id])bytt('lang')
+   if(!p[id])bytt(p.kort?'kort':'lang')
    hopp(p)
   }
   if(el.tagName.toLowerCase()==='g'){
@@ -107,21 +115,21 @@ export function kobleProfil(figur,bytt){
  }
  function velg(ny){
   stopp()
-  if(!['kort','lang'].includes(ny)||ny===id)return
+  if(!['kort','lang','junior'].includes(ny)||ny===id)return
   id=ny
   punktliste=iLoype(id)
   diagram=profiler.find(g=>g.dataset.id===id)
   detalj=diagram.parentElement.querySelector('.profilstatus')
   slider.removeAttribute('aria-valuetext')
   slider.max=String(total(id))
-  const navn=id==='kort'?'Kortmoro':'Langmoro'
+  const navn=navnFor(id)
   figur.dataset.aktiv=id
   slider.setAttribute('aria-label','Følg '+navn+' i kartet')
   finn('.folger').textContent=navn
-  liten.setAttribute('points','0,100 '+ruter[id].profile.map(([k,z])=>(k*1000/total(id)*500).toFixed(1)+','+(99-z/2.5).toFixed(1)).join(' ')+' 500,100')
+  liten.setAttribute('points','0,100 '+ruter[id].profile.map(([k,z])=>(k*1000/total(id)*500).toFixed(1)+','+(99-z/profilTak(id)*100).toFixed(1)).join(' ')+' 500,100')
   for(const el of figur.querySelectorAll('.pin')){
    const p=punkter[el.dataset.punkt],r=p[id]?id:'lang'
-   const navn=beskriv(p,r)+' på '+(r==='kort'?'Kortmoro':'Langmoro')
+   const navn=beskriv(p,r)+' på '+navnFor(r)
    el.querySelector('title').textContent=navn
    el.setAttribute('aria-label',navn)
   }

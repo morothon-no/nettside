@@ -55,7 +55,12 @@ const renderScreen=()=>{
  const fil=document.querySelector('.lopverktoy a')
  if(draft&&fil)fil.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(kalender(data,url+'#lopsdagen'))
  const opp=document.querySelector('.tiltopp')
- window.onscroll=()=>{opp.hidden=window.scrollY<window.innerHeight*.85}
+ const kart=document.querySelector('#loypekart')
+ window.onscroll=()=>{
+   const r=kart?.getBoundingClientRect()
+   const overKart=r&&r.right>innerWidth-80&&r.bottom>innerHeight-85&&r.top<innerHeight
+   opp.hidden=window.scrollY<window.innerHeight*.85||overKart
+ }
  window.onscroll()
  const menu=document.querySelector('#meny'), toggle=document.querySelector('.menyknapp')
  const setMenu=open=>{
@@ -67,12 +72,11 @@ const renderScreen=()=>{
  document.onclick=e=>{if(!toggle.contains(e.target))setMenu(false)}
  document.onkeydown=e=>{if(e.key==='Escape'&&menu.classList.contains('vis')){setMenu(false);toggle.focus()}}
  const tabs=[...document.querySelectorAll('[data-valg]')], panels=[...document.querySelectorAll('.rute')]
- const kart=document.querySelector('#loypekart')
  const visKart=kart?aktivtKart(kart,id=>{
    // Behold plassen i kartet, men vis riktig pris, påmeldingslenke og høydeprofil.
    const y=kart.getBoundingClientRect().top
    choose(id)
-   if(location.hash==='#kort'||location.hash==='#lang')history.replaceState(null,'','#'+id)
+   if(['#kort','#lang','#junior'].includes(location.hash))history.replaceState(null,'','#'+id)
    window.scrollBy(0,kart.getBoundingClientRect().top-y)
  }):null
  function choose(id) {
@@ -80,9 +84,9 @@ const renderScreen=()=>{
   tabs.forEach(t=>{if(t.dataset.valg===id)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})
   panels.forEach(p=>p.hidden=p.id!==id)
   if(kart){
-    kart.hidden=!['kort','lang'].includes(id)
+    kart.hidden=!['kort','lang','junior'].includes(id)
     kart.parentElement.classList.toggle('medkart',!kart.hidden)
-    visKart('begge')
+    visKart(id==='junior'?'junior':'begge')
   }
  }
  function route(initial){
@@ -105,6 +109,12 @@ const renderScreen=()=>{
  }
  tabs.forEach(t=>t.onclick=()=>choose(t.dataset.valg))
  document.querySelectorAll('.verdi-kart').forEach(a=>a.onclick=()=>visKart('begge'))
+ document.querySelectorAll('.til-junior').forEach(a=>a.onclick=e=>{
+   e.preventDefault()
+   visKart('junior')
+   kart.scrollIntoView({behavior:'instant',block:'center'})
+   kart.querySelector('[data-vis=junior]').focus({preventScroll:true})
+ })
  window.onhashchange=()=>route(false)
  route(true)
  document.querySelectorAll('a.kartlenke').forEach(a=>a.addEventListener('click',e=>{

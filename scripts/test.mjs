@@ -68,13 +68,13 @@ test('En ny utgave kan vises uten påmelding eller startliste',()=>{
  assert(after.includes('Meld meg på'))
  assert.equal(after.split('href="'+a.lenker.paamelding+'"').length-1,4)
 })
-test('Begge løyper deler ett kart og kan velges hver for seg',()=>{
+test('Tre løyper deler ett kart og kan velges hver for seg',()=>{
  const a=structuredClone(d)
  a.forside.sporKort='kart/kort.gpx';a.forside.sporLang='kart/lang.gpx'
  const html=render(a,'/nettside/')
  assert.equal(html.match(/id="loypekart"/g)?.length,1)
  assert(html.includes('data-vis="begge" aria-pressed="true"'))
- for(const id of ['kort','lang']){
+ for(const id of ['kort','lang','junior']){
    assert(html.includes('data-vis="'+id+'"'))
    assert(html.includes('class="'+id+'linje"'))
    assert(html.includes('href="/nettside/kart/'+id+'.gpx"'))
@@ -545,4 +545,19 @@ test('Utkast kan byttes tilbake. Full lagring og konkurrerende faner bevarer kop
  assert.deepEqual(JSON.parse(map.get(k)),first.data)
  assert.deepEqual(JSON.parse(map.get(copy)),next)
  assert(!map.has(base))
+})
+test('Juniormoro har eget nærkart, vendepunkt og renset GPS-spor',()=>{
+ const r=ruter.junior,html=render(d,'/')
+ assert.equal(total('junior'),3075)
+ assert.equal(r.path.split(' ').length,r.meters.length)
+ assert(r.meters.every((m,i)=>!i||r.meters[i-1]<m))
+ assert.deepEqual(posisjon('junior',0),r.start)
+ assert.deepEqual(posisjon('junior',3075),r.end)
+ assert(posisjon('junior',r.turnM)[1]<568)
+ assert(r.profile.every(([k,z])=>Number.isFinite(hoyde('junior',k*1000))&&z<=r.maxM))
+ for(const m of [1000,r.turnM,2000])assert(html.includes('data-meter="'+m+'"'))
+ assert(!html.includes('lopsplan/?loype=junior'))
+ const gpx=readFileSync('public/kart/junior.gpx','utf8')
+ assert.equal(gpx.match(/<trkpt /g).length,759)
+ assert(!/<(time|metadata|extensions|author|email)\b/i.test(gpx))
 })

@@ -10,7 +10,8 @@ export const punkter=[
  {navn:'Lundeheia',type:'fjell',lang:17623,kort:8291,xy:{lang:[66.10,82.89],kort:[59.76,82.80]},tekst:[178,589,'end']}
 ]
 const spor={}
-for(const id of ['kort','lang']){
+export const profilTak=id=>id==='junior'?42:250
+for(const id of ['kort','lang','junior']){
  const r=ruter[id]
  // Avstand til hvert knekkpunkt før forenkling bevarer riktig tempo gjennom svingene.
  spor[id]=r.path.slice(1).split(' ').map((v,i)=>[r.meters[i],...v.split(',').map(Number)])

@@ -2,7 +2,7 @@ import {medFakta,vannTekst} from './fakta.mjs'
 import {program as lopsprogram} from './program.mjs'
 import {guider} from "./guide.mjs"
 import {planvalg} from './planvalg.mjs'
-import {profilpunkter} from './punkter.mjs'
+import {profilpunkter,profilTak} from './punkter.mjs'
 import {tegnKart} from './loypekart.mjs'
 import {visParkering} from './parkering.mjs'
 import {season,osloDate,dato,safeLink,safeMedia,currentPrice} from './season.mjs'
@@ -140,13 +140,13 @@ function panel(r,d,open,file,today,samkart,base,plan){
  const l=d.lenker, f=d.forside
  const name={kort:'Kort',lang:'Lang',junior:'Junior',barn:'Barn'}[r.id]
  const data=ruter[r.id]
- const map=f['kart'+name], track=f['spor'+name]
+ const map=f['kart'+name], track=r.id==='junior'?'kart/junior.gpx':f['spor'+name]
  const profile=safeMedia(track)==='kart/'+r.id+'.gpx'&&data?.profile?data:null
  const p=currentPrice(d,r.id,today)
  const pinmap=profile&&safeMedia(map)==='kart/'+data.mapWebp
- const maplink=map?`<a class="kartlenke" ${pinmap?'data-kart="'+r.id+'"':''} href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
+ const maplink=r.id==='junior'&&samkart&&map==='kart/junior.jpg'?`<a class="til-junior" href="#loypekart">${ic('kart')} Vis juniorkart</a>`:map?`<a class="kartlenke" ${pinmap?'data-kart="'+r.id+'"':''} href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
  const short=profile?.km
- const pts=profile?.profile.map(([x,y])=>[+(x/short*500).toFixed(1),+(167-y/250*154).toFixed(1)].join(',')).join(' ')
+ const pts=profile?.profile.map(([x,y])=>[+(x/short*500).toFixed(1),+(167-y/profilTak(r.id)*154).toFixed(1)].join(',')).join(' ')
  const graph=profile?`<div class="graf"><div class="graflabel"><b>Høydeprofil</b><span>${ic('topp')} Topp ${profile.maxM} moh. · ca. ${profile.climbM} m opp</span></div>
  <div class="diagram" ${samkart?'data-id="'+r.id+'"':''}>
  <svg role="img" aria-label="Høydeprofil for ${esc(r.navn)}, høyeste punkt ${profile.maxM} meter over havet" viewBox="0 0 500 170" preserveAspectRatio="none">
@@ -161,6 +161,6 @@ function panel(r,d,open,file,today,samkart,base,plan){
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>
  <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(vannTekst(r.drikkestasjoner))}</span>`:''}</div>
  <div class="knapper">${open&&(r.paamelding||r.id!=='barn')?`<a class="knapp mork" href="${url(r.paamelding||l.paamelding)}">${r.paamelding?'Meld meg på '+esc(r.distanse):'Påmelding hos EQ Timing'}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
- ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><div class="loypevalg">${plan&&profile?`<a class="knapp planlenke" href="${base}lopsplan/?loype=${r.id}">${ic('tid')} Min løpsplan</a>`:''}${samkart&&profile?'<a class="bytt verdi-kart" href="#loypekart">Se begge i kartet</a>':''}<a class="bytt" href="#loyper">Velg en annen distanse</a></div></div>
+ ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><div class="loypevalg">${plan?.[r.id]&&profile?`<a class="knapp planlenke" href="${base}lopsplan/?loype=${r.id}">${ic('tid')} Min løpsplan</a>`:''}${samkart&&profile?'<a class="bytt verdi-kart" href="#loypekart">Se alle tre i kartet</a>':''}<a class="bytt" href="#loyper">Velg en annen distanse</a></div></div>
  <div>${graph}<div class="linjer">${["kort","lang"].includes(r.id)?`<a href="${base}${r.id}moro/">Om ${esc(r.navn)}</a>`:""}${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst&&!samkart?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`
 }

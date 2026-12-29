@@ -393,3 +393,31 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 @media(max-width:580px){.merom>div{grid-template-columns:1fr}}
 
 .om-statistikk{max-width:28rem}.om-statistikk summary{cursor:pointer}.om-statistikk p{line-height:1.55}
+
+/* Juniormoro */
+.kartmeny [data-vis=junior] i,.samkart[data-aktiv=junior] .avspiller{--farge:#ff9aca}
+.kartmeny [data-vis=junior] i{background:var(--farge)}
+.medkart #junior .graf polygon{fill:#ffe1ef}
+.medkart #junior .graf polyline{stroke:#a22d69}
+.samkart:not([data-spor=junior]) .juniordetaljer,
+.samkart[data-spor=junior] :is(.langlinje,.kortlinje,.kortkant,.pin,.voksenkart,.forklaring),
+.samkart:is([data-spor=kort],[data-spor=lang]) :is(.juniorlinje,.juniorkant){display:none}
+.samkart[data-spor=junior] .juniorlinje{stroke-width:2.2}
+.samkart[data-spor=junior] .juniorkant{stroke-width:3.1}
+.samkart[data-spor=junior] .markor{transform:scale(.2)}
+.juniorpunkt{cursor:pointer}
+.juniorpunkt:is(:hover,:focus-visible) rect:last-of-type{fill:#842456;stroke:#fff}
+.kartflate{container-type:inline-size}
+@container (max-width:485px){
+ .kartmeny,.kartmeny [role=group]{gap:.12rem}
+ .kartmeny{padding:.55rem .45rem .2rem}
+ .kartmeny button{padding:.3rem .4rem;gap:.3rem;font-size:.94rem}
+ .kartmeny i{width:1rem}
+}
+@container (max-width:365px){
+ .kartmeny button{padding:.22rem;gap:.2rem;font-size:.85rem}
+ .kartmeny i{width:.65rem}
+ .kartmeny .stor{width:35px}
+}
+.spill::before{content:"";width:0;height:0;border-block:8px solid transparent;border-left:13px solid currentColor;margin-left:3px}
+.spill.spiller::before{border-block:0;border-inline:4px solid currentColor;width:13px;height:16px;box-sizing:border-box;margin:0}
