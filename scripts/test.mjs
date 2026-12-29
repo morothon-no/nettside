@@ -380,7 +380,7 @@ test('Besøksstatistikk gjelder bare publiserte sider og respekterer personvernv
 
 import {github,valgListe,velg,endringer,kontroller} from '../src/publisering.mjs'
 const versjon='a'.repeat(40), eldre='b'.repeat(40)
-const simulert='github_pat_test'
+const simulert='test-okt'
 test('Eldre kladd kan publisere én aldersgrense uten å bytte ut sponsorene',()=>{
  const kladd=structuredClone(data)
  kladd.distanser[0].alder='Fra 13 år'
@@ -394,40 +394,48 @@ test('Eldre kladd kan publisere én aldersgrense uten å bytte ut sponsorene',()
  assert.equal(endringer(data,resultat).length,1)
  assert.deepEqual(velg(data,valg),kladd)
 })
-test('Publisering låser riktig fil og utgave og bevarer norsk tekst',async()=>{
- const klient=github(async (url,opts)=>{
-   assert.equal(url,'https://api.github.com/repos/morothon-no/nettside/contents/innhold/lop.json')
-   assert.equal(opts.method,'PUT')
-   assert.equal(opts.redirect,'error')
-   assert.equal(opts.credentials,'omit')
-   assert.equal(opts.headers.Authorization,'Bearer '+simulert)
-   const body=JSON.parse(opts.body)
-   assert.equal(body.sha,versjon)
-   assert.equal(body.branch,'main')
-   assert.deepEqual(JSON.parse(Buffer.from(body.content,'base64').toString()),data)
-   return Response.json({commit:{sha:eldre},content:{sha:versjon}})
+import {startLogin,sjekkSvar,worker} from '../src/publisering.mjs'
+test('GitHub-innlogging knyttes til rett fane og må være fersk',async()=>{
+ const {request,url}=await startLogin('test','undo')
+ const dest=new URL(url)
+ assert.equal(dest.origin,'https://github.com')
+ assert.equal(dest.searchParams.get('redirect_uri'),'https://www.morothon.no/admin/')
+ assert.equal(dest.searchParams.get('code_challenge_method'),'S256')
+ assert(!url.includes(request.verifier))
+ const params=new URLSearchParams({code:'test',state:request.state})
+ assert.equal(sjekkSvar(params,request).verifier,request.verifier)
+ assert.throws(()=>sjekkSvar(params,{...request,expires:0}))
+ assert.throws(()=>sjekkSvar(params,{...request,state:'feil'}))
+ params.set('error','access_denied')
+ assert.throws(()=>sjekkSvar(params,request))
+})
+test('Publisering via Worker krever økt og sender riktig versjon',async()=>{
+ const klient=github(async(url,opts)=>{
+  assert.equal(url,worker+'/publish')
+  assert.equal(opts.method,'POST')
+  assert.equal(opts.redirect,'error')
+  assert.equal(opts.credentials,'omit')
+  assert.deepEqual(JSON.parse(opts.body),{version:versjon,data,ticket:simulert,undo:false})
+  return Response.json({revision:eldre,blob:versjon})
  })
  assert.deepEqual(await klient.publiser(data,versjon,simulert),{revision:eldre,blob:versjon})
-})
-test('Feil nøkkel og versjon stoppes før skriving',async()=>{
- const k=github(()=>assert.fail())
- await assert.rejects(k.publiser(data,versjon,''),/avgrenset/)
- await assert.rejects(k.publiser(data,'main',simulert),/avgrenset/)
+ await assert.rejects(klient.publiser(data,versjon,''),/innlogging/)
+ await assert.rejects(klient.publiser(data,'main',simulert),/versjon/)
 })
 test('Ingen automatisk overskriving ved avslag, konflikt eller tidsavbrudd',async()=>{
  for(const status of [401,403,409,422,500,0]){
   let n=0
   const k=github(()=>{n++;if(!status)throw Error();return new Response('',{status})})
-  await assert.rejects(k.publiser(data,versjon,simulert),/GitHub|ugyldig/)
+  await assert.rejects(k.publiser(data,versjon,simulert))
   assert.equal(n,1)
  }
 })
 test('Angre henter innhold fra forelder til siste filendring og sjekker versjonen',async()=>{
  const k=github(async (path,o)=>{
    assert.equal(o.headers.Authorization,undefined)
-   if(path.includes('commits?'))return Response.json([{sha:versjon,parents:[{sha:eldre}]}])
-   const a=path.endsWith(eldre)
-   return Response.json({sha:a?eldre:versjon,encoding:'base64',content:Buffer.from(JSON.stringify(a?d:data)).toString('base64')})
+   if(path.endsWith('/history'))return Response.json({latest:versjon,previous:eldre})
+   const a=JSON.parse(o.body).ref===eldre
+   return Response.json({sha:a?eldre:versjon,data:a?d:data})
  })
  assert.deepEqual(await k.forrige({sha:versjon}),d)
  await assert.rejects(k.forrige({sha:eldre}),/endret/)

@@ -4,7 +4,7 @@ const callback=origin+'/admin/'
 const repo='morothon-no/nettside'
 const file='/repos/'+repo+'/contents/innhold/lop.json'
 const utf=new TextEncoder()
-const decode=b=>new TextDecoder('utf-8',{fatal:true}).decode(b)
+const decode=b=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(b)
 function b64(bytes){
   let text=''
   for(const byte of bytes)text+=String.fromCharCode(byte)

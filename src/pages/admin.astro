@@ -27,9 +27,10 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
 <html lang="nb">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://morothon-publisering.damofra75.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <title>Rediger nettsiden · Søgne Morothon</title>
 </head>
 <body data-blob={version} data-previous={JSON.stringify(previous)} data-media={JSON.stringify(media)} data-versjon={process.env.GITHUB_SHA || "lokal"} data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
@@ -50,6 +51,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
     <div>
       <span class="eyebrow">Nettsideredaktør</span>
       <h1 id="title">Morothon</h1>
+      <div class="account"><button class="dark" id="login">Logg inn med GitHub</button><small id="who" role="status">Du kan lage utkast uten å logge inn.</small></div>
       <p id="saved" role="status">Endringene lagres i denne nettleseren. Ingen andre ser dem.</p>
       <p class="publish"><a href="https://dash.cloudflare.com/7abd3bf4d65ed1b4395258ef99938ee5/web-analytics/overview?siteTag~in=82d26e195b3f4f378770a7b2ea80d1f6&amp;excludeBots=Yes" target="_blank" rel="noopener noreferrer">Besøksstatistikk ↗</a> Krever innlogging hos Cloudflare.</p>
       <p class="publish"><a href={base+"admin/omtale/"}>Løpskalendere, bilder og søk ↗</a></p>
@@ -123,18 +125,6 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <button class="dark" id="reconcile" hidden>Se gjennom valgte endringer</button>
   <section id="authorize" hidden>
     <p>Forrige versjon lagres automatisk i GitHub. Du kan angre fra admin.</p>
-    <details>
-      <summary>Første gang? Opprett publiseringsnøkkel</summary>
-      <ol>
-        <li><a href="https://github.com/settings/personal-access-tokens/new?name=Morothon+publisering&amp;target_name=morothon-no&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Åpne GitHub ↗</a> og logg inn med din egen konto.</li>
-        <li>Under «Resource owner» velger du morothon-no. Velg «Only select repositories» og kun <strong>nettside</strong>.</li>
-        <li>Kontroller «Contents · Read and write». La andre rettigheter stå uendret. Velg «Generate token».</li>
-        <li>Ta vare på nøkkelen i en passordbehandler. Den gir skrivetilgang til prosjektet. Ikke del den, heller ikke i chat.</li>
-      </ol>
-    </details>
-    <label for="access">Personlig GitHub-nøkkel</label>
-    <input id="access" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" />
-    <small>Nøkkelen sendes bare til GitHub. Admin lagrer den ikke.</small>
     <p id="failure" class="warn" role="alert"></p>
     <button class="dark" id="send">Bekreft publisering</button>
   </section>

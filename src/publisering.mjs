@@ -1,7 +1,5 @@
 import {safeLink,safeMedia} from './season.mjs'
 
-const repo='https://api.github.com/repos/morothon-no/nettside'
-const file='/contents/innhold/lop.json'
 const sha=/^[a-f0-9]{40}$/
 export const lik=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 
@@ -43,54 +41,54 @@ export function kontroller(d,grupper,feltfeil){
   return feil
 }
 
-function encode(data){
-  const bytes=new TextEncoder().encode(JSON.stringify(data,null,2)+'\n')
-  let str=''
-  for(const byte of bytes)str+=String.fromCharCode(byte)
-  return btoa(str)
-}
+export const worker='https://morothon-publisering.damofra75.workers.dev'
 export function github(send=fetch){
-  async function api(path,key,body){
-    const headers={Accept:'application/vnd.github+json'}
-    if(key)headers.Authorization='Bearer '+key
-    const init={headers,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)}
-    if(body){
-      headers['Content-Type']='application/json'
-      init.method='PUT'
-      init.body=JSON.stringify(body)
-    }
+  async function api(path,data={}){
+    const init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',
+      cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)}
     let r
-    try{r=await send(repo+path,init)}
-    catch{throw Error(body?'Mangler svar fra GitHub. Kontroller status før du prøver igjen.':'Fikk ikke kontakt med GitHub. Prøv igjen.')}
+    try{r=await send(worker+'/'+path,init)}
+    catch{throw Error(path==='publish'?'Mangler svar. Kontroller publiseringen før du prøver igjen.':'Fikk ikke kontakt med innloggingstjenesten. Prøv igjen.')}
     if(!r.ok){
-      if(r.status===401)throw Error('Nøkkelen er ugyldig eller utløpt. Bruk en ny nøkkel.')
-      if([403,404].includes(r.status))throw Error('GitHub avviste forespørselen. Sjekk tilgang til nettside og Contents, eller prøv igjen senere.')
-      if([409,422].includes(r.status))throw Object.assign(Error('GitHub avviste endringen. Bruk nøkkelen til å hente nyeste versjon før du fortsetter.'),{conflict:true})
-      throw Error('GitHub svarte med feil '+r.status+'. Kontroller status før du prøver igjen.')
+      const messages={401:'Innloggingen er utløpt. Logg inn på nytt.',403:'GitHub-kontoen mangler tilgang til å publisere på Morothon.',404:'Sjekk tilgangen til nettside på GitHub.',409:'En annen versjon ligger på GitHub. Hent nyeste versjon før du fortsetter.',422:'GitHub avviste endringen. Hent nyeste versjon og sjekk innholdet.',429:'For mange forespørsler. Prøv igjen senere.',503:'Innloggingen er ikke konfigurert ennå.'}
+      throw Object.assign(Error(messages[r.status]||'Tjenesten svarte med feil '+r.status+'. Kontroller status før du prøver igjen.'),{conflict:[409,422].includes(r.status),status:r.status})
     }
     return r.json()
   }
-  async function les(ref='main',key){
+  async function les(ref='main',ticket){
     if(ref!=='main'&&!sha.test(ref))throw Error('Ukjent versjon.')
-    const r=await api(file+'?ref='+ref,key)
-    if(!sha.test(r.sha)||r.encoding!=='base64')throw Error('Ufullstendig svar fra GitHub.')
-    return {sha:r.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content),c=>c.charCodeAt(0))))}
+    const r=await api('read',{ref,ticket})
+    if(!sha.test(r.sha)||!r.data?.arrangement)throw Error('Ufullstendig svar fra GitHub.')
+    return r
   }
-  async function forrige(current,key){
-    const commits=await api('/commits?path=innhold%2Flop.json&sha=main&per_page=2',key)
-    const parent=commits[0]?.parents?.[0]?.sha
-    if(!parent)throw Error('Ingen tidligere versjon funnet.')
-    const latest=await les(commits[0].sha,key)
-    if(latest.sha!==current.sha)throw Error('Innholdet ble nettopp endret. Prøv igjen.')
-    return (await les(parent,key)).data
+  async function forrige(current,ticket){
+    const {previous,latest}=await api('history',{ticket})
+    if(!previous)throw Error('Ingen tidligere versjon funnet.')
+    if((await les(latest,ticket)).sha!==current.sha)throw Error('Innholdet ble nettopp endret. Prøv igjen.')
+    return (await les(previous,ticket)).data
   }
-  async function publiser(data,version,key,undo=false){
-    if(!sha.test(version)||!/^github_pat_[A-Za-z0-9_]+$/.test(key))throw Error('Bruk en avgrenset GitHub-nøkkel (fine-grained).')
-    const result=await api(file,key,{branch:'main',sha:version,content:encode(data),message:undo?'Gjenopprett forrige løpsinnhold fra admin':'Oppdater løpsinnhold fra admin'})
-    if(!sha.test(result.commit?.sha)||!sha.test(result.content?.sha))throw Error('Kontroller publiseringen i GitHub.')
-    return {revision:result.commit.sha,blob:result.content.sha}
+  async function publiser(data,version,ticket,undo=false){
+    if(!sha.test(version)||!ticket)throw Error('Kontroller innlogging og versjon.')
+    const result=await api('publish',{data,version,ticket,undo})
+    if(!sha.test(result.revision)||!sha.test(result.blob))throw Error('Kontroller publiseringen i GitHub.')
+    return result
   }
-  return {les,forrige,publiser}
+  return {les,forrige,publiser,api}
+}
+function tilfeldig(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
+}
+export async function startLogin(id,action){
+  const state=tilfeldig(),verifier=tilfeldig()
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+  const code_challenge=btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+  const params=new URLSearchParams({client_id:id,redirect_uri:'https://www.morothon.no/admin/',state,code_challenge,code_challenge_method:'S256'})
+  return {url:'https://github.com/login/oauth/authorize?'+params,request:{state,verifier,action,expires:Date.now()+600000}}
+}
+export function sjekkSvar(params,request){
+  if(!request||request.expires<=Date.now()||!request.state||params.get('state')!==request.state)throw Error('Utdatert innlogging. Prøv igjen i samme fane.')
+  if(params.has('error')||!params.get('code'))throw Error('Innloggingen ble avbrutt. Utkastet er beholdt.')
+  return {code:params.get('code'),verifier:request.verifier}
 }
 
 // Ikke del opp endringer som flytter eller fjerner rader.
