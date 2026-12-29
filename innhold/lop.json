@@ -41,7 +41,7 @@
       "distanse": "10 km",
       "beskrivelse": "En kortere tur gjennom Søgneskogene med rikelig med motbakker. Du velger selv om du vil ha tidtaking.",
       "start": "09.00 eller 10.00",
-      "alder": "",
+      "alder": "Fra 13 år",
       "drikkestasjoner": "2",
       "paamelding": "https://signup.eqtiming.com/kortmoro-10-km-2027/i932267?Event=Sogne_Morothon"
     },
@@ -51,14 +51,14 @@
       "distanse": "20 km",
       "beskrivelse": "Den lengste turen gjennom Søgneskogene. Ta deg tid i motbakkene, eller se hvor fort du kommer tilbake til stadion.",
       "start": "09.00 eller 10.00",
-      "alder": "",
+      "alder": "Fra 15 år",
       "drikkestasjoner": "3",
       "paamelding": "https://signup.eqtiming.com/langmoro-20-km-2027/i932268?Event=Sogne_Morothon"
     },
     {
       "id": "junior",
       "navn": "Juniormoro",
-      "distanse": "3,1 km",
+      "distanse": "3 km",
       "beskrivelse": "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «3 km – Ungdom».",
       "start": "10.05",
       "alder": "10–17 år",
