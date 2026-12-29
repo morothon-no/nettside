@@ -72,7 +72,7 @@ content:
           - name: paamelding
             label: Påmeldingsside hos EQ Timing
             type: string
-            description: La stå tomt til årets påmelding er klar. Oppdater også lenkene under hver distanse.
+            description: Felles for Kortmoro, Langmoro og Juniormoro. La stå tomt til påmeldingen er klar.
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
           - name: startliste
             label: Årets startliste
@@ -235,7 +235,7 @@ content:
           - name: paamelding
             label: Direkte lenke til påmelding
             type: string
-            description: La feltet stå tomt ved påmelding på stedet.
+            description: Valgfritt. Tomt felt bruker felleslenken. Barneløpet har påmelding på stedet.
             pattern: { regex: '^(https://[^\s]+)?$', message: Skriv hele nettadressen med https:// først. }
 
       - name: oppmote

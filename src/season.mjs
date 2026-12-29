@@ -11,7 +11,7 @@ export function season(d, today=osloDate()){
   const manual=d.forside.fase
   const days=(Date.parse(race)-Date.parse(today))/86400000
   const phase=manual && manual!=='auto' ? manual : days<0 ? 'etter' : days===0 ? 'lopsdag' :
-    today<start ? 'for' : days<=7||today>end ? 'snart' : 'apen'
+    today<start ? 'for' : days<=7||today>end ? 'snart' : !d.lenker.paamelding ? 'for' : 'apen'
   const open=Boolean(d.lenker.paamelding && today>=start && today<=end && days>=0 && !['for','etter'].includes(phase))
   const main={
     for:['Utforsk løypene','#loyper'],apen:open?['Velg distanse','#loyper']:['Se programmet','#lopsdagen'],

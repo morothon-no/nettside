@@ -64,6 +64,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
       <p class="publish"><a href={cms} target="_blank" rel="noopener noreferrer">Bilder og filer i Pages CMS ↗</a></p>
       <div class="actions extras">
         <button class="quiet" id="undo">Angre siste publisering</button>
+        <button class="quiet" id="restoreEdition" hidden>Hent forrige utkast</button>
         <button class="quiet" id="share">Ta med utkast</button>
       </div>
       <p id="progress" role="status" hidden></p>
@@ -97,10 +98,33 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <form id="newform">
     <span class="eyebrow">Kopier årets oppsett</span>
     <h2 id="newtitle">Ny utgave</h2>
-    <p>Din lokale kladd erstattes med en kopi for neste løp. Datoer flyttes i takt med løpsdatoen. Vi fjerner påmeldingslenker, startliste, nyheter og beskjeder fra forrige utgave.</p>
+    <p>Vi lagrer én kopi av forrige utkast i denne nettleseren. Ingenting publiseres før du velger det selv.</p>
     <label>Ny løpsdato<input required type="date" id="raceDate" /></label>
-    <p>Kontroller priser, datoer, løypekart og program før du legger til nye lenker.</p>
-    <div class="actions"><button type="button" data-close>Avbryt</button><button class="dark">Opprett utkast</button></div>
+    <div id="yearFields" hidden>
+      <div class="yearSummary">
+        <strong id="yearName"></strong>
+        <div id="yearDates"></div>
+        <small>Priser inkludert lisens</small><div id="yearPrices"></div>
+      </div>
+      <h3>EQ Timing</h3>
+      <small>Begge lenkene kan legges inn senere under Lenker. Påmeldingen åpner automatisk når datoen er nådd og felleslenken er på plass.</small>
+      <div class="grid">
+        <label>Felles påmeldingslenke<input type="url" placeholder="https://" id="yearRegistration" /></label>
+        <label>Startliste<input type="url" placeholder="https://" id="yearList" /></label>
+      </div>
+      <details><summary>Juster datoer og priser</summary>
+        <div class="grid">
+          <label>Påmelding fra<input type="date" id="yearFrom" /></label>
+          <label>Påmelding til<input type="date" id="yearUntil" /></label>
+        </div>
+        <div id="periods"></div>
+      </details>
+      <h3>Dette følger med</h3>
+      <div id="carry"></div>
+      <small>Du kan redigere alt i utkastet. Gamle påmeldingslenker, startliste, nyheter og toppbeskjed fjernes. Kontroller avtaler og fritekst før publisering.</small>
+    </div>
+    <p id="yearError" class="err" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Avbryt</button><button id="yearCreate" class="dark" disabled>Bekreft og opprett utkast</button></div>
   </form>
 </dialog>
 <dialog id="export" aria-labelledby="exporttitle">

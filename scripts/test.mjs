@@ -314,7 +314,7 @@ test('Årsskifte bevarer kampanjemåneden og flytter siste prisuke med løpet',(
  assert.deepEqual(n.priser.map(p=>[p.fra,p.til]),[['2027-11-14','2027-11-30'],['2027-12-01','2028-11-05'],['2028-11-06','2028-11-11']])
  assert(!n.lenker.paamelding&&!n.lenker.startliste&&n.distanser.every(r=>!r.paamelding))
  assert.deepEqual(n.sponsorer,kilde.sponsorer)
- assert.equal(n.forside.fase,'for')
+ assert.equal(n.forside.fase,'auto')
  assert.equal(n.nyheter.length,0)
  n.lenker.paamelding='https://example.org/register'
  n.lenker.startliste='https://example.org/list'
@@ -502,4 +502,47 @@ test('FAQ deler tider, distanser, sted og drikkestasjoner uten å endre redaktø
 test('Egne formuleringer og lenker i gamle utkast beholdes',()=>{
  const n={praktisk:[{svar:'Min egen tekst'}],lenker:{facebook:'https://example.org/ny'},kontakt:[{url:'https://example.org/annen'}]}
  assert.deepEqual(oppgraderFakta(structuredClone(n)),n)
+})
+
+import {byttUtkast} from '../src/utgave.mjs'
+test('2028 og 2029 følger dagen etter forrige løp og mandag i løpsuken',()=>{
+ const kilde=structuredClone(d)
+ kilde.forside.fase='etter'
+ kilde.priser.unshift({alder:'Fra 18 år',fra:'2026-11-14',til:'2026-11-30',pris:200,lisens:30})
+ kilde.priser.push({alder:'10–17 år',fra:'2026-11-14',til:'2027-11-13',pris:100,lisens:30})
+ const a=nyUtgave(kilde,'2028-11-11')
+ const b=nyUtgave(a,'2029-11-10',{paamelding:'https://example.org/felles',startliste:'https://example.org/liste'})
+ assert.equal(b.arrangement.paameldingFra,'2028-11-12')
+ assert.deepEqual(b.priser.map(p=>[p.fra,p.til]),[['2028-11-12','2028-11-30'],['2028-12-01','2029-11-04'],['2029-11-05','2029-11-10'],['2028-11-12','2029-11-10']])
+ assert.equal(nyUtgave(a,'2029-11-11').priser[2].fra,'2029-11-05')
+ assert.equal(nyUtgave(a,'2029-11-12').priser[2].fra,'2029-11-12')
+ assert.equal(season(a,'2028-02-01').phase,'for')
+ assert(!season(b,'2028-11-11').open)
+ assert(season(b,'2028-11-12').open)
+ assert.equal(season(b,'2029-11-11').phase,'etter')
+ const html=render(b,'/','2028-11-12')
+ assert.equal(html.split('href="https://example.org/felles"').length-1,4)
+ assert(html.includes('https://example.org/liste'))
+ assert.throws(()=>nyUtgave(a,'2029-02-29'))
+ assert.throws(()=>nyUtgave(a,'2028-12-15'))
+ assert.throws(()=>nyUtgave(a,'2029-11-11',{paamelding:'javascript:test'}))
+})
+test('Utkast kan byttes tilbake. Full lagring og konkurrerende faner bevarer kopiene',()=>{
+ const map=new Map(),k='utkast',base=k+':grunnlag',copy=k+':utgavekopi'
+ let fail=''
+ const store={getItem:x=>map.get(x)??null,removeItem:x=>map.delete(x),setItem(x,v){if(x===fail)throw Error('fullt');map.set(x,v)}}
+ const first={data:{sted:'Søgne'},grunnlag:null},next={data:{sted:'Neste'},grunnlag:{x:1}}
+ const sent=byttUtkast(store,k,null,first,next)
+ assert.deepEqual(JSON.parse(map.get(copy)),first)
+ const before=new Map(map)
+ assert.throws(()=>byttUtkast(store,k,'utdatert',next,first))
+ for(fail of [copy,k]){
+  assert.throws(()=>byttUtkast(store,k,sent,next,first))
+  assert.deepEqual(map,before)
+ }
+ fail=''
+ byttUtkast(store,k,sent,next,first)
+ assert.deepEqual(JSON.parse(map.get(k)),first.data)
+ assert.deepEqual(JSON.parse(map.get(copy)),next)
+ assert(!map.has(base))
 })

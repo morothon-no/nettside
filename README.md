@@ -15,10 +15,10 @@ Dette prosjektet publiserer løpssiden på www.morothon.no. Påmeldingen hos EQ 
 
 ## Neste utgave
 
-1. Velg «Ny utgave» i kladderedigeringen og angi dato. Kontroller utgavenummer, kalender, tider og priser. Du kan publisere datoen for neste år med tomme påmeldingslenker. Når påmeldingen er klar, legg til EQ-lenkene for arrangementet, startlisten og hver distanse. Gå tilbake til «Automatisk etter dato» under «Forside og løypefiler».
+1. Velg «Ny utgave» og dato. Legg inn felles påmeldingslenke og startliste hvis de er klare. De kan også legges inn senere under «Lenker». Direktelenker for Kortmoro, Langmoro og Juniormoro er valgfrie. Sjekk oversikten og trykk «Bekreft og opprett utkast». Dette lagrer bare lokalt.
 2. Bekreft drikkestasjoner, aldersgrenser og løyper. Svar med felt i klammer følger automatisk Årets løp og Distanser. Kontroller øvrig fritekst, tidtakingsregler og de offisielle klassenavnene hos EQ Timing. Bruk nye filnavn når du skifter løypefiler. Oppdater høydegrunnlag i innhold/ruter.json ved ny trasé. Profilene, felleskartet og løpsplanen er knyttet til de kontrollerte spornavnene. Kartet viser begge distansene fra start. Det kan forstørres og filtreres på distanse. Direkte lenke ligger på /#loypekart.
 3. Legg til bilder og eventuelle nye logoer under Medier i Pages CMS. Bruk kun godkjente filer. Velg hovedbilde i «Forside og løypefiler» og fyll inn bildets beskrivelse og navn på fotograf. Uten hovedbilde vises arrangørens egen løpergrafikk. Løpslogo, bakgrunn, kart og merker kommer fra Morothons egne sider. Puls, stegfrekvens og tidsstempler er fjernet fra GPX.
-4. Velg «Automatisk etter dato» og kontroller mobil og PC. Før åpning vises løypene. Siste uke kommer programmet først, og etter løpsdagen vises historikken først. Datoene følger norsk tid. Endelig påmeldingsstatus avgjøres av EQ Timing.
+4. Kontroller mobil og PC. «Automatisk etter dato» velges av veiviseren. Før åpning vises løypene. Siste uke kommer programmet først, og etter løpsdagen vises historikken først. Datoene følger norsk tid. Endelig påmeldingsstatus avgjøres av EQ Timing.
 5. Les gjennom alle tekster og test lenkene etter publisering. Unngå å gjennomføre en reell bestilling ved testing.
 
 ## Utvikling
@@ -65,7 +65,11 @@ Logoene er lagret lokalt fra [Repstad Eiendom](https://www.repstad-eiendom.no/),
 
 ## Ny utgave
 
-«Ny utgave» lager et lokalt utkast. Påmeldingslenker og startliste tømmes. Tidlige prisperioder beholder kalenderdatoen så langt mulig. De siste fire ukene følger løpsdagen. Sjekk alle perioder og eventuelle årstall i fritekst før publisering. Bekreft sponsoravtalene og prøv ny kalender og løpsplan i utkastet. Kalenderen er en heldagshendelse med tidene fra programmet. En nedlastet fil oppdateres ikke automatisk. Delingsknappen deler alltid nettsidens adresse uten utkastet.
+Veiviseren setter påmeldingsstart til dagen etter forrige løpsdato og siste dag til løpsdagen. For standardoppsettet varer tidligpris ut november. Ordinær pris begynner 1. desember og varer ut søndagen før løpsuken. Siste periode begynner mandagen i løpsuken. Se «Juster datoer og priser» for endringer. Datoene beregnes når ny løpsdato velges. Endrer du den igjen i veiviseren, beregnes forslagene på nytt.
+
+«Hent utkast fra …» bytter mellom gjeldende og forrige lokale utkast i samme nettleser. Det er én kopi. Neste årsbytte erstatter den. Bruk «Ta med utkast» før du tømmer nettleserdata eller vil beholde flere kopier. «Angre siste publisering» gjelder derimot det publiserte innholdet.
+
+Sjekk alle perioder og eventuelle årstall i fritekst før publisering. Bekreft sponsoravtalene og prøv ny kalender og løpsplan i utkastet. Kalenderen er en heldagshendelse med tidene fra programmet. En nedlastet fil oppdateres ikke automatisk. Delingsknappen deler alltid nettsidens adresse uten utkastet.
 
 ## Søkesider og løpskalendere
 

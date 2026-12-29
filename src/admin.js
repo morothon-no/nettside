@@ -1,8 +1,9 @@
+import {dato} from './season.mjs'
 import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
 import {oppgraderFakta} from './eldre-utkast.mjs'
 import {fakta,fyll} from './fakta.mjs'
 import {program,oppgraderProgram} from './program.mjs'
-import {nyUtgave} from './utgave.mjs'
+import {nyUtgave,byttUtkast} from './utgave.mjs'
 const $=id=>document.getElementById(id);
 const {base,fields,source}=document.body.dataset;
 const groups=JSON.parse(fields);let original=JSON.parse(source);
@@ -190,18 +191,130 @@ $('reset').onclick=()=>otherTab?location.reload():confirmChange('Forkaste utkast
   try{localStorage.removeItem(key);localStorage.removeItem(baseKey);lastDraft=null;grunnlag=clone(original);otherTab=false;status('Utkastet er forkastet. Viser innholdet fra nettsiden.')}catch{save()}
   choose(active);
 });
+const backupKey=key+':utgavekopi'
+function backupLabel(){
+  const btn=$('restoreEdition')
+  try{
+    const copy=JSON.parse(localStorage.getItem(backupKey))
+    btn.hidden=!copy?.data?.arrangement?.dato
+    if(!btn.hidden)btn.textContent='Hent utkast fra '+copy.data.arrangement.dato.slice(0,4)
+  }catch{btn.hidden=true}
+}
+backupLabel()
+function switchDraft(next,message){
+  if(otherTab||lastDraft===undefined)throw Error('Kontroller lagring og last siden på nytt før du bytter utkast.')
+  lastDraft=byttUtkast(localStorage,key,lastDraft,{data,grunnlag},next)
+  data=next.data;grunnlag=next.grunnlag;saved=true
+  init();backupLabel();choose(groups[0]);status(message)
+}
+$('restoreEdition').onclick=()=>{
+  try{
+    const backup=JSON.parse(localStorage.getItem(backupKey))
+    confirmChange('Hent utkast fra '+backup.data.arrangement.dato.slice(0,4)+'?',
+      'Du bytter mellom to lokale utkast. Vi tar vare på det du jobber med nå. Nettsiden endres ikke.',
+      'Hent utkast',()=>{
+        try{switchDraft(backup,'Forrige utkast er hentet. Du kan bytte tilbake på samme måte.')}
+        catch{status('Kunne ikke hente kopien. Sjekk lokal lagring og andre faner.',true)}
+      })
+  }catch{status('Utkastkopien er ikke tilgjengelig i denne nettleseren.',true)}
+}
+const yearForm=$('newform')
+let candidate=null
+const shortDate=x=>x?x.split('-').reverse().join('.'):'–'
+function yearSummary(){
+  const a=candidate.arrangement
+  $('yearName').textContent=a.navn+' · '+a.utgave+'. utgave · '+dato(a.dato,{dateStyle:'full'})
+  $('yearDates').textContent='Påmelding '+shortDate(a.paameldingFra)+' – '+shortDate(a.paameldingTil)
+  $('yearPrices').replaceChildren()
+  for(const p of candidate.priser){
+    const line=$el('div')
+    line.append($el('span',p.navn+' · '+shortDate(p.fra)+' – '+shortDate(p.til)),$el('strong',(Number(p.pris)+Number(p.lisens))+' kr'))
+    $('yearPrices').append(line)
+  }
+  $('yearError').textContent=''
+}
+function yearOptions(){
+  const a=candidate.arrangement
+  const from=$('yearFrom'),until=$('yearUntil')
+  from.value=a.paameldingFra;until.value=a.paameldingTil
+  from.required=until.required=true
+  from.max=until.max=a.dato
+  function periods(){
+    $('periods').replaceChildren()
+    candidate.priser.forEach(p=>{
+      const box=$el('fieldset'),grid=$el('div','','grid')
+      box.append($el('legend',p.navn+' · '+p.alder),grid)
+      for(const [k,title] of [['fra','Fra'],['til','Til'],['pris','Pris uten lisens'],['lisens','Lisens']]){
+        const label=$el('label',title),input=$el('input')
+        input.type=['fra','til'].includes(k)?'date':'number'
+        input.required=true;input.value=p[k]
+        if(input.type==='number')input.min='0'
+        else input.max=a.dato
+        input.oninput=()=>{p[k]=input.type==='number'?Number(input.value):input.value;yearSummary()}
+        label.append(input);grid.append(label)
+      }
+      $('periods').append(box)
+    })
+  }
+  for(const [input,prop,k] of [[from,'paameldingFra','fra'],[until,'paameldingTil','til']]){
+    input.onchange=()=>{
+      if(!input.value)return
+      for(const p of candidate.priser)if(p[k]===a[prop])p[k]=input.value
+      a[prop]=input.value;periods();yearSummary()
+    }
+  }
+  periods()
+  const list=$('carry')
+  list.replaceChildren()
+  for(const r of candidate.distanser)list.append($el('div',r.navn+' · '+r.distanse+' · '+r.start))
+  list.append($el('div','Sponsorer · '+((candidate.sponsorer||[]).map(s=>s.navn).join(', ')||'Ingen')))
+  list.append($el('div','Program, kart, bilder og praktisk informasjon'))
+  if(candidate.starttider?.length)list.append($el('div','Andre programposter · '+candidate.starttider.map(p=>p.tid+' '+p.tekst).join(', ')))
+  yearSummary()
+}
 $('edition').onclick=()=>{
-  const ref=data.arrangement.dato||original.arrangement.dato;
-  $('raceDate').min=(+ref.slice(0,4)+1)+'-01-01';$('raceDate').value='';
-  $('new').showModal();
-};
-$('newform').onsubmit=e=>{
-  e.preventDefault();
-  data.arrangement.dato||=original.arrangement.dato;data.arrangement.utgave||=original.arrangement.utgave;
-  data=nyUtgave(data,$("raceDate").value);
-  $('new').close();save();choose(groups[0]);
-  if(saved)status('Ny lokal utgave. Oppdater lenkene og kontroller datoene, prisene og kartteksten. Forsiden viser «Før påmeldingen åpner».');
-};
+  yearForm.reset();candidate=null
+  $('raceDate').min=(Number((data.arrangement.dato||original.arrangement.dato).slice(0,4))+1)+'-01-01'
+  $('yearFields').hidden=$('yearCreate').disabled=true
+  $('yearError').textContent=''
+  yearForm.querySelector('details').open=false
+  $('new').showModal();$('new').scrollTop=0
+}
+$('raceDate').oninput=()=>{
+  const date=$('raceDate')
+  $('yearFields').hidden=$('yearCreate').disabled=true
+  candidate=null
+  $('yearError').textContent=''
+  if(!date.value||!date.validity.valid)return
+  try{
+    candidate=nyUtgave({...data,arrangement:{...data.arrangement,dato:data.arrangement.dato||original.arrangement.dato,utgave:data.arrangement.utgave||original.arrangement.utgave}},date.value)
+    yearOptions()
+    $('yearFields').hidden=$('yearCreate').disabled=false
+  }catch(err){$('yearError').textContent=err.message}
+}
+yearForm.addEventListener('invalid',e=>{
+  const details=e.target.closest('details')
+  if(details)details.open=true
+},true)
+yearForm.onsubmit=e=>{
+  e.preventDefault()
+  if(!candidate||candidate.arrangement.dato!==$('raceDate').value)return
+  candidate.lenker.paamelding=$('yearRegistration').value.trim()
+  candidate.lenker.startliste=$('yearList').value.trim()
+  const errors=kontroller(candidate,groups,problem).filter(x=>['priser','lenker','arrangement'].includes(x.g?.name))
+  if(errors.length){
+    if(errors.some(x=>x.g.name==='priser'||x.g.name==='arrangement'))yearForm.querySelector('details').open=true
+    $('yearError').textContent=errors[0].text
+    $('yearError').scrollIntoView({block:'nearest'})
+    return
+  }
+  try{
+    switchDraft({data:candidate,grunnlag},'Ny lokal utgave. Forrige utkast er lagret her. '+(candidate.lenker.paamelding?'Forsiden styres automatisk av datoene.':'Legg til felles påmeldingslenke under Lenker når den er klar.'))
+    $('new').close()
+  }catch{
+    $('yearError').textContent='Kunne ikke lagre sikkerhetskopi og utkast. Sjekk lagringsplass og andre faner. Din gamle kladd er beholdt.'
+  }
+}
 let mobile=window.innerWidth<720;
 function fit(){
   const screen=$('screen'),w=screen.clientWidth,h=screen.clientHeight;
@@ -226,8 +339,7 @@ $('share').onclick=()=>{
   }
   for(const g of groups)(g.list?data[g.name]:[data[g.name]]).forEach((row,i)=>{
     for(const f of getCols(g)){
-      const needed=data.lenker.paamelding&&g.name==='distanser'&&f.name==='paamelding'&&row.id!=='barn'&&!row.paamelding;
-      if(needed||problem(f,row[f.name]))issue(g,i,f.name,(g.list?(row.navn||i+1)+' · ':'')+f.label);
+      if(problem(f,row[f.name]))issue(g,i,f.name,(g.list?(row.navn||i+1)+' · ':'')+f.label);
     }
     if(g.name==='priser'&&row.fra>row.til)issue(g,i,'fra',row.navn+' har omvendt datorekkefølge');
     if(g.name==='arrangement'&&(row.paameldingFra>row.paameldingTil||row.paameldingTil>row.dato))issue(g,i,'paameldingFra','Sjekk påmeldingsperioden');

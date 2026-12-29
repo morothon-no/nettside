@@ -149,3 +149,16 @@ dialog details summary{padding:.8rem .1rem}
 .programliste>div{display:grid;grid-template-columns:minmax(5.5rem,auto) 1fr;gap:.6rem;padding:.65rem 0;border-top:1px solid #c9e2dc;overflow-wrap:anywhere}
 .programliste strong{font-variant-numeric:tabular-nums;color:#00675e}
 .utfylt:not([hidden]){display:block;white-space:pre-line;padding:.85rem;background:#edf8f5;color:#064644;border-left:3px solid #078678;font-size:.95rem;line-height:1.55;overflow-wrap:anywhere}.utfylt::first-line{font-weight:700}
+#new{max-width:min(94vw,720px);overscroll-behavior:contain}
+#new .grid{gap:.8rem;margin-top:.85rem}
+#new .yearSummary{margin-top:1rem;background:var(--light);border-radius:.8rem;padding:1rem;overflow-wrap:anywhere}
+#new #yearDates{color:var(--teal);margin:.25rem 0 .65rem}
+#yearPrices>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem .6rem;padding:.38rem 0;border-top:1px solid var(--line);font-size:.93rem}
+#yearPrices strong{white-space:nowrap}
+#new fieldset{margin:1rem 0 0;min-width:0;padding:.6rem;border:1px solid var(--line);border-radius:.5rem}
+#new legend{font-weight:700}
+#new input{font-size:1rem;max-width:100%;box-sizing:border-box}
+#new #carry{overflow-wrap:anywhere;line-height:1.65;font-size:.94rem}
+#new .actions{justify-content:flex-end;margin-top:1rem}
+#new .err:empty{display:none}
+@media(max-width:540px){#new .yearSummary{padding:.7rem}#new .actions button{width:100%}#yearPrices span{flex:1 1 10rem}#new input[type=date]{appearance:none}}
