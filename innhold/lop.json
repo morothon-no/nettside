@@ -15,7 +15,6 @@
     "resultater": "https://historikk.morothon.no/#aar",
     "lisens": "https://www.friidrett.no/lisens/",
     "kart": "https://www.google.com/maps/search/?api=1&query=S%C3%B8gne%20stadion%2C%20S%C3%B8gne%2C%20Norge",
-    "facebook": "https://www.facebook.com/morothon",
     "album": "https://www.facebook.com/morothon/photos",
     "klubb": "https://sogneil.no/friidrett",
     "skiklubb": "https://www.sogne-skiklubb.no/"
@@ -59,7 +58,7 @@
       "id": "junior",
       "navn": "Juniormoro",
       "distanse": "3 km",
-      "beskrivelse": "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «3 km – Ungdom».",
+      "beskrivelse": "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «[juniordistanse] – Ungdom».",
       "start": "10.05",
       "alder": "10–17 år",
       "drikkestasjoner": "",
@@ -77,7 +76,7 @@
     }
   ],
   "oppmote": {
-    "startnummer": "Du kan vanligvis hente startnummeret kvelden før løpet kl. 17.00–19.00. På løpsdagen kan du hente det på Søgne stadion fra kl. 08.30.",
+    "startnummer": "Du kan vanligvis hente startnummeret kvelden før løpet kl. 17.00–19.00. På løpsdagen kan du hente det på [sted] fra kl. 08.30.",
     "garderober": "Det er garderober med dusj på idrettsanlegget rett ved start.",
     "parkeringsinfo": "Det er ingen parkering ved stadionbygget.\nFølg ellers parkeringsskiltene på Tangvall.",
     "innfart": "Park & Ride ligger ved fv. 439, like ved bussterminalen."
@@ -120,27 +119,27 @@
   "praktisk": [
     {
       "sporsmal": "Hvor er start og mål?",
-      "svar": "Alle løpene starter og slutter på Søgne stadion."
+      "svar": "Alle løpene starter og slutter på [sted]."
     },
     {
       "sporsmal": "Hvilken pulje bør jeg velge?",
-      "svar": "På 10 og 20 km går hovedstarten kl. 10.00. Tror du at du vil bruke mer enn 3–3,5 timer, anbefaler vi å starte kl. 09.00."
+      "svar": "[puljer]\nHvis du regner med å bruke mer enn 3–3,5 timer, anbefaler vi tidlig start der det er mulig."
     },
     {
       "sporsmal": "Kan jeg løpe uten tidtaking?",
-      "svar": "Ja. Velg puljen uten tidtaking kl. 09.00 på 10 eller 20 km. Da publiserer vi ikke resultatet ditt."
+      "svar": "[tidtaking]\nNår du løper uten tidtaking, publiserer vi ikke resultatet ditt."
     },
     {
       "sporsmal": "Er løypene merket?",
-      "svar": "Ja, vi merker løypene. Du kan også laste ned GPX-sporene for Kortmoro og Langmoro."
+      "svar": "Ja, vi merker løypene. Du kan også laste ned GPX-sporene for [kort] og [lang]."
     },
     {
       "sporsmal": "Hvor kan jeg få drikke?",
-      "svar": "Du passerer tre drikkestasjoner på Langmoro og to på Kortmoro. Lever avfallet ditt der. Det er ikke tillatt å kaste søppel langs løypa."
+      "svar": "[drikke] Lever avfallet ditt på drikkestasjonene. Det er ikke tillatt å kaste søppel langs løypa."
     },
     {
       "sporsmal": "Hvordan melder jeg på barn og ungdom?",
-      "svar": "Barneløpet har påmelding på stadion på løpsdagen. For Juniormoro melder du på deltakere mellom 10 og 17 år hos EQ Timing. Velg «3 km – Ungdom»."
+      "svar": "Barneløpet har påmelding på stadion på løpsdagen. Meld på deltakere i [junior] hos EQ Timing. Velg «[juniordistanse] – Ungdom»."
     },
     {
       "sporsmal": "Hva er lisensen?",
@@ -193,7 +192,7 @@
   ],
   "om": {
     "tittel": "Den gangen vi måtte finne veien hjem",
-    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på Søgne stadion. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
+    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på [sted]. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
   },
   "kontakt": [
     {

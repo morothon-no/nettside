@@ -1,4 +1,6 @@
 import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
+import {oppgraderFakta} from './eldre-utkast.mjs'
+import {fakta,fyll} from './fakta.mjs'
 import {program,oppgraderProgram} from './program.mjs'
 import {nyUtgave} from './utgave.mjs'
 const $=id=>document.getElementById(id);
@@ -15,12 +17,12 @@ const texts={
   oppmote:['Før start','Kontroller startnummer, garderober og parkering.'],
   starttider:['Program','Startene hentes automatisk fra Distanser. Legg til andre aktiviteter nedenfor.','programpost'],
   priser:['Priser','Fyll inn startkontingent og lisens hver for seg. Begge datoene er med i perioden.','prisperiode'],
-  praktisk:['Praktisk informasjon','Hjelp løperne med det de lurer på før start.','spørsmål'],
+  praktisk:['Praktisk informasjon','Tekst i klammer fylles ut automatisk. Se det ferdige svaret under feltet. Parkering redigeres under «Før start».','spørsmål'],
   nyheter:['Nyheter','Her kan du legge inn aktuelle beskjeder fra arrangørene.','nyhet'],
   galleri:['Bilder fra løpet','Velg godkjente bilder. Du kan bytte rekkefølge eller fjerne bilder her. Legg inn albumadressen under Lenker.','bilde'],
   sponsorer:['Sponsorer','Velg en eksisterende logo eller angi filnavnet som skal brukes i Pages CMS.','sponsor'],
   om:['Om Morothon','Bruk en tom linje for å starte et nytt avsnitt.'],
-  kontakt:['Kontakt','Legg inn lenker til de som kan svare på spørsmål.','kontaktlenke']
+  kontakt:['Kontakt','Her redigerer du kontaktlenker og Facebook-siden. Bildealbumet har egen adresse under Lenker.','kontaktlenke']
 };
 const $el=(tag,text,style)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(style)e.className=style;return e};
 const button=(name,handler,style)=>{const b=$el('button',name,style);b.type='button';b.onclick=handler;return b};
@@ -34,8 +36,8 @@ try{
   lastDraft=localStorage.getItem(key);const previous=JSON.parse(lastDraft||'null');
   if(previous && typeof previous==='object')previous.oppmote??=clone(original.oppmote||{});
   if(previous && groups.every(g=>g.list?Array.isArray(previous[g.name]||[]):previous[g.name]&&typeof previous[g.name]==='object')){
-    data=oppgraderProgram(previous);
-    grunnlag=oppgraderProgram(JSON.parse(localStorage.getItem(baseKey)||'null'))||null;
+    data=oppgraderFakta(oppgraderProgram(previous));
+    grunnlag=oppgraderFakta(oppgraderProgram(JSON.parse(localStorage.getItem(baseKey)||'null')))||null;
     $('saved').textContent='Lokalt utkast åpnet. Endringer lagres bare i denne nettleseren.';
   }
 }catch{$('saved').textContent='Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.'}
@@ -104,8 +106,16 @@ function field(group,f,row,index,update){
     }
   }
   const note=$el('small','','err');note.id=id+'-varsel';control.setAttribute('aria-describedby',note.id);wrap.append(note);
+  const visFakta=['svar','startnummer','beskrivelse','tekst'].includes(f.name)&&['praktisk','oppmote','distanser','om'].includes(group.name)
+  const ferdig=$el('small','','utfylt')
+  if(visFakta)wrap.append(ferdig)
   function check(){
     const v=row[f.name],msg=problem(f,v);
+    if(visFakta){
+      const tekst=fyll(v,fakta(data))
+      ferdig.hidden=tekst===v
+      ferdig.textContent=ferdig.hidden?'':'På nettsiden\n'+tekst
+    }
     note.textContent=msg;control.setAttribute('aria-invalid',String(!!msg));
     if(img){if(!msg&&v)img.src=base+v;else{img.removeAttribute('src');img.style.display='none'}}
   }
@@ -166,6 +176,7 @@ function choose(g,idx=-1,focus='',scroll=true){
     },'add'));
   }
   if(g.name==='distanser')container.append(schedule)
+  if(g.name==='praktisk')container.prepend(button('Rediger parkering',()=>choose(groups.find(x=>x.name==='oppmote'),0,'innfart'),'add'))
   const dest=focus?$(g.name+'-'+Math.max(idx,0)+'-'+focus):idx>=0?container.querySelector('details[open] summary'):$('section');
   if(scroll&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});if(dest.getBoundingClientRect().top<105)window.scrollBy(0,dest.getBoundingClientRect().top-120)}
 }
@@ -235,7 +246,7 @@ status();choose(active,-1,'',false);
 
 const api=github(), review=$('review')
 let baseline={data:clone(original),sha:document.body.dataset.blob}
-let previousContent=oppgraderProgram(JSON.parse(document.body.dataset.previous))
+let previousContent=oppgraderFakta(oppgraderProgram(JSON.parse(document.body.dataset.previous)))
 let refreshRequired=false
 let generation=0, pending, sending=false, watching=0
 const msg=(text,warn=false)=>{
@@ -458,7 +469,7 @@ $('send').onclick=async()=>{
   try{
     if(refreshRequired){
       const latest=await api.les('main',token)
-      const prev=undo?oppgraderProgram(await api.forrige(latest,token)):null
+      const prev=undo?oppgraderFakta(oppgraderProgram(await api.forrige(latest,token))):null
       baseline=latest
       previousContent=prev
       original=clone(latest.data)

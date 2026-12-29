@@ -11,8 +11,8 @@ export function oppgraderProgram(d){
  return d
 }
 
-const klokke=m=>[Math.floor(m/60),m%60].map(v=>String(v).padStart(2,'0')).join('.')
-function avstander(lop){
+export const klokke=m=>[Math.floor(m/60),m%60].map(v=>String(v).padStart(2,'0')).join('.')
+export function avstander(lop){
  const navn=lop.map(r=>r.distanse.trim())
  const km=navn.every(v=>/^\d+(?:[.,]\d+)? km$/.test(v))
  return km?navn.map(v=>v.slice(0,-3)).join(' og ')+' km':navn.join(' og ')

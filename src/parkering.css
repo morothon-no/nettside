@@ -5,11 +5,11 @@
 .tidtopp a{font-weight:700;color:var(--gronn);display:inline-flex;align-items:center;gap:.4rem}
 .p-intro .beskjed strong{color:var(--hav)}
 .snarveier{padding-bottom:.85rem;margin-top:1rem;border-bottom:1px solid var(--linje)}
-.parkering{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;border-top:1px solid var(--linje);padding-block:clamp(2.5rem,5vw,5rem)}
-.parkering h2{font-size:clamp(2.3rem,3.6vw,3.7rem);margin-bottom:1rem}
-.p-intro:only-child{grid-column:1/-1}
+#parkering{scroll-margin-top:7rem}
+.parkering{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje)}
+.parkering .p-intro p{font-size:1rem;padding:0;border:0;margin:0}
+.parkering .p-intro .p-skilt{margin-top:.35rem;white-space:pre-line}
 .p-lenke{display:inline-flex;align-items:center;gap:.4rem;color:var(--gronn);font-weight:700;min-height:44px}
-.p-skilt{border-top:1px solid var(--linje);margin-top:1.25rem;padding-top:1rem}
 .parkering figure{justify-self:center;width:100%;max-width:35.5rem}
 .p-kart{display:block;position:relative;border-radius:1rem;background:#e3eee6;cursor:zoom-in}
 .p-kart img{display:block;width:100%;height:auto;border-radius:inherit}
@@ -17,11 +17,10 @@
 .p-kart:is(:hover,:focus-visible) span{background:var(--mint);color:var(--natt)}
 .kart img[src*="/kart/tangvall.svg"]{width:min(60rem,94vw,calc(115dvh - 6rem))}
 @media(max-width:580px) and (max-aspect-ratio:2/3){
- .kart img[src*="/kart/tangvall.svg"]{width:94vw;height:112vw;object-fit:fill}
+ .kart img[src*="/kart/tangvall.svg"]{width:94vw;height:auto;object-fit:contain}
 }
 .parkering figcaption{font-size:.8rem;color:var(--tekst);margin-top:.45rem;text-align:right}
 @media(max-width:900px){
- .parkering{grid-template-columns:1fr;gap:1.3rem}
  .program .linjer{margin-top:1rem}
 }
 @media(max-width:480px){

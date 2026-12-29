@@ -1,3 +1,4 @@
+import {medFakta,vannTekst} from './fakta.mjs'
 import {program as lopsprogram} from './program.mjs'
 import {guider} from "./guide.mjs"
 import {planvalg} from './planvalg.mjs'
@@ -32,6 +33,7 @@ const url=s=>esc(safeLink(s))
 const anchor=s=>s.startsWith('#')?esc(s):url(s)
 const kortDato=v=>dato(v,{day:'numeric',month:'short',year:'numeric'})
 export function render(d,base,today=osloDate()){
+ d=medFakta(d)
  const {arrangement:a,forside:f,lenker:l,distanser:lop}=d
  const {phase,open,top,main}=season(d,today)
  const file=s=>esc(base+safeMedia(s))
@@ -67,7 +69,7 @@ export function render(d,base,today=osloDate()){
  const maal=myrbilde?'width="1889" height="1261"':'width="1536" height="2048"'
  const motiv=foto?`<div class="fotokant"><img class="foto" fetchpriority="high" alt="${esc(f.bildetekst)}" src="${file(foto)}" ${maal}>${f.fotograf?`<span class="fotoby">Foto · ${esc(f.fotograf)}</span>`:''}</div>`:`<div class="egenprofil" aria-hidden="true"><img src="${base}bilder/loper.webp" alt="" width="494" height="577"></div>`
  const oppmote=d.oppmote||{}
- const parkering=visParkering(oppmote,base,esc)
+ const parkering=visParkering(oppmote,base,esc,ic('pluss'))
  const program=`<section class="program inn" id="lopsdagen">
   <div><div class="etikett">${esc(date)}</div><h2>Løpsdagen</h2><p class="lead">Start og mål på <a href="${url(l.kart)}">${esc(a.sted)}</a>.</p>
   <div class="lopverktoy">
@@ -77,9 +79,9 @@ export function render(d,base,today=osloDate()){
   <div class="delstatus" role="status"></div>
   ${oppmote.startnummer?`<h3>Startnummer</h3><p class="beskjed">${esc(oppmote.startnummer)}</p>`:''}
   ${oppmote.garderober?`<h3>Garderober og dusj</h3><p class="beskjed">${esc(oppmote.garderober)}</p>`:''}
-  <div class="linjer">${parkering?`<a href="#parkering">${ic('kart')} Parkering på Tangvall</a>`:''}${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
+  <div class="linjer">${l.startliste?`<a href="${url(l.startliste)}">Startliste hos EQ Timing</a>`:''}</div></div>
   <div><div class="tidtopp"><h3 class="etikett">Starttider</h3>${plan?`<a href="${base}lopsplan/">${ic('tid')} Min løpsplan</a>`:''}</div><div class="tidliste">${lopsprogram(d).map(s=>`<div><b>${esc(s.tid)}</b><span>${esc(s.tekst)}</span></div>`).join('')}</div></div>
- </section>${parkering}`
+ </section>`
  const early=['snart','lopsdag'].includes(phase)
  const history=`<section class="historie" id="historikk"><div class="inn histGrid">
   <div><div class="etikett">Resultater og merker</div><h2>Finn din<br><em>Morothon-historie</em></h2><p>Første start, beste tid eller tiende tur gjennom myra? Finn igjen løpene dine og se merkene du har fått.</p>
@@ -110,7 +112,8 @@ export function render(d,base,today=osloDate()){
  <p class="fint">Prisene inkluderer engangslisens. Barneløpet har egen påmelding på stadion. <a href="${url(l.lisens)}">Les om lisens</a>.</p>
  ${open?`<a class="knapp mork" href="${url(l.paamelding)}">Påmelding hos EQ Timing</a>`:phase==='for'&&a.paameldingFra>today?`<p>Påmeldingen åpner ${dato(a.paameldingFra)}.</p>`:!l.paamelding&&today<=a.paameldingTil&&phase!=='etter'?`<p>Mer informasjon om påmelding kommer.</p>`:`<p>Påmeldingen er stengt.</p>`}</div>
  <div id="praktisk"><div class="etikett">Spørsmål og svar</div><h2>Praktisk info</h2>
- ${oppmote.startnummer||oppmote.garderober||parkering?`<div class="linjer snarveier">${oppmote.startnummer?'<a href="#lopsdagen">Startnummer</a>':''}${oppmote.garderober?'<a href="#lopsdagen">Garderober</a>':''}${parkering?'<a href="#parkering">Parkering</a>':''}</div>`:''}
+ ${oppmote.startnummer||oppmote.garderober?`<div class="linjer snarveier">${oppmote.startnummer?'<a href="#lopsdagen">Startnummer</a>':''}${oppmote.garderober?'<a href="#lopsdagen">Garderober</a>':''}</div>`:''}
+ ${parkering}
  ${(d.praktisk||[]).map((item,i)=>`<details${i===d.praktisk.findIndex(x=>/stafett/i.test(x.sporsmal))?' id="stafett"':''}><summary>${esc(item.sporsmal)}${ic('pluss')}</summary><p>${esc(item.svar)}</p></details>`).join('')}</div>
  </div></section>
  ${phase==='etter'?'':history}
@@ -156,7 +159,7 @@ function panel(r,d,open,file,today,samkart,base,plan){
  return `<article class="rute" id="${esc(r.id)}" aria-label="${esc(r.navn)}"><div class="ruteinfo">
  <div class="etikett">${esc(r.distanse)} · ${esc(r.alder||'Terrengløp')}</div>
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>
- <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(r.drikkestasjoner)} drikkestasjoner</span>`:''}</div>
+ <div class="linjer"><span>${ic('tid')} ${esc(r.start)}</span>${r.drikkestasjoner?`<span>${ic('vann')} ${esc(vannTekst(r.drikkestasjoner))}</span>`:''}</div>
  <div class="knapper">${open&&(r.paamelding||r.id!=='barn')?`<a class="knapp mork" href="${url(r.paamelding||l.paamelding)}">${r.paamelding?'Meld meg på '+esc(r.distanse):'Påmelding hos EQ Timing'}</a>`:`<a class="knapp mork" href="#lopsdagen">Se programmet</a>`}
  ${p&&open?`<a class="prislenke" href="#priser">${r.id==='junior'?'Ungdom':'Voksen'} ${Number(p.pris)+Number(p.lisens)} kr <small>inkl. lisens</small></a>`:''}</div><div class="loypevalg">${plan&&profile?`<a class="knapp planlenke" href="${base}lopsplan/?loype=${r.id}">${ic('tid')} Min løpsplan</a>`:''}${samkart&&profile?'<a class="bytt verdi-kart" href="#loypekart">Se begge i kartet</a>':''}<a class="bytt" href="#loyper">Velg en annen distanse</a></div></div>
  <div>${graph}<div class="linjer">${["kort","lang"].includes(r.id)?`<a href="${base}${r.id}moro/">Om ${esc(r.navn)}</a>`:""}${maplink}${track?`<a download href="${file(track)}">${ic('gpx')} Last ned GPX</a>`:''}</div>${map&&f.karttekst&&!samkart?`<p class="fint">${esc(f.karttekst)}</p>`:''}</div></article>`

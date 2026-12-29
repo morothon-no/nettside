@@ -5,15 +5,19 @@ import '@fontsource/barlow-condensed/latin-700-italic.css'
 import '../ordmerke.css'
 import './site.css'
 import '../guide.css'
-import d from '../../innhold/lop.json'
+import kilde from '../../innhold/lop.json'
+import {medFakta,vannTekst} from '../fakta.mjs'
+const d=medFakta(kilde)
 import ruter from '../../innhold/ruter.json'
 import {guider,omtale} from '../guide.mjs'
-import {ordmerke} from '../visning.mjs'
+import '../parkering.css'
+import {visParkering} from '../parkering.mjs'
+import {ordmerke,esc} from '../visning.mjs'
 import {safeMedia,safeLink} from '../season.mjs'
 import {iLoype} from '../punkter.mjs'
 import {planvalg} from '../planvalg.mjs'
 export function getStaticPaths(){
- return guider(d).map(g=>({params:{slug:g.slug},props:{g}}))
+ return guider(medFakta(kilde)).map(g=>({params:{slug:g.slug},props:{g}}))
 }
 const {g}=Astro.props
 const {slug,r,id,foto}=g
@@ -28,7 +32,7 @@ const profil=id&&spor==='kart/'+id+'.gpx'?ruter[id]:null
 const motiv=foto||{bilde:f.bilde,bildetekst:f.bildetekst,fotograf:f.fotograf}
 const bilde=safeMedia(motiv.bilde)
 const loper=guider(d).filter(x=>x.r)
-const spm=[['Når kan jeg hente startnummeret?',o.startnummer],['Hvor kan jeg skifte og dusje?',o.garderober],['Hvor kan jeg parkere?', [o.innfart,o.parkeringsinfo].filter(Boolean).join(' ')],...d.praktisk.map(x=>[x.sporsmal,x.svar])].filter(x=>x[1])
+const spm=[['Når kan jeg hente startnummeret?',o.startnummer],['Hvor kan jeg skifte og dusje?',o.garderober],...d.praktisk.map(x=>[x.sporsmal,x.svar])].filter(x=>x[1])
 const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 ---
 <!doctype html>
@@ -56,7 +60,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 {r&&<>
 <div class="etikett">Start og mål · {a.sted}</div>
 <h2>{r.distanse} i Søgneskogene</h2>
-<p>Du starter kl. {r.start} i Søgne i Kristiansand. {r.drikkestasjoner>0&&'Underveis har du '+r.drikkestasjoner+' drikkestasjoner.'}</p>
+<p>Du starter kl. {r.start} i Søgne i Kristiansand. {r.drikkestasjoner>0&&'Underveis har du '+vannTekst(r.drikkestasjoner)+'.'}</p>
 {profil&&<>
 <p>{id==='kort'?'Spar litt krefter til den siste delen av turen. Etter drikkestasjonen før Lundeheia skal du fortsatt opp på toppen. Derfra har du igjen den siste turen ned mot stadion.':'Del turen i tre. Finn en rytme frem til Lindåsen, bruk Nepstadmyra som holdepunkt på vei til Torjusheia, og spar litt til Lundeheia. Selv etter den siste drikkestasjonen venter en stigning.'}</p>
 <h3>Høydeprofil</h3>
@@ -94,7 +98,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 <div class="merker">{[5,10,15].map(n=><img src={base+'bilder/merke-'+n+'.webp'} alt={n+' deltakelser'}/>)}</div>
 <p>Bronse, sølv og gull for 5, 10 og 15 deltakelser. <a href={safeLink(l.historikk)}>Finn dine løp og merker</a>.</p>
 </>}
-{slug==='sporsmal'&&<><h2>Før du møter opp</h2>{spm.map(([q,s])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{s}</p></details>)}<p><a href={base+'#kontakt'}>Spør arrangøren</a></p></>}
+{slug==='sporsmal'&&<><h2>Før du møter opp</h2><Fragment set:html={visParkering(o,base,esc)}/>{spm.map(([q,s])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{s}</p></details>)}<p><a href={base+'#kontakt'}>Spør arrangøren</a></p></>}
 </article>
 <aside><div class="etikett">{a.utgave}. utgave · {dag}</div><h3>{a.sted}</h3><p>Tangvall, Kristiansand · Agder</p>
 <a href={base+'#lopsdagen'}>Program og starttider</a>

@@ -195,11 +195,13 @@ test('Oppmøte og parkering vises én gang før, under og etter løpet',()=>{
  for(const dato of ['2027-06-01','2027-11-12','2027-11-13','2027-11-14']){
   const html=render(a,'/nettside/',dato)
   assert.equal(html.match(/id="parkering"/g)?.length,1)
-  assert.equal(html.match(/href="#parkering"/g)?.length,2)
+  assert(!html.includes('href="#parkering"'))
+  assert(html.indexOf('id="parkering"')>html.indexOf('id="praktisk"'))
+  assert(html.includes('<details id="parkering"><summary>Hvor kan jeg parkere?'))
   const program=html.split('id="lopsdagen"')[1].split('</section>')[0]
   assert(program.includes('Kvelden før &amp; fra 08.30'))
   assert(program.includes('Dusj &lt;ved start&gt;'))
-  const kart=html.split('id="parkering"')[1].split('</section>')[0]
+  const kart=html.split('id="parkering"')[1].split('</details>')[0]
   assert(kart.includes('Se &lt;skilt&gt;'))
   assert(kart.includes('src="/nettside/kart/tangvall.svg?v=3"'))
   assert(kart.includes('href="/nettside/kart/tangvall.svg?v=3"'))
@@ -215,7 +217,7 @@ test('Oversiktskartet viser Park & Ride og stadion uten gangrute eller tidsansla
  assert.doesNotMatch(svg,/gangvei|gangtid|550 m|\d+ min|stroke-dasharray/i)
  const merke=id=>svg.match(new RegExp('<circle id="'+id+'" cx="([0-9]+)" cy="([0-9]+)"')).slice(1).map(Number)
  const kartpunkt=(lat,lon)=>[Math.round((lon-7.8056)*58000),Math.round((58.10058-lat)*110000)]
- const html=render(d,'/nettside/').split('id="parkering"')[1].split('</section>')[0]
+ const html=render(d,'/nettside/').split('id="parkering"')[1].split('</details>')[0]
  const pos=html.match(/query=([\d.]+)%2C([\d.]+)/)
  assert.deepEqual(merke('parkering'),kartpunkt(pos[1],pos[2]))
  const start=readFileSync('public/kart/kort.gpx','utf8').match(/<trkpt lat="([\d.]+)" lon="([\d.]+)">/)
@@ -476,4 +478,28 @@ test('Eldre utkast beholder egne poster. Endret juniorstart følger nettsiden og
  const cal=kalender(n,'https://www.morothon.no/').replaceAll('\r\n ','')
  assert(cal.includes('11.25 – Testjunior\\, 4 km'))
  assert(cal.includes('12.00 – Premieutdeling'))
+})
+
+import {medFakta} from '../src/fakta.mjs'
+import {oppgraderFakta} from '../src/eldre-utkast.mjs'
+test('FAQ deler tider, distanser, sted og drikkestasjoner uten å endre redaktørteksten',()=>{
+ const n=structuredClone(d)
+ n.arrangement.sted='Test <arena>'
+ n.oppmote={startnummer:'Henting på [sted]'}
+ n.praktisk=[{sporsmal:'Test',svar:'[puljer] [tidtaking] [drikke] [junior] [juniordistanse]'}]
+ const finn=id=>n.distanser.find(x=>x.id===id)
+ Object.assign(finn('kort'),{navn:'Korte',start:'8:40 eller 10.20',distanse:'11 km',drikkestasjoner:'1'})
+ Object.assign(finn('lang'),{start:'08.40 eller 10.20',distanse:'22 km'})
+ Object.assign(finn('junior'),{navn:'Unge',alder:'11–16 år',distanse:'4 km'})
+ const html=render(n,'/')
+ for(const x of ['Henting på Test &lt;arena&gt;','11 og 22 km – Hovedstart kl. 10.20','uten tidtaking kl. 08.40','Korte har 1 drikkestasjon.','Unge (11–16 år) 4 km'])assert(html.includes(x),x)
+ assert(n.praktisk[0].svar.startsWith('[puljer]'))
+ finn('lang').start='11.10'
+ const svar=medFakta(n).praktisk[0].svar
+ assert(svar.includes('22 km – Start kl. 11.10.'))
+ assert(!svar.includes('uten tidtaking kl. 11.10'))
+})
+test('Egne formuleringer og lenker i gamle utkast beholdes',()=>{
+ const n={praktisk:[{svar:'Min egen tekst'}],lenker:{facebook:'https://example.org/ny'},kontakt:[{url:'https://example.org/annen'}]}
+ assert.deepEqual(oppgraderFakta(structuredClone(n)),n)
 })

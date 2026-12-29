@@ -1,6 +1,7 @@
 import {aktivtKart,detaljkart} from './loypekart.mjs'
 import source from '../innhold/lop.json' with {type:'json'}
 import {render} from './visning.mjs'
+import {oppgraderFakta} from './eldre-utkast.mjs'
 import {oppgraderProgram} from './program.mjs'
 import {kalender} from './kalender.mjs'
 const base=import.meta.env.BASE_URL
@@ -11,7 +12,7 @@ const renderScreen=()=>{
  if(draft){
   try {
     const pending=JSON.parse(localStorage.getItem('morothon:utkast:v1')||'null')
-    if(pending){data=oppgraderProgram(pending);notice='Forhåndsvisning av lokalt utkast'}
+    if(pending){data=oppgraderFakta(oppgraderProgram(pending));notice='Forhåndsvisning av lokalt utkast'}
     else notice='Ingen lokal kladd. Viser nettsiden.'
   }catch{notice='Kunne ikke lese kladden. Viser nettsiden.'}
  }
@@ -86,7 +87,7 @@ const renderScreen=()=>{
  }
  function route(initial){
   const id=location.hash.slice(1)
-  if(id==='stafett'){
+  if(id==='stafett'||id==='parkering'){
     if(initial)choose('kort')
     const faq=document.getElementById(id)
     if(faq)faq.open=true
