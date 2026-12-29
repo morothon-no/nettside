@@ -391,3 +391,5 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .merom a:hover{text-decoration:underline}
 @media(max-width:930px){.merom>div{grid-template-columns:repeat(2,1fr);column-gap:1.2rem}}
 @media(max-width:580px){.merom>div{grid-template-columns:1fr}}
+
+.om-statistikk{max-width:28rem}.om-statistikk summary{cursor:pointer}.om-statistikk p{line-height:1.55}

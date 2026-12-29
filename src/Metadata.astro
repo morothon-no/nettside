@@ -33,3 +33,9 @@ const schema=guide||plan?{'@context':'https://schema.org','@type':'BreadcrumbLis
 <meta property="og:image:alt" content={photo?(guide?.foto?.bildetekst||data.forside.bildetekst):a.navn}/>
 <meta name="twitter:card" content="summary_large_image"/>
 <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+
+{live && <meta name="morothon-statistikk" content="web-analytics" />}
+<script>
+ import {startStatistikk} from './statistikk.mjs'
+ if (document.querySelector('meta[name="morothon-statistikk"]')) startStatistikk()
+</script>

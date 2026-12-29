@@ -367,3 +367,13 @@ test('Toppfeltet viser full dato før løpsnavnet og følger ny utgave',()=>{
   assert(hero.includes(x.arrangement.sted))
  }
 })
+
+import {kanMaale} from '../src/statistikk.mjs'
+test('Besøksstatistikk gjelder bare publiserte sider og respekterer personvernvalg',()=>{
+ const testUrl=(path='',top=true,privacy=false)=>kanMaale(new URL(path,'https://www.morothon.no/'),top,privacy)
+ assert(testUrl('/'))
+ assert(testUrl('/lopsplan/?loype=lang'))
+ for(const path of ['/?utkast=1','/lopsplan/?loype=kort&utkast=1','/admin/','https://morothon-no.github.io/nettside/','http://localhost:4321/'])assert(!testUrl(path))
+ assert(!testUrl('/',false))
+ assert(!testUrl('/',true,true))
+})

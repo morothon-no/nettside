@@ -13,6 +13,7 @@ const html=read('index.html')
 const pages=['','lopsplan/',...guider(d).map(g=>g.slug+'/')]
 for(const path of pages){
  const page=read(path+'index.html')
+ assert.equal(page.includes('<meta name="morothon-statistikk"'),live)
  assert(page.includes('<link rel="canonical" href="'+base+path+'"'))
  assert.equal(page.includes('name="robots" content="noindex'),!live)
  const image=page.match(/property="og:image" content="([^"]+)"/)[1]
@@ -73,3 +74,5 @@ if(live){
  assert(!sitemap.includes('/admin/')&&!sitemap.includes('github.io'))
  for(const p of pages)assert(sitemap.includes('<loc>'+base+p+'</loc>'))
 }
+for(const p of ['404.html','admin/index.html','admin/omtale/index.html'])assert(!read(p).includes('morothon-statistikk'))
+assert(read('admin/index.html').includes('Besøksstatistikk'))
