@@ -421,3 +421,21 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 }
 .spill::before{content:"";width:0;height:0;border-block:8px solid transparent;border-left:13px solid currentColor;margin-left:3px}
 .spill.spiller::before{border-block:0;border-inline:4px solid currentColor;width:13px;height:16px;box-sizing:border-box;margin:0}
+
+/* Kilometer på enkeltløyper. Full detaljgrad i forstørret visning. */
+.veiviser,.terreng,.kartkilde,.kmtips,.kartflate:not(.zoomet) .fin{display:none}
+.samkart[data-spor=kort] .for-kort{display:inline;color:#ffc74b}
+.samkart[data-spor=lang] .for-lang{display:inline;color:#1ff5e7}
+.kmmerke{cursor:pointer}
+.kmmerke:is(:hover,:focus-visible) .kmfelt{fill:#963a1c;stroke:white}
+.kartlag,.bakgrunn{display:flex;align-items:center;justify-content:center;gap:.45rem}
+.kartlag{margin:.3rem auto .55rem;color:#cae7e4;font-size:.83rem;flex-wrap:wrap}
+.bakgrunn{border:1px solid #628688;border-radius:6px;font-weight:700;padding:.4rem .65rem;min-height:36px;color:white}
+.bakgrunn[aria-pressed=true]{background:#26e9dc;color:#04252a}
+.medterreng .terreng{display:inline;opacity:.87}
+.medterreng .kartkilde,.samkart:is([data-spor=kort],[data-spor=lang]):not(.medterreng) .kartflate:not(.zoomet) .kmtips{display:inline}
+.kartkilde a{color:inherit}
+.medterreng :is(.voksenkart,.juniordetaljer) text{stroke:#04252a;stroke-width:6px;paint-order:stroke}
+/* Toppikonene på Lindåsen og Lundeheia ligger tett på disse passeringene. */
+.for-lang :is([data-meter="7000"],[data-meter="18000"])>circle{display:none}
+.for-lang :is([data-meter="7000"],[data-meter="18000"]) .kmstrek{stroke-dasharray:0 22 100}

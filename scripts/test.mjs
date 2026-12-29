@@ -561,3 +561,20 @@ test('Juniormoro har eget nærkart, vendepunkt og renset GPS-spor',()=>{
  assert.equal(gpx.match(/<trkpt /g).length,759)
  assert(!/<(time|metadata|extensions|author|email)\b/i.test(gpx))
 })
+test('Kilometer følger GPS-avstand, og kartbakgrunnen lastes ved valg',()=>{
+ const html=render(d,'/nettside/')
+ assert(html.includes('data-src="/nettside/kart/sogne.webp"'))
+ assert(!html.includes('href="/nettside/kart/sogne.webp"'))
+ assert(readFileSync('public/kart/sogne.webp').length>0)
+ for(const id of ['kort','lang']){
+  const del=html.split('class="veiviser for-'+id+'"')[1].split('class="veiviser')[0].split('class="posisjon"')[0]
+  const merker=[...del.matchAll(/class="kmmerke( fin)?" data-meter="(\d+)"/g)]
+  assert.equal(merker.length,Math.floor(total(id)/1000))
+  assert.deepEqual(merker.filter(m=>!m[1]).map(m=>Number(m[2])/1000),id==='kort'?[2,4,6,8,10]:[5,10,15])
+  for(const [i,m] of merker.entries()){
+   const meter=(i+1)*1000
+   assert.equal(+m[2],meter)
+   assert(del.includes('class="kmstrek" d="M'+posisjon(id,meter).join(' ')+'L'))
+  }
+ }
+})

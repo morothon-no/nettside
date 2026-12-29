@@ -86,7 +86,7 @@ const renderScreen=()=>{
   if(kart){
     kart.hidden=!['kort','lang','junior'].includes(id)
     kart.parentElement.classList.toggle('medkart',!kart.hidden)
-    visKart(id==='junior'?'junior':'begge')
+    visKart(['kort','lang','junior'].includes(id)?id:'begge')
   }
  }
  function route(initial){
@@ -104,6 +104,7 @@ const renderScreen=()=>{
     choose(id);document.getElementById(id).scrollIntoView({behavior:'instant'})
   }else if(initial){
     choose('kort')
+    if(kart)visKart('begge')
     if(id)document.getElementById(id)?.scrollIntoView({behavior:'instant'})
   }
  }

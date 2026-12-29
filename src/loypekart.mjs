@@ -31,8 +31,43 @@ function juniorkart(ruter){
   </g>`
 }
 
+// Bare tekstplasseringen er håndjustert. Prikken og pilretningen følger GPX-sporet.
+const merking={
+ kort:{
+  steg:2,
+  tekst:[[403,595],[400,505],[399,443],[396,354],[227,310],[166,413],[155,465],[150,550],[302,522],[243,648]],
+  piler:[670,2480,3760,5530,6650,9290]
+ },
+ lang:{
+  steg:5,
+  tekst:[[412,596],[412,507],[416,420],[400,365],[226,417],[302,263],[113,236],[220,141],[256,49],[55,35],[15,98],[-15,213],[103,151],[78,278],[50,383],[73,459],[260,497],[301,539],[219,618],[253,671]],
+  piler:[1300,2750,5670,7700,9700,12600,15600,19300]
+ }
+}
+function veivisere(id){
+ const {steg,tekst,piler}=merking[id]
+ const pil=m=>{
+  const [x,y]=posisjon(id,m),[a,b]=posisjon(id,m-55),[c,d]=posisjon(id,m+55)
+  return `<path transform="translate(${x} ${y}) rotate(${Math.atan2(d-b,c-a)*180/Math.PI})" d="M-11 -10L12 0 -11 10 -6 0Z" fill="white" stroke="#04252a" stroke-width="3" stroke-linejoin="round"/>`
+ }
+ const merke=([tx,ty],i)=>{
+  const km=i+1,m=km*1000,[x,y]=posisjon(id,m)
+  const ekstra=km%steg!==0||km===20
+  return `<g class="kmmerke${ekstra?' fin':''}" data-meter="${m}" role="button" tabindex="0" aria-label="Vis ${km} km i høydeprofilen">
+   <path class="kmstrek" d="M${x} ${y}L${tx} ${ty}" stroke="currentColor" stroke-width="1.8"/>
+   <circle cx="${x}" cy="${y}" r="5.5" fill="#04252a" stroke="currentColor" stroke-width="3"/>
+   <g transform="translate(${tx} ${ty})">
+    <circle r="26" fill="transparent"/>
+    <circle class="kmfelt" r="18" fill="#073036" stroke="currentColor" stroke-width="2"/>
+    <text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="white">${km}</text>
+   </g>
+  </g>`
+ }
+ return `<g class="veiviser for-${id}">${piler.map(pil).join('')}${tekst.map(merke).join('')}</g>`
+}
+
 // Rutene er projisert på det samme rutenettet. Koordinatene er i innhold/ruter.json.
-export function tegnKart(ruter,lop,esc,merknad){
+export function tegnKart(ruter,lop,esc,merknad,base){
  const navn=id=>esc(lop.find(l=>l.id===id)?.distanse)
  const [bx,by]=ruter.lang.start
  const strek=(500/ruter.metersPerUnit).toFixed(2)
@@ -49,6 +84,7 @@ export function tegnKart(ruter,lop,esc,merknad){
    </div>
    <div class="kartvindu">
     <svg class="spor" viewBox="-65 -4 530 748" role="group" aria-label="Juniormoro, Kortmoro og Langmoro har start og mål på Søgne stadion.">
+     <image class="terreng" data-src="${base}kart/sogne.webp" x="-80" y="-8" width="560" height="760" preserveAspectRatio="none" aria-hidden="true"/>
      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path class="langlinje" stroke="#1ff5e7" stroke-width="11" d="${ruter.lang.path}"/>
       <path class="kortkant" stroke="#032126" stroke-width="8" d="${ruter.kort.path}"/>
@@ -61,15 +97,21 @@ export function tegnKart(ruter,lop,esc,merknad){
       <circle cx="${bx}" cy="${by}" r="11" stroke="#031e22" stroke-width="4"/>
       <text x="${bx-5}" y="${by+45}">Søgne stadion</text>
       <g class="nord" fill="#c4dbdb" font-size="20"><path d="M397 39l-11 32 11-5 11 5Z"/><text x="397" y="95">N</text>
-       </g><g fill="#c4dbdb" font-size="20"><path d="M-21 706v7h${strek}v-7" stroke="currentColor" stroke-width="3" fill="none"/>
+       </g><g transform="translate(30 0)" fill="#c4dbdb" font-size="20"><path d="M-21 706v7h${strek}v-7" stroke="currentColor" stroke-width="3" fill="none"/>
        <text x="6" y="692">500 m</text>
       </g>
      </g>
      ${kartpunkter()}
+     ${veivisere('kort')}${veivisere('lang')}
      <g class="posisjon" pointer-events="none" aria-hidden="true" transform="translate(${bx} ${by})">
       <g class="markor"><circle r="22" fill="#ff603c" opacity=".32"/><circle r="11" fill="#ff603c" stroke="white" stroke-width="4"/></g>
      </g>
     </svg>
+   </div>
+   <div class="kartlag">
+    <button type="button" class="bakgrunn" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Kartbakgrunn</button>
+    <span class="kartkilde"><a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></span>
+    <span class="kmtips">Zoom inn for hver km</span>
    </div>
    <div class="forklaring">${[['vann','Drikkestasjon'],['fjell','Løypetopp']].map(([t,n])=>`<span><svg class="${t}" viewBox="-15 -15 30 30" aria-hidden="true">${symbol(t)}</svg>${n}</span>`).join('')}</div>
    <div class="avspiller">
@@ -90,6 +132,19 @@ export function tegnKart(ruter,lop,esc,merknad){
 
 export function aktivtKart(figur,velgDistanse){
  const valg=figur.querySelectorAll('[data-vis]'),linjer=figur.querySelector('.spor')
+ // Lokalt kart tegnet fra OpenFreeMap (OpenMapTiles / OpenStreetMap, des. 2026).
+ const lag=figur.querySelector('.bakgrunn'),kartbilde=linjer.querySelector('.terreng')
+ lag.onclick=()=>{
+  const aktiv=figur.classList.toggle('medterreng')
+  lag.setAttribute('aria-pressed',String(aktiv))
+  if(aktiv&&!kartbilde.hasAttribute('href'))kartbilde.setAttribute('href',kartbilde.dataset.src)
+ }
+ kartbilde.onerror=()=>{
+  figur.classList.remove('medterreng')
+  lag.setAttribute('aria-pressed','false')
+  lag.textContent='Kart utilgjengelig'
+  lag.disabled=true
+ }
  const begge=linjer.getAttribute('aria-label')
  let nullstillZoom
  const profil=kobleProfil(figur,velgDistanse)
@@ -97,7 +152,8 @@ export function aktivtKart(figur,velgDistanse){
   if(figur.dataset.spor!==id)nullstillZoom?.()
   figur.dataset.spor=id
   profil.velg(document.querySelector('.rute:not([hidden])')?.id)
-  linjer.setAttribute('viewBox',id==='junior'?'260 552 100 140':id==='kort'?'-29 270 468 466':'-65 -4 530 748')
+  const utsnitt=id==='junior'?'260 552 100 140':id==='kort'?'-29 270 468 466':'-65 -4 530 748'
+  linjer.setAttribute('viewBox',utsnitt)
   for(const b of valg)b.setAttribute('aria-pressed',String(b.dataset.vis===id))
   linjer.setAttribute('aria-label',id==='begge'?begge:figur.querySelector('.folger').textContent+' fra Søgne stadion og tilbake.')
  }

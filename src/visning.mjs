@@ -103,7 +103,7 @@ export function render(d,base,today=osloDate()){
  <section id="loyper" class="velger"><div class="inn"><h2 class="etikett">Hvilken løype passer deg?</h2><div class="valgmeny">${switches}</div></div></section>
  <section class="detalj inn" aria-label="Løypedetaljer">
  ${lop.map(r=>panel(r,d,open,file,today,samkart,base,plan)).join('')}
- ${samkart?tegnKart(ruter,lop,esc,f.karttekst):''}
+ ${samkart?tegnKart(ruter,lop,esc,f.karttekst,base):''}
  </section>
  ${early?'':program}
  <section class="info" id="priser"><div class="inn infogrid">
