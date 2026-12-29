@@ -65,7 +65,7 @@ export function github(send=fetch){
     if(!r.ok){
       if(r.status===401)throw Error('Nøkkelen er ugyldig eller utløpt. Bruk en ny nøkkel.')
       if([403,404].includes(r.status))throw Error('GitHub avviste forespørselen. Sjekk tilgang til nettside og Contents, eller prøv igjen senere.')
-      if([409,422].includes(r.status))throw Error('GitHub avviste endringen. Filen kan være endret. Åpne kontrollen på nytt.')
+      if([409,422].includes(r.status))throw Object.assign(Error('GitHub avviste endringen. Bruk nøkkelen til å hente nyeste versjon før du fortsetter.'),{conflict:true})
       throw Error('GitHub svarte med feil '+r.status+'. Kontroller status før du prøver igjen.')
     }
     return r.json()
@@ -87,8 +87,8 @@ export function github(send=fetch){
   async function publiser(data,version,key,undo=false){
     if(!sha.test(version)||!/^github_pat_[A-Za-z0-9_]+$/.test(key))throw Error('Bruk en avgrenset GitHub-nøkkel (fine-grained).')
     const result=await api(file,key,{branch:'main',sha:version,content:encode(data),message:undo?'Gjenopprett forrige løpsinnhold fra admin':'Oppdater løpsinnhold fra admin'})
-    if(!sha.test(result.commit?.sha))throw Error('Kontroller publiseringen i GitHub.')
-    return result.commit.sha
+    if(!sha.test(result.commit?.sha)||!sha.test(result.content?.sha))throw Error('Kontroller publiseringen i GitHub.')
+    return {revision:result.commit.sha,blob:result.content.sha}
   }
   return {les,forrige,publiser}
 }

@@ -405,9 +405,9 @@ test('Publisering låser riktig fil og utgave og bevarer norsk tekst',async()=>{
    assert.equal(body.sha,versjon)
    assert.equal(body.branch,'main')
    assert.deepEqual(JSON.parse(Buffer.from(body.content,'base64').toString()),data)
-   return Response.json({commit:{sha:eldre}})
+   return Response.json({commit:{sha:eldre},content:{sha:versjon}})
  })
- assert.equal(await klient.publiser(data,versjon,simulert),eldre)
+ assert.deepEqual(await klient.publiser(data,versjon,simulert),{revision:eldre,blob:versjon})
 })
 test('Feil nøkkel og versjon stoppes før skriving',async()=>{
  const k=github(()=>assert.fail())

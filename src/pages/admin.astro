@@ -1,5 +1,17 @@
 ---
-import {readdirSync} from 'node:fs'
+import {readdirSync,readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+const filename='innhold/lop.json'
+const bytes=readFileSync(filename)
+const version=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')
+let previous=null
+if(process.env.GITHUB_ACTIONS==='true'){
+  const git=(...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim()
+  const revisions=git('log','-2','--format=%H','--',filename).split('\n')
+  if(revisions[1])previous=JSON.parse(git('show',revisions[1]+':'+filename))
+}
+
 const media=['bilder','kart'].flatMap(dir=>readdirSync('public/'+dir,{recursive:true}).map(file=>dir+'/'+String(file).replaceAll('\\','/')))
 import YAML from 'yaml';
 import config from '../../.pages.yml?raw';
@@ -20,7 +32,7 @@ const cms = 'https://app.pagescms.org/github/morothon-no/nettside/main/file/lop'
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <title>Rediger nettsiden · Søgne Morothon</title>
 </head>
-<body data-media={JSON.stringify(media)} data-versjon={process.env.GITHUB_SHA || "lokal"} data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
+<body data-blob={version} data-previous={JSON.stringify(previous)} data-media={JSON.stringify(media)} data-versjon={process.env.GITHUB_SHA || "lokal"} data-source={JSON.stringify(data)} data-fields={JSON.stringify(fields)} data-base={base}>
 <header>
   <div class="wrap bar">
     <a class="brand" href={base} aria-label="Gå til Morothon">Søgne <strong>Morothon</strong></a>

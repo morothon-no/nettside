@@ -216,6 +216,9 @@ $('copy').onclick=async()=>{
 status();choose(active,-1,'',false);
 
 const api=github(), review=$('review')
+let baseline={data:clone(original),sha:document.body.dataset.blob}
+let previousContent=JSON.parse(document.body.dataset.previous)
+let refreshRequired=false
 let generation=0, pending, sending=false, watching=0
 const msg=(text,warn=false)=>{
   $('summary').textContent=text
@@ -287,14 +290,21 @@ async function prepare(undo){
   review.showModal()
   review.scrollTop=0
   try{
-    const current=await api.les()
+    if(refreshRequired&&window.top===window.self&&location.origin==='https://www.morothon.no'){
+      pending={undo}
+      msg('En annen versjon ligger på GitHub. Bruk nøkkelen til å hente den før du fortsetter. Dette publiserer ingenting.',true)
+      $('authorize').hidden=false
+      $('send').textContent='Hent nyeste versjon'
+      return
+    }
+    const current=baseline
     if(id!==generation)return
-    let target=undo?await api.forrige(current):clone(data)
+    let target=undo?(previousContent||await api.forrige(current)):clone(data)
     if(id!==generation)return
     if(undo&&issues(target,true))return
     let list=endringer(current.data,target)
     if(!list.length){
-      msg('Innholdet er allerede lagret i GitHub. Hvis du nettopp publiserte, kan nettsiden fortsatt være under oppdatering.')
+      msg('Ingen endringer å publisere. Utkastet er likt den innlastede versjonen.')
       return
     }
     const stale=!undo&&(!grunnlag||!lik(grunnlag,current.data))
@@ -324,7 +334,7 @@ async function prepare(undo){
         return
       }
       $('authorize').hidden=false
-      $('send').textContent=undo?'Gjenopprett og publiser':'Bekreft publisering'
+      $('send').textContent=refreshRequired?'Hent nyeste versjon':undo?'Gjenopprett og publiser':'Bekreft publisering'
       msg(undo?'Forrige versjon av løpsinnholdet publiseres på nytt. Lokale endringer beholdes i utkastet.':list.length+' '+(list.length===1?'endring blir synlig':'endringer blir synlige')+' på morothon.no når kontrollene er godkjent.')
     }
   }catch(err){if(id===generation)msg(err.message,true)}
@@ -370,7 +380,21 @@ $('send').onclick=async()=>{
   $('failure').textContent=''
   $('send').textContent='Sender til GitHub …'
   try{
+    if(!/^github_pat_[A-Za-z0-9_]+$/.test(token))throw Error('Bruk en personlig GitHub-nøkkel av typen fine-grained.')
+    if(refreshRequired){
+      const latest=await api.les('main',token)
+      const prev=undo?await api.forrige(latest,token):null
+      baseline=latest
+      previousContent=prev
+      original=clone(latest.data)
+      refreshRequired=false
+      review.close()
+      progress('Hentet nyeste innhold fra GitHub. Åpne kontrollen på nytt og velg endringene du vil beholde.')
+      return
+    }
     const commit=await api.publiser(target,sha,token,undo)
+    previousContent=baseline.data
+    baseline={data:clone(target),sha:commit.blob}
     original=clone(target)
     const dirty=partial||(undo&&!lik(data,grunnlag))
     if(!dirty){
@@ -385,10 +409,13 @@ $('send').onclick=async()=>{
     review.close()
     progress('Lagret i GitHub. Venter på at nettsiden skal bli oppdatert …')
     $('progress').scrollIntoView({block:'center'})
-    monitor(commit,target)
-  }catch(err){$('failure').textContent=err.message}
+    monitor(commit.revision,target)
+  }catch(err){
+    if(err.conflict)refreshRequired=true
+    $('failure').textContent=err.message
+  }
   finally{
     sending=$('cancelPublish').disabled=$('send').disabled=false
-    $('send').textContent=undo?'Gjenopprett og publiser':'Bekreft publisering'
+    $('send').textContent=refreshRequired?'Hent nyeste versjon':undo?'Gjenopprett og publiser':'Bekreft publisering'
   }
 }
