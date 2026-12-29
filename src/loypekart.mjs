@@ -71,7 +71,7 @@ export function tegnKart(ruter,lop,esc,merknad,base){
  const navn=id=>esc(lop.find(l=>l.id===id)?.distanse)
  const [bx,by]=ruter.lang.start
  const strek=(500/ruter.metersPerUnit).toFixed(2)
- return `<figure class="samkart" id="loypekart" data-spor="begge" aria-label="Juniormoro, Kortmoro og Langmoro i samme kart">
+ return `<figure class="samkart medterreng" id="loypekart" data-spor="begge" aria-label="Juniormoro, Kortmoro og Langmoro i samme kart">
   <div class="kartflate">
    <div class="kartmeny">
     <div role="group" aria-label="Vis løyper i kartet">
@@ -109,7 +109,7 @@ export function tegnKart(ruter,lop,esc,merknad,base){
     </svg>
    </div>
    <div class="kartlag">
-    <button type="button" class="bakgrunn" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Kartbakgrunn</button>
+    <button type="button" class="bakgrunn" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Kartbakgrunn</button>
     <span class="kartkilde"><a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></span>
     <span class="kmtips">Zoom inn for hver km</span>
    </div>
@@ -137,7 +137,6 @@ export function aktivtKart(figur,velgDistanse){
  lag.onclick=()=>{
   const aktiv=figur.classList.toggle('medterreng')
   lag.setAttribute('aria-pressed',String(aktiv))
-  if(aktiv&&!kartbilde.hasAttribute('href'))kartbilde.setAttribute('href',kartbilde.dataset.src)
  }
  kartbilde.onerror=()=>{
   figur.classList.remove('medterreng')
@@ -145,6 +144,7 @@ export function aktivtKart(figur,velgDistanse){
   lag.textContent='Kart utilgjengelig'
   lag.disabled=true
  }
+ kartbilde.setAttribute('href',kartbilde.dataset.src)
  const begge=linjer.getAttribute('aria-label')
  let nullstillZoom
  const profil=kobleProfil(figur,velgDistanse)

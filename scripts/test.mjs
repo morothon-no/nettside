@@ -338,7 +338,7 @@ test('Kalenderen følger utgaven, alle puljer og norsk tekst uten å splitte UTF
 
 test('Løypevalget gir en egen knapp for riktig plan og et felleskart uten bildetekst',()=>{
  const side=render({...d,forside:{...d.forside,karttekst:""}},"/nettside/","2027-05-01")
- const kart=side.match(/<figure class="samkart"[\s\S]*?<\/figure>/)[0]
+ const kart=side.match(/<figure class="samkart medterreng"[\s\S]*?<\/figure>/)[0]
  assert(!kart.includes('<figcaption'))
  for(const id of ['kort','lang']){
   const panel=side.split('<article class="rute" id="'+id+'"')[1].split('</article>')[0]
@@ -561,8 +561,9 @@ test('Juniormoro har eget nærkart, vendepunkt og renset GPS-spor',()=>{
  assert.equal(gpx.match(/<trkpt /g).length,759)
  assert(!/<(time|metadata|extensions|author|email)\b/i.test(gpx))
 })
-test('Kilometer følger GPS-avstand, og kartbakgrunnen lastes ved valg',()=>{
+test('Kilometer følger GPS-avstand, og kartbakgrunnen er på som standard',()=>{
  const html=render(d,'/nettside/')
+ assert(html.includes('class="bakgrunn" aria-pressed="true"'))
  assert(html.includes('data-src="/nettside/kart/sogne.webp"'))
  assert(!html.includes('href="/nettside/kart/sogne.webp"'))
  assert(readFileSync('public/kart/sogne.webp').length>0)
