@@ -67,19 +67,20 @@ function veivisere(id){
 }
 
 // Rutene er projisert på det samme rutenettet. Koordinatene er i innhold/ruter.json.
-export function tegnKart(ruter,lop,esc,merknad,base){
+export function tegnKart(ruter,lop,esc,merknad,base,enkelt=null){
  const navn=id=>esc(lop.find(l=>l.id===id)?.distanse)
+ const tittel=enkelt?esc(enkelt.navn)+' · '+navn(enkelt.id):'Juniormoro, Kortmoro og Langmoro i samme kart'
  const [bx,by]=ruter.lang.start
  const strek=(500/ruter.metersPerUnit).toFixed(2)
- return `<figure class="samkart medterreng" id="loypekart" data-spor="begge" aria-label="Juniormoro, Kortmoro og Langmoro i samme kart">
+ return `<figure class="samkart medterreng" id="loypekart" data-spor="${enkelt?.id||'begge'}" aria-label="${tittel}">
   <div class="kartflate">
    <div class="kartmeny">
-    <div role="group" aria-label="Vis løyper i kartet">
+    ${enkelt?`<strong class="kartnavn"><i></i>${tittel}</strong>`:`<div role="group" aria-label="Vis løyper i kartet">
      <button type="button" data-vis="begge" aria-pressed="true">Alle</button>
      <button type="button" data-vis="junior" aria-pressed="false"><i></i>${navn('junior')}</button>
      <button type="button" data-vis="kort" aria-pressed="false"><i></i>${navn('kort')}</button>
      <button type="button" data-vis="lang" aria-pressed="false"><i></i>${navn('lang')}</button>
-    </div>
+    </div>`}
     <button type="button" class="stor" aria-label="Forstørr løypekartet" title="Forstørr løypekartet"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
    </div>
    <div class="kartvindu">
@@ -165,6 +166,7 @@ export function aktivtKart(figur,velgDistanse){
  const knapp=figur.querySelector('.stor'),flate=figur.querySelector('.kartflate')
  if(typeof HTMLDialogElement==='undefined'){knapp.hidden=true;return velg}
  knapp.onclick=()=>{
+  const tilbake=document.activeElement
   const dialog=document.createElement('dialog')
   dialog.className='storkart'
   dialog.setAttribute('aria-label','Forstørret løypekart')
@@ -191,7 +193,8 @@ export function aktivtKart(figur,velgDistanse){
    profil.stopp()
    nullstill();nullstillZoom=null;figur.prepend(flate);dialog.remove()
    figur.style.minHeight='';knapp.hidden=false;document.body.classList.remove('stopp')
-   knapp.focus({preventScroll:true})
+   const fokus=tilbake?.matches('a[data-kart]')&&tilbake.offsetWidth?tilbake:knapp
+   fokus.focus({preventScroll:true})
   }
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   dialog.showModal();lukk.focus({preventScroll:true})

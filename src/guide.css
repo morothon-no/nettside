@@ -15,12 +15,11 @@
 .gbody a{color:var(--gronn);font-weight:700}
 .gbody aside{background:var(--papir);border-top:4px solid var(--mint);padding:clamp(1.15rem,2.5vw,2.3rem)}
 .gbody aside h3{margin-top:.6rem}
-.gbody aside a{display:block;border-top:1px solid var(--linje);padding:.8rem 0;text-decoration:none}
-.gbody aside a::after{content:'↗';float:right}
+.gbody aside a{display:flex;align-items:center;justify-content:space-between;gap:.65rem;border-top:1px solid var(--linje);padding:.8rem 0;text-decoration:none}
 .gbody aside a:hover{text-decoration:underline}
-.kurve,.gbody figure img{width:100%;display:block}
+.gbody figure img{width:100%;display:block}
 .gbody figure{margin-top:1rem}
-.malt,.merker{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.merker{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 .merker img{width:30%;object-fit:contain}
 .steg{padding:0}
 .steg li{display:grid;grid-template-columns:5rem 1fr auto;align-items:center;gap:.35rem;border-bottom:1px solid var(--linje);padding:.7rem 0}
@@ -32,4 +31,33 @@
 .guide h1{font-size:clamp(2.25rem,10.9vw,4.7rem)}
 .guide .knapp{flex:auto;padding-inline:.85rem}
 .guide .topp{gap:.4rem;font-size:.94rem}
+}
+.guide .gtekst h1,.gbody h2,.guidekart h2{line-height:1.03;text-wrap:balance}
+.gintro .knapper .knapp{flex:1 1 auto;max-width:18rem}
+.gbody aside a::after{content:"";width:.48rem;height:.48rem;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);flex:none;margin-right:.2rem}
+.gbody .note{margin-top:.9rem}
+.guidekart{border-bottom:1px solid var(--linje)}
+.guidekart h2{font-size:clamp(2.2rem,4vw,4rem)}
+.guidekart .ruteinfo p+p{margin-top:1rem}
+.kartnavn{display:flex;align-items:center;gap:.55rem;padding-left:.3rem}
+.samkart[data-spor=lang] .kartnavn i{background:#1ff5e7}
+.kartanker{display:inline-flex;align-items:center;gap:.45em;font-weight:700;color:var(--mint);padding-block:.6rem;margin:.45rem 0 -.6rem}
+.guidekart+.gbody{padding-top:clamp(2rem,3.5vw,3.5rem)}
+.guidekart .linjer a{padding-block:.4rem}
+@media(min-width:901px){
+ .guidekart .rute{gap:clamp(2rem,3vw,3.25rem)}
+ .guidekart .graf .diagram>svg{height:clamp(10rem,14vw,14rem)}
+}
+@media(max-width:460px){
+ .guide .gintro .knapper .knapp{padding-inline:.45rem;font-size:.92rem;min-height:46px}
+ .gintro .knapper{gap:.55rem}
+ .guidekart .linjer{justify-content:space-between}
+}
+@media(max-width:900px){
+ .guidekart .linjer{font-size:.95rem;gap:.6rem 1.2rem}
+}
+@media(max-width:820px){
+ .gintro .knapper .knapp{max-width:none}
+ .guide .gtekst h1{margin-bottom:.8rem}
+ .gbody p{font-size:1.05rem}
 }

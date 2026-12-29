@@ -589,3 +589,19 @@ test('Kontakt godtar e-post uten å åpne andre lenkefelt for e-post',()=>{
  a.kontakt[0].url='info@morothon.no?bcc=test@example.org'
  assert.equal(kontroller(a,[gruppe],()=>null).length,1)
 })
+import {tegnProfil,esc} from '../src/visning.mjs'
+import {tegnKart} from '../src/loypekart.mjs'
+test('Løypeguidene deler kart og høydeprofil med forsiden og åpner på valgt distanse',()=>{
+ const side=render(d,'/')
+ for(const id of ['kort','lang']){
+  const r=d.distanser.find(x=>x.id===id)
+  const graf=tegnProfil(r,ruter[id],true)
+  assert(side.includes(graf))
+  assert(graf.includes('data-id="'+id+'"'))
+  const kart=tegnKart(ruter,d.distanser,esc,'','/nettside/',r)
+  assert(kart.includes('data-spor="'+id+'"'))
+  assert(kart.includes('data-src="/nettside/kart/sogne.webp"'))
+  assert(!kart.includes('data-vis='))
+  assert(kart.includes('class="framdrift"'))
+ }
+})

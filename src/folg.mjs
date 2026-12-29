@@ -7,7 +7,7 @@ export function kobleProfil(figur,bytt){
  const leser=finn('.kartstatus'), info=finn('.kartinfo'), liten=finn('.minigraf')
  const profiler=[...document.querySelectorAll('.rute .diagram[data-id]')]
  const punktknapper=[...figur.querySelectorAll('[data-punkt]'),...profiler.flatMap(g=>[...g.querySelectorAll('button')])]
- const navnFor=r=>document.getElementById(r).querySelector('h2').textContent
+ const navnFor=r=>document.getElementById(r)?.getAttribute('aria-label')||''
  let id, meter, diagram, valgt, frame, sist, detalj, punktliste
  function vis(m,punkt){
   meter=Math.max(0,Math.min(m,total(id)))
@@ -129,6 +129,7 @@ export function kobleProfil(figur,bytt){
   liten.setAttribute('points','0,100 '+ruter[id].profile.map(([k,z])=>(k*1000/total(id)*500).toFixed(1)+','+(99-z/profilTak(id)*100).toFixed(1)).join(' ')+' 500,100')
   for(const el of figur.querySelectorAll('.pin')){
    const p=punkter[el.dataset.punkt],r=p[id]?id:'lang'
+   if(!navnFor(r))continue
    const navn=beskriv(p,r)+' på '+navnFor(r)
    el.querySelector('title').textContent=navn
    el.setAttribute('aria-label',navn)

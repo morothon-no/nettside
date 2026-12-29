@@ -58,7 +58,7 @@ h1>span{color:white;display:block;font-size:.775em;line-height:.99}
 .valgmeny{display:grid;grid-template-columns:repeat(4,1fr);margin:1.45rem -2vw 0}
 .valg{padding:0 2vw;display:block;text-decoration:none;min-width:0;border-left:1px solid var(--linje)}
 .valg:first-child{border:0}
-.valg span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(1rem,1.5vw,1.35rem);font-weight:750;color:var(--gronn)}
+.valg>span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(1rem,1.5vw,1.35rem);font-weight:750;color:var(--gronn)}
 .valg i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid #aac9c4;transition:background .2s}
 .valg i svg{width:17px;height:17px}
 .valg b{display:block;font-size:clamp(1.95rem,2.85vw,3rem);margin:.45rem 0 .7rem}
@@ -200,7 +200,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
  .valg{padding-inline:4vw}
  .valg b{font-size:clamp(1.6rem,6.7vw,2.15rem);margin:.36rem 0}
  .valg i{width:1.45rem;height:1.45rem}
- .valg span{font-size:.96rem;gap:.15rem}
+ .valg>span{font-size:.96rem;gap:.15rem}
  .valg small{font-size:.89rem}
  .rute,.program,.infogrid,.histGrid,.om{padding-block:2.6rem}
  .linjer{gap:.8rem 1.15rem}
@@ -220,10 +220,18 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 }
 @media(max-width:370px){
  .navknapp .knapp{display:none}
- .valg i{display:none}
+ .valg i{width:1.1rem;height:1.1rem;flex:none}
+ .valg i svg{width:13px;height:13px}
  .hero-inn .knapp{font-size:.88rem}
  .hovedmeny.vis{padding-bottom:.5rem}
- .valg span{font-size:.9rem}
+ .valg>span{font-size:clamp(.82rem,4.1vw,.9rem)}
+ .rute .knapper .knapp{width:100%}
+ .rute .knapper .prislenke{display:flex;align-items:baseline;gap:.45rem}
+ .rute .knapper{gap:.65rem}
+ .ruteinfo .linjer{font-size:.9rem;gap:.5rem .75rem}
+ .graflabel{gap:.18rem}
+ .graflabel span{width:100%}
+ .valg small{font-size:.86rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -438,3 +446,17 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 /* Toppikonene på Lindåsen og Lundeheia ligger tett på disse passeringene. */
 .for-lang :is([data-meter="7000"],[data-meter="18000"])>circle{display:none}
 .for-lang :is([data-meter="7000"],[data-meter="18000"]) .kmstrek{stroke-dasharray:0 22 100}
+
+.valg small,.slag,.ruteinfo p,.gtekst p{text-wrap:pretty}
+@media(max-width:480px){
+ .rute .graf+.linjer{font-size:.94rem;gap:.6rem 1rem}
+ .valg small{line-height:1.45}
+ .valg b{margin-bottom:.5rem}
+ .merom p{font-size:1.05rem}
+}
+
+.valginfo::before{content:' · '}
+@media(max-width:700px),(min-width:901px) and (max-width:1160px){
+ .valginfo{display:block}
+ .valginfo::before{content:none}
+}

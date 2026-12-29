@@ -9,7 +9,7 @@ export function visParkering(info,base,esc,ikon='<span aria-hidden="true">+</spa
  return `<details id="parkering"><summary>Hvor kan jeg parkere?${ikon}</summary>
   <div class="parkering"><div class="p-intro">
   ${innfart?`<p class="lead">${esc(innfart)}</p>
-    <a class="p-lenke" href="${parkOgReis}">Vis Park &amp; Ride i Google Maps <span aria-hidden="true">↗</span></a>`:''}
+    <a class="p-lenke" href="${parkOgReis}">Vis Park &amp; Ride i Google Maps <span class="lenkepil" aria-hidden="true"></span></a>`:''}
   ${beskjed?`<p class="beskjed p-skilt">${esc(beskjed).replace(/^([^\n]+)\n/,'<strong>$1</strong>\n')}</p>`:''}</div>
   ${innfart?`<figure>
     <a class="kartlenke p-kart" target="_blank" rel="noopener" href="${kart}" data-tekst="Park &amp; Ride og Søgne stadion" aria-label="Forstørr kartet over Park &amp; Ride og Søgne stadion">

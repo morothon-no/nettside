@@ -46,7 +46,7 @@ export function render(d,base,today=osloDate()){
  const fellesFoto=bilder.length&&bilder.every(b=>b.fotograf===bilder[0].fotograf)?bilder[0].fotograf:''
  const galleri=bilder.length||album?`<section class="inn galleri" id="bilder" aria-labelledby="galleritittel">
   <div class="galleritopp"><h2 id="galleritittel">Bilder fra løpet</h2>
-   ${album?`<a href="${album}">${/https:\/\/(?:www\.)?facebook\.com\//i.test(album)?'Flere bilder på Facebook':'Åpne bildealbumet'} <span aria-hidden="true">↗</span></a>`:''}
+   ${album?`<a href="${album}">${/https:\/\/(?:www\.)?facebook\.com\//i.test(album)?'Flere bilder på Facebook':'Åpne bildealbumet'} <span class="lenkepil" aria-hidden="true"></span></a>`:''}
   </div>
   ${bilder.length?`<div class="bilderad">${bilder.map(b=>{
     const src=file(b.bilde),tekst=esc(b.bildetekst||'Løpsbilde fra Søgne Morothon')
@@ -61,7 +61,7 @@ export function render(d,base,today=osloDate()){
  const submenu=`<a href="#loyper">Løyper</a>${plansnarvei}<a href="#lopsdagen">Løpsdagen</a><a href="#historikk">Resultater og historikk</a>${galleri?'<a href="#bilder">Bilder</a>':''}<a href="#om">Om løpet</a>`
  const cta=`<a class="knapp" href="${anchor(top[1])}">${esc(top[0])}</a>`
  const samkart=safeMedia(f.sporKort)==='kart/kort.gpx'&&safeMedia(f.sporLang)==='kart/lang.gpx'
- const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?(/^ca\.?\s/i.test(r.start)?'Ca. kl. ':'Start kl. ')+esc(r.start.replace(/^ca\.?\s*/i,''))+' · Påmelding på stedet':(r.alder?esc(r.alder)+' · ':'')+'Start kl. '+esc(r.start)}</small></a>`).join('')
+ const switches=lop.map((r)=>`<a href="#${esc(r.id)}" class="valg" data-valg="${esc(r.id)}"><span>${esc(r.distanse)}<i>${ic('pluss')}</i></span><b>${esc(r.navn)}</b><small>${r.id==='barn'?(/^ca\.?\s/i.test(r.start)?'Ca. kl. ':'Start kl. ')+esc(r.start.replace(/^ca\.?\s*/i,''))+'<span class="valginfo">Påmelding på stedet</span>':(r.alder?esc(r.alder):'')+'<span'+(r.alder?' class="valginfo"':'')+'>Start kl. '+esc(r.start)+'</span>'}</small></a>`).join('')
  const foto=safeMedia(f.bilde)
  const myrbilde=foto==='bilder/morothon-i-myra.webp'
  const maal=myrbilde?'width="1889" height="1261"':'width="1536" height="2048"'
@@ -117,7 +117,7 @@ export function render(d,base,today=osloDate()){
  ${phase==='etter'?'':history}
  ${d.nyheter?.length?`<section class="inn nyheter"><h2>Aktuelt</h2>${d.nyheter.map(n=>`<article><time>${dato(n.dato)}</time><h3>${esc(n.tittel)}</h3><p>${esc(n.tekst)}</p>${n.url?`<a href="${url(n.url)}">Les mer om ${esc(n.tittel)}</a>`:''}</article>`).join('')}</section>`:''}
  ${galleri}
- <section class="inn merom" aria-labelledby="guide-navn"><h2 id="guide-navn" class="etikett">Terrengløp i Søgne, Kristiansand · Agder</h2><p>Ny på sti eller tilbake for en ny runde? Bli kjent med løypene på Sørlandet før start.</p><div>${guider(d).map(g=>`<a href="${base}${g.slug}/">${esc(g.navn)}${g.r?" · "+esc(g.r.distanse):""}<span aria-hidden="true">↗</span></a>`).join("")}</div></section>
+ <section class="inn merom" aria-labelledby="guide-navn"><h2 id="guide-navn" class="etikett">Terrengløp i Søgne, Kristiansand · Agder</h2><p>Ny på sti eller tilbake for en ny runde? Bli kjent med løypene på Sørlandet før start.</p><div>${guider(d).map(g=>`<a href="${base}${g.slug}/">${esc(g.navn)}${g.r?" · "+esc(g.r.distanse):""}<span class="lenkepil" aria-hidden="true"></span></a>`).join("")}</div></section>
  <section class="inn om" id="om"><div><div class="etikett">Om løpet</div><h2>${esc(d.om.tittel)}</h2></div><div>${d.om.tekst.split(/\n\s*\n/).map(s=>`<p>${esc(s)}</p>`).join('')}</div></section>
  ${d.sponsorer?.length?`<section class="inn partnere" id="samarbeidspartnere" aria-labelledby="partnertittel">
  <h2 class="etikett" id="partnertittel">Våre samarbeidspartnere</h2>
@@ -134,6 +134,20 @@ export function render(d,base,today=osloDate()){
  <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><details class="om-statistikk"><summary>Besøksstatistikk</summary><p>Vi bruker Cloudflare Web Analytics for å se hvor mange som besøker sidene, hvor trafikken kommer fra og hvor raskt sidene laster. Målingen bruker ingen informasjonskapsler. Vi respekterer Do Not Track og Global Privacy Control. <a href="https://www.cloudflare.com/web-analytics/">Les om Cloudflare Web Analytics</a></p></details><a href="${base}admin/">For arrangører</a></div></footer>
  <a class="tiltopp" href="#topp" aria-label="Til toppen" title="Til toppen" hidden>${ic('opp')}</a>`
 }
+export function tegnProfil(r,profile,samkart){
+ const short=profile?.km
+ const pts=profile?.profile.map(([x,y])=>[+(x/short*500).toFixed(1),+(167-y/profilTak(r.id)*154).toFixed(1)].join(',')).join(' ')
+ return `<div class="graf"><div class="graflabel"><b>Høydeprofil</b><span>${ic('topp')} Topp ${profile.maxM} moh. · ca. ${profile.climbM} m opp</span></div>
+ <div class="diagram" ${samkart?'data-id="'+r.id+'"':''}>
+ <svg role="img" aria-label="Høydeprofil for ${esc(r.navn)}, høyeste punkt ${profile.maxM} meter over havet" viewBox="0 0 500 170" preserveAspectRatio="none">
+ <defs><linearGradient id="g${esc(r.id)}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#10c9ba" stop-opacity=".42"/><stop offset="1" stop-color="#10c9ba" stop-opacity=".06"/></linearGradient></defs>
+ <path fill="none" stroke="#c4d9d5" stroke-dasharray="3 5" d="M0 44H500M0 105H500M0 167H500"/>
+ <polygon fill="url(#g${esc(r.id)})" points="0,167 ${pts} 500,167"/><polyline stroke="#007b70" stroke-linejoin="round" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none" points="${pts}"/></svg>
+ ${samkart?profilpunkter(r.id)+'<span class="lodd"></span>':''}</div>
+ <div class="aksen"><span>Start</span><span>${(short/2).toLocaleString('nb-NO',{maximumFractionDigits:1})} km</span><span>Mål · ${short.toFixed(1).replace('.',',')} km</span></div>
+ ${samkart?'<div class="profilstatus"></div><p class="bruksinfo">Dra langs profilen eller trykk på et punkt for å følge løypa.</p>':''}</div>`
+}
+
 function panel(r,d,open,file,today,samkart,base,plan){
  const l=d.lenker, f=d.forside
  const name={kort:'Kort',lang:'Lang',junior:'Junior',barn:'Barn'}[r.id]
@@ -142,18 +156,8 @@ function panel(r,d,open,file,today,samkart,base,plan){
  const profile=safeMedia(track)==='kart/'+r.id+'.gpx'&&data?.profile?data:null
  const p=currentPrice(d,r.id,today)
  const pinmap=profile&&safeMedia(map)==='kart/'+data.mapWebp
- const maplink=r.id==='junior'&&samkart&&map==='kart/junior.jpg'?`<a class="til-junior" href="#loypekart">${ic('kart')} Vis juniorkart</a>`:map?`<a class="kartlenke" ${pinmap?'data-kart="'+r.id+'"':''} href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} Vis løypekart</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
- const short=profile?.km
- const pts=profile?.profile.map(([x,y])=>[+(x/short*500).toFixed(1),+(167-y/profilTak(r.id)*154).toFixed(1)].join(',')).join(' ')
- const graph=profile?`<div class="graf"><div class="graflabel"><b>Høydeprofil</b><span>${ic('topp')} Topp ${profile.maxM} moh. · ca. ${profile.climbM} m opp</span></div>
- <div class="diagram" ${samkart?'data-id="'+r.id+'"':''}>
- <svg role="img" aria-label="Høydeprofil for ${esc(r.navn)}, høyeste punkt ${profile.maxM} meter over havet" viewBox="0 0 500 170" preserveAspectRatio="none">
- <defs><linearGradient id="g${esc(r.id)}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#10c9ba" stop-opacity=".42"/><stop offset="1" stop-color="#10c9ba" stop-opacity=".06"/></linearGradient></defs>
- <path fill="none" stroke="#c4d9d5" stroke-dasharray="3 5" d="M0 44H500M0 105H500M0 167H500"/>
- <polygon fill="url(#g${esc(r.id)})" points="0,167 ${pts} 500,167"/><polyline stroke="#007b70" stroke-linejoin="round" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none" points="${pts}"/></svg>
- ${samkart?profilpunkter(r.id)+'<span class="lodd"></span>':''}</div>
- <div class="aksen"><span>Start</span><span>${(short/2).toLocaleString('nb-NO',{maximumFractionDigits:1})} km</span><span>Mål · ${short.toFixed(1).replace('.',',')} km</span></div>
- ${samkart?'<div class="profilstatus"></div><p class="bruksinfo">Dra langs profilen eller trykk på et punkt for å følge løypa.</p>':''}</div>`:map?`<a href="${file(map)}" class="kartlenke kartmini" data-tekst="Løypekart for ${esc(r.navn)}"><img src="${file(map)}" loading="lazy" alt="Åpne løypekart for ${esc(r.navn)}"></a>`:`<div class="barnmerke">${ic('barn')}<h3>Premie til alle barna</h3><p>Påmelding ved start og mål på ${esc(d.arrangement.sted)}.</p></div>`
+ const maplink=r.id==='junior'&&samkart&&map==='kart/junior.jpg'?`<a class="til-junior" href="#loypekart">${ic('kart')} Vis juniorkart</a>`:map?`<a class="kartlenke" ${pinmap?'data-kart="'+r.id+'"':''} href="${file(map)}" target="_blank" rel="noopener" data-tekst="Løypekart for ${esc(r.navn)}">${ic('kart')} ${pinmap&&samkart?'Forstørr kart':'Vis løypekart'}</a>`:`<a href="${url(l.kart)}">${ic('sted')} Finn stadion</a>`
+ const graph=profile?tegnProfil(r,profile,samkart):map?`<a href="${file(map)}" class="kartlenke kartmini" data-tekst="Løypekart for ${esc(r.navn)}"><img src="${file(map)}" loading="lazy" alt="Åpne løypekart for ${esc(r.navn)}"></a>`:`<div class="barnmerke">${ic('barn')}<h3>Premie til alle barna</h3><p>Påmelding ved start og mål på ${esc(d.arrangement.sted)}.</p></div>`
  return `<article class="rute" id="${esc(r.id)}" aria-label="${esc(r.navn)}"><div class="ruteinfo">
  <div class="etikett">${esc(r.distanse)} · ${esc(r.alder||'Terrengløp')}</div>
  <h2>${esc(r.navn)}</h2><p>${esc(r.beskrivelse)}</p>

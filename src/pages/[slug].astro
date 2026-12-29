@@ -12,7 +12,8 @@ import ruter from '../../innhold/ruter.json'
 import {guider,omtale} from '../guide.mjs'
 import '../parkering.css'
 import {visParkering} from '../parkering.mjs'
-import {ordmerke,esc} from '../visning.mjs'
+import {tegnKart} from '../loypekart.mjs'
+import {ordmerke,esc,tegnProfil} from '../visning.mjs'
 import {safeMedia,safeLink,kontaktlenke} from '../season.mjs'
 import {iLoype} from '../punkter.mjs'
 import {planvalg} from '../planvalg.mjs'
@@ -51,27 +52,43 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 <h1>{g.navn}</h1><p>{g.ingress}</p>
 <div class="knapper">
 {r&&plan&&<a class="knapp" href={base+'lopsplan/?loype='+id}>Min løpsplan</a>}
-<a class="knapp ramme" href={slug==='historien'?safeLink(l.historikk):base+'#'+(id||'loyper')}>{r?'Se løype og påmelding':slug==='historien'?'Finn min historie':'Velg distanse'}</a>
-</div></div>
+<a class="knapp ramme" href={slug==='historien'?safeLink(l.historikk):base+'#'+(id||'loyper')}>{r?'Påmelding og priser':slug==='historien'?'Finn min historie':'Velg distanse'}</a>
+</div>
+{profil&&<a class="kartanker" href="#loypekart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3V5Zm7-3v17m6-14v17"/></svg>Se løypekart</a>}
+</div>
 {bilde&&<figure><img src={base+bilde} alt={motiv.bildetekst} fetchpriority="high"/>{motiv.fotograf&&<figcaption>{motiv.fotograf}</figcaption>}</figure>}
 </div></section>
-<div class="inn gbody">
-<article>
-{r&&<>
+{profil&&<section class="inn medkart guidekart" aria-label="Løypekart og høydeprofil">
+<article class="rute" id={id} aria-label={r.navn}>
+<div class="ruteinfo">
 <div class="etikett">Start og mål · {a.sted}</div>
 <h2>{r.distanse} i Søgneskogene</h2>
 <p>Du starter kl. {r.start} i Søgne i Kristiansand. {r.drikkestasjoner>0&&'Underveis har du '+vannTekst(r.drikkestasjoner)+'.'}</p>
-{profil&&<>
 <p>{id==='kort'?'Spar litt krefter til den siste delen av turen. Etter drikkestasjonen før Lundeheia skal du fortsatt opp på toppen. Derfra har du igjen den siste turen ned mot stadion.':'Del turen i tre. Finn en rytme frem til Lindåsen, bruk Nepstadmyra som holdepunkt på vei til Torjusheia, og spar litt til Lundeheia. Selv etter den siste drikkestasjonen venter en stigning.'}</p>
-<h3>Høydeprofil</h3>
-<svg class="kurve" viewBox="0 0 500 142" role="img" aria-label={'Høydeprofil for '+r.navn+', høyeste punkt '+profil.maxM+' moh.'}>
-<polygon points={'0,142 '+profil.profile.map(([x,y])=>[x/profil.km*500,138-y*.56].join(',')).join(' ')+' 500,142'} fill="#98f5e7" stroke="#006e67" stroke-width="2"/></svg>
-<div class="malt"><span>Ca. {profil.climbM} m stigning</span><span>Topp {profil.maxM} moh.</span></div>
-<h3>Langs løypa</h3>
+</div>
+<div>
+<Fragment set:html={tegnProfil(r,profil,true)}/>
+<div class="linjer">
+
+{plan&&<a href={base+'#loypekart'}>Sammenlign løyper</a>}
+<a download href={base+spor}>Last ned GPX</a>
+{kart&&kart!=='kart/'+profil.mapWebp&&<a href={base+kart}>Ekstra løypekart</a>}
+</div></div>
+</article>
+<Fragment set:html={tegnKart(ruter,d.distanser,esc,f.karttekst,base,r)}/>
+</section>}
+<div class="inn gbody">
+<article>
+{r&&!profil&&<>
+<div class="etikett">Start og mål · {a.sted}</div>
+<h2>{r.distanse} i Søgneskogene</h2>
+<p>Du starter kl. {r.start} i Søgne i Kristiansand. {r.drikkestasjoner>0&&'Underveis har du '+vannTekst(r.drikkestasjoner)+'.'}</p>
+<div class="knapper">{kart&&<a href={base+kart}>Åpne løypekart</a>}{spor&&<a href={base+spor} download>Last ned GPX</a>}</div>
+</>}
+{profil&&<>
+<h2>Langs løypa</h2>
 <ol class="steg">{iLoype(id).map(p=><li><b>{km(p[id])}</b><span>{p.navn}</span><small>{p.type==='vann'?'Drikke':'Topp'}</small></li>)}</ol>
 <p class="note">Avstandene er omtrentlige og følger GPS-sporet. Drikkestasjonene kan flyttes.</p>
-</>}
-<div class="knapper">{kart&&<a href={base+kart}>Åpne løypekart</a>}{spor&&<a href={base+spor} download>Last ned GPX</a>}</div>
 </>}
 {slug==='mitt-forste-terrenglop'&&<>
 <h2>Start med en tur på sti</h2>
@@ -107,4 +124,10 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 </aside>
 </div></main>
 <footer><div class="inn topp"><Fragment set:html={ordmerke(base,base)}/><a href={base+'#kontakt'}>Kontakt</a></div></footer>
+<script>
+ const figur=document.querySelector('.guidekart .samkart')
+ if(figur){
+  import("../loypekart.mjs").then(({aktivtKart})=>aktivtKart(figur)(figur.dataset.spor))
+ }
+</script>
 </body></html>

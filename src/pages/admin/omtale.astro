@@ -35,7 +35,7 @@ const bilder=[{bilde:d.forside.bilde,bildetekst:d.forside.bildetekst,fotograf:d.
 <div class="fotos">{bilder.map(b=><a href={base+safeMedia(b.bilde)} download><img src={base+safeMedia(b.bilde)} alt={b.bildetekst} loading="lazy"/>{b.fotograf||'Last ned bilde'} ↓</a>)}</div>
 <h2>Sjekkliste for ny utgave</h2>
 {d.lenker.paamelding&&<p><a href={d.lenker.paamelding}>Sjekk årets oppføring hos EQ Timing</a> først. Kontroller at individuelle løp og stafett er skilt.</p>}
-{ kilder.map(([navn,link,hjelp])=><p><a href={link}>{navn} ↗</a> · {hjelp}</p>)}
+{ kilder.map(([navn,link,hjelp])=><p><a href={link}>{navn} <span class="lenkepil" aria-hidden="true"></span></a> · {hjelp}</p>)}
 <p>Etter endringer kan det ta tid før kalenderne og søkemotorene viser den nye informasjonen. Sjekk søk, visninger og klikk månedlig og sammenlign samme periode før løpet hvert år.</p>
 </main></body></html>
 <script>

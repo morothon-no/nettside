@@ -6,3 +6,7 @@
   font-display: swap;
   src: url('./morothon-display.woff2') format('woff2');
 }
+
+/* Små lenkepiler uten avhengighet av symboler i systemskriften. */
+.lenkepil{display:inline-block;width:.7em;height:.7em;border-top:2px solid;border-right:2px solid;position:relative;flex:none;margin-inline:.25em}
+.lenkepil::after{content:"";position:absolute;top:-1px;right:0;width:135%;height:2px;transform-origin:right;transform:rotate(-45deg);background:currentColor}

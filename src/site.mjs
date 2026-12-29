@@ -121,6 +121,11 @@ const renderScreen=()=>{
  document.querySelectorAll('a.kartlenke').forEach(a=>a.addEventListener('click',e=>{
    if(e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||typeof HTMLDialogElement==='undefined')return
    e.preventDefault()
+   if(kart&&a.dataset.kart){
+     visKart(a.dataset.kart)
+     kart.querySelector('.stor').click()
+     return
+   }
    const box=document.createElement('dialog')
    box.className='kart';box.setAttribute('aria-label',a.dataset.tekst)
    const img=new Image();img.src=a.href;img.alt=a.dataset.tekst

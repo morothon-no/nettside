@@ -546,7 +546,7 @@ function progress(text){
   const box=$('progress')
   box.hidden=false
   box.replaceChildren(document.createTextNode(text+' '))
-  const a=$el('a','Følg publiseringen ↗')
+  const a=$el('a','Følg publiseringen')
   a.href='https://github.com/morothon-no/nettside/actions/workflows/nettside.yml'
   a.rel='noopener noreferrer';a.target='_blank'
   box.append(a)
