@@ -382,6 +382,8 @@ import {github,valgListe,velg,endringer,kontroller} from '../src/publisering.mjs
 const versjon='a'.repeat(40), eldre='b'.repeat(40)
 const simulert='test-okt'
 test('Eldre kladd kan publisere én aldersgrense uten å bytte ut sponsorene',()=>{
+ // Faste testdata slik at redaksjonelle endringer ikke påvirker testen.
+ const data={distanser:[{id:'kort',alder:''}],sponsorer:[{navn:'A'},{navn:'B'}]}
  const kladd=structuredClone(data)
  kladd.distanser[0].alder='Fra 13 år'
  kladd.sponsorer.reverse()

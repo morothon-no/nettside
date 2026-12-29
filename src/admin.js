@@ -423,7 +423,7 @@ async function monitor(commit,target){
       }
     }catch{}
   }
-  if(id===watching)progress('GitHub har lagret endringen, men publisering er ikke bekreftet. Sjekk byggestatus.')
+  if(id===watching)progress('Endringen er lagret i GitHub, men er ennå ikke bekreftet på nettsiden. Ikke send på nytt. Velg «Følg publiseringen» for å sjekke status. Ved rødt kryss, del lenken til kjøringen med den som drifter siden.')
 }
 $('send').onclick=async()=>{
   if(!pending||sending)return
