@@ -70,7 +70,7 @@ function update(){
  const label=highlight?'Mest stigning':m===0?'Start på stadion':p?(p[1]==='mål'?'Mål på stadion':p[0]):'I løypa'
  set('place',label);set('km',km(m));set('alt',Math.round(at(m,1))+' m');set('left',Math.round(r.pf.at(-1)[2]-at(m,2))+' m')
  const delta=x=>x<100?'under 100 m':km(x)
- set('next',highlight?'Ca. '+time(progress(r.hi[0]))+'–'+time(progress(r.hi[0]+1000))+' gjennom denne kilometeren.':vann?'Neste drikke om '+delta(vann[2]-m)+' · '+vann[0]+'.':m===r.dist?'Her er du i mål.':delta(r.dist-m)+' igjen til mål på '+maal+'.')
+ set('next',highlight?'Ca. '+time(progress(r.hi[0]))+'–'+time(progress(r.hi[0]+1000))+' gjennom denne kilometeren.':vann?'Neste drikkestasjon om '+delta(vann[2]-m)+' · '+vann[0]+'.':m===r.dist?'Her er du i mål.':delta(r.dist-m)+' igjen til mål på '+maal+'.')
  set('eta',highlight?'+'+r.hi[1]+' m':(m===0?'Kl. ':'Ca. kl. ')+time(progress(m)))
  $('scrub').value=m;$('scrub').setAttribute('aria-valuetext',label+' · '+km(m)+' · '+$('left').textContent+' opp igjen · '+$('eta').textContent)
  r.pts.forEach((pt,i)=>press('pt'+i,pt[2]===m))

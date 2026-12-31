@@ -50,3 +50,8 @@
  .dagsprogram .tidliste>div{gap:.5rem}
  .dagsprogram .tidliste b{min-width:4.9rem}
 }
+#priser{container-type:inline-size}
+@container (max-width:26rem){
+ #priser .pris{flex-direction:column;align-items:flex-start;gap:.35rem}
+ #priser .pris div:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75rem;text-align:left}
+}

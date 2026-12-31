@@ -12,9 +12,9 @@ function prisoversikt({d,today,phase,open,esc,url}){
  else if(!l.paamelding&&today<=a.paameldingTil&&phase!=='etter')status='Mer informasjon om påmelding kommer.'
  return `${priser.map(p=>`<div class="pris">
   <div><strong>${esc(p.alder)} · ${esc(p.navn)}</strong><small>${p.fra<=today&&today<=p.til?'Til og med '+kortDato(p.til):kortDato(p.fra)+' – '+kortDato(p.til)}</small></div>
-  <div><b>${Number(p.pris)+Number(p.lisens)} kr</b><small>inkl. ${esc(p.lisens)} kr lisens</small></div>
+  <div><b>${Number(p.pris)+Number(p.lisens)} kr</b><small>${esc(p.pris)} kr + ${esc(p.lisens)} kr i lisens</small></div>
  </div>`).join('')}
- <p class="fint">Prisene inkluderer engangslisens. Barneløpet har egen påmelding på stadion. <a href="${url(l.lisens)}">Les om lisens</a>.</p>
+ <p class="fint">Totalprisen er startkontingenten pluss engangslisensen. Barneløpet har egen påmelding på stadion. <a href="${url(l.lisens)}">Les om lisens</a>.</p>
  ${open?`<a class="knapp mork" href="${url(l.paamelding)}">Påmelding hos EQ Timing</a>`:`<p>${status}</p>`}`
 }
 

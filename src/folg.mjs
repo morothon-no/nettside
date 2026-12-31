@@ -30,7 +30,7 @@ export function kobleProfil(figur,bytt){
   slider.value=String(Math.round(meter))
   slider.parentElement.style.setProperty('--x',andel+'%')
   const dist=km(meter)+' · '+Math.round(z)+' moh.'
-  const neste=vann?'Neste drikke om '+(vann[id]-meter<100?'under 100 m':km(vann[id]-meter)):kmIgjen>0?(kmIgjen<100?'Under 100 m':km(kmIgjen))+' til mål':'Tilbake på stadion'
+  const neste=vann?'Neste drikkestasjon om '+(vann[id]-meter<100?'under 100 m':km(vann[id]-meter)):kmIgjen>0?(kmIgjen<100?'Under 100 m':km(kmIgjen))+' til mål':'Tilbake på stadion'
   const tittel=(p?type(p)+' · ':'')+(hvor?hvor+' · ':'')
   const verdi=tittel+dist+' '+neste
   if(slider.getAttribute('aria-valuetext')!==verdi){

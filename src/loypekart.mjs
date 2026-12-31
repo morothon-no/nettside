@@ -5,7 +5,7 @@ function juniorkart(ruter){
  const xy=m=>posisjon('junior',m).map((n,i)=>(n-[260,552][i])*5)
  const merke=(m,navn,tx,ty)=>{
   const [x,y]=xy(m)
-  return `<g class="juniorpunkt" role="button" tabindex="0" data-meter="${m}" aria-label="Vis ${navn} i høydeprofilen">
+  return `<g class="juniorpunkt" role="button" tabindex="0" data-meter="${m}" aria-label="Vis ${navn==='Vending'?'vendepunktet':navn} i høydeprofilen">
     <path d="M${x} ${y} L${tx} ${ty}" stroke="#c1dddc" stroke-width="2"/>
     <circle cx="${x}" cy="${y}" r="8" fill="#04252a" stroke="#fff" stroke-width="4"/>
     <rect x="${tx-55}" y="${ty-35}" width="110" height="70" fill="transparent"/>

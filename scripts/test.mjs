@@ -498,7 +498,7 @@ test('FAQ deler tider, distanser, sted og drikkestasjoner uten å endre redaktø
  Object.assign(finn('lang'),{start:'08.40 eller 10.20',distanse:'22 km'})
  Object.assign(finn('junior'),{navn:'Unge',alder:'11–16 år',distanse:'4 km'})
  const html=render(n,'/')
- for(const x of ['Henting på Test &lt;arena&gt;','11 og 22 km – Hovedstart kl. 10.20','uten tidtaking kl. 08.40','Korte har 1 drikkestasjon.','Unge (11–16 år) 4 km'])assert(html.includes(x),x)
+ for(const x of ['Henting på Test &lt;arena&gt;','11 og 22 km – Hovedstart kl. 10.20','uten tidtaking kl. 08.40','Korte har én drikkestasjon.','Unge (11–16 år) 4 km'])assert(html.includes(x),x)
  assert(n.praktisk[0].svar.startsWith('[puljer]'))
  finn('lang').start='11.10'
  const svar=medFakta(n).praktisk[0].svar
@@ -693,5 +693,23 @@ test('Forhåndsvisning peker på riktig distanse og riktig del av utkastet',()=>
  assert.equal(anker('oppmote',null,true),'parkering')
  for(const side of ['nyheter','oppmote','starttider','priser','paamelding','kart','praktisk','om','kontakt','lenker']){
   assert(html.includes('id="'+anker(side)+'"'),side)
+ }
+})
+
+test('Prisoversikten viser totalen og skiller startkontingent fra lisens',()=>{
+ const n=structuredClone(d)
+ const vis=()=>render(n,'/','2027-01-02')
+ assert(vis().includes('<b>390 kr</b><small>350 kr + 40 kr i lisens</small>'))
+ assert(vis().includes('<b>550 kr</b><small>500 kr + 50 kr i lisens</small>'))
+ n.priser[0].lisens=45
+ assert(vis().includes('<b>395 kr</b><small>350 kr + 45 kr i lisens</small>'))
+})
+test('Lundeheia ligger ved den siste lokale toppen i begge høydeprofilene',()=>{
+ const p=punkter.find(x=>x.navn==='Lundeheia')
+ for(const id of ['kort','lang']){
+  const m=p[id]
+  const topp=Math.max(...ruter[id].profile.filter(([km])=>Math.abs(km*1000-m)<250).map(([,h])=>h))
+  assert(Math.abs(topp-hoyde(id,m))<1)
+  assert(hoyde(id,m)>hoyde(id,m+100))
  }
 })

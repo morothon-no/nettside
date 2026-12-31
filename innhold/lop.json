@@ -38,7 +38,7 @@
       "id": "kort",
       "navn": "Kortmoro",
       "distanse": "10 km",
-      "beskrivelse": "En kortere tur gjennom Søgneskogene med rikelig med motbakker og flotte opplevelser. Du velger selv om du vil ha tidtaking.",
+      "beskrivelse": "En kortere tur gjennom Søgneskogene med mange motbakker og flotte naturopplevelser. Du velger selv om du vil ha tidtaking.",
       "start": "09.00 eller 10.00",
       "alder": "Fra 13 år",
       "drikkestasjoner": "2",
@@ -58,7 +58,7 @@
       "id": "junior",
       "navn": "Juniormoro",
       "distanse": "3 km",
-      "beskrivelse": "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «[juniordistanse] – Ungdom».",
+      "beskrivelse": "En tur fra stadion i retning Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «[juniordistanse] – Ungdom».",
       "start": "10.05",
       "alder": "10–17 år",
       "drikkestasjoner": "",
@@ -123,7 +123,7 @@
     },
     {
       "sporsmal": "Hvilken pulje bør jeg velge?",
-      "svar": "[puljer]\nHvis du regner med å bruke mer enn 3–3,5 timer, anbefaler vi tidlig start der det er mulig."
+      "svar": "[puljer]\nHvis du regner med å bruke over tre timer, anbefaler vi tidlig start der det er mulig."
     },
     {
       "sporsmal": "Kan jeg løpe uten tidtaking?",
@@ -143,7 +143,7 @@
     },
     {
       "sporsmal": "Hva er lisensen?",
-      "svar": "Lisensen går til Norges Friidrettsforbund og kommer i tillegg til startkontingenten. Se lisensordningen hos forbundet for detaljer."
+      "svar": "Engangslisensen går til Norges Friidrettsforbund. Den kommer i tillegg til startkontingenten og er regnet med i totalprisene vi viser her."
     },
     {
       "sporsmal": "Blir det stafett?",
@@ -192,7 +192,7 @@
   ],
   "om": {
     "tittel": "Den gangen vi måtte finne veien hjem",
-    "tekst": "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på [sted]. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
+    "tekst": "Det første Morothon-løpet ble arrangert i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på [sted]. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
   },
   "kontakt": [
     {

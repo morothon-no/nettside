@@ -6,7 +6,7 @@ const gamle=new Map([
  ],
  [
   "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på Søgne stadion. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen.",
-  "Det første Morothon gikk i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på [sted]. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
+  "Det første Morothon-løpet ble arrangert i 1992. I de tidlige årene tok løperne buss inn i skogen. Derfra måtte de finne veien hjem på egen hånd. Det var ingen løypemerking, og noen brukte ukene før start til å prøve ut snarveier.\n\nI dag er løypene merket, og vi starter og avslutter på [sted]. Noen løper for å sette rekord. Andre vil slå naboen eller bare komme seg gjennom myra. Søgne Friidrett og Søgne Skiklubb arrangerer løpet sammen."
  ],
  [
   "Alle løpene starter og slutter på Søgne stadion.",
@@ -14,7 +14,7 @@ const gamle=new Map([
  ],
  [
   "På 10 og 20 km går hovedstarten kl. 10.00. Tror du at du vil bruke mer enn 3–3,5 timer, anbefaler vi å starte kl. 09.00.",
-  "[puljer]\nHvis du regner med å bruke mer enn 3–3,5 timer, anbefaler vi tidlig start der det er mulig."
+  "[puljer]\nHvis du regner med å bruke over tre timer, anbefaler vi tidlig start der det er mulig."
  ],
  [
   "Ja. Velg puljen uten tidtaking kl. 09.00 på 10 eller 20 km. Da publiserer vi ikke resultatet ditt.",
@@ -34,7 +34,7 @@ const gamle=new Map([
  ],
  [
   "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «3 km – Ungdom».",
-  "En tur inn i Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «[juniordistanse] – Ungdom»."
+  "En tur fra stadion i retning Hellersdalen og tilbake til stadion. Hos EQ Timing finner du løpet under «[juniordistanse] – Ungdom»."
  ]
 ])
 export function oppgraderFakta(d){

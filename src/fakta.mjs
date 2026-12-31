@@ -1,7 +1,8 @@
 import {starter} from './planvalg.mjs'
 import {klokke, avstander} from './program.mjs'
 
-export const vannTekst=n=>n+' '+(Number(n)===1?'drikkestasjon':'drikkestasjoner')
+const antall=['ingen','én','to','tre','fire','fem','seks','sju','åtte','ni','ti','elleve','tolv']
+export const vannTekst=(n,medOrd=false)=>(medOrd?antall[Number(n)]??n:n)+' '+(Number(n)===1?'drikkestasjon':'drikkestasjoner')
 
 function puljer(lop,uten){
  const grupper=new Map()
@@ -26,7 +27,7 @@ export function fakta(d){
   sted:d.arrangement.sted,
   puljer:puljer(lop,false),
   tidtaking:puljer(lop,true),
-  drikke:vann.map(r=>r.navn+' har '+vannTekst(r.drikkestasjoner)+'.').join(' '),
+  drikke:vann.map(r=>r.navn+' har '+vannTekst(r.drikkestasjoner,true)+'.').join(' '),
   kort:kort.navn,lang:lang.navn,
   junior:junior.navn+(junior.alder?' ('+junior.alder+')':''),
   juniordistanse:junior.distanse
