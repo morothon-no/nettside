@@ -418,7 +418,7 @@ details p{font-size:1rem;padding-bottom:1rem;border-bottom:1px solid var(--linje
 .medterreng .kartkilde,.samkart:is([data-spor=kort],[data-spor=lang]):not(.medterreng) .kartflate:not(.zoomet) .kmtips{display:inline}
 .kartkilde a{color:inherit}
 .medterreng :is(.voksenkart,.juniordetaljer) text{stroke:#04252a;stroke-width:6px;paint-order:stroke}
-/* Toppikonene på Lindåsen og Lundeheia ligger tett på disse passeringene. */
+/* Toppikonene på Linnåsen og Lundeheia ligger tett på disse passeringene. */
 .for-lang :is([data-meter="7000"],[data-meter="18000"])>circle{display:none}
 .for-lang :is([data-meter="7000"],[data-meter="18000"]) .kmstrek{stroke-dasharray:0 22 100}
 

@@ -81,7 +81,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 <h2>{r.distanse} i Søgneskogene</h2>
 <p class="guidetider">{start}</p>
 {r.drikkestasjoner>0&&<p>Underveis har du {vannTekst(r.drikkestasjoner)}.</p>}
-<p>{id==='kort'?'Spar litt krefter til den siste delen av turen. Etter drikkestasjonen før Lundeheia skal du fortsatt opp på toppen. Derfra har du igjen den siste turen ned mot stadion.':'Del turen i tre. Finn en rytme frem til Lindåsen, bruk Nepstadmyra som holdepunkt på vei til Torjusheia, og spar litt til Lundeheia. Selv etter den siste drikkestasjonen venter en stigning.'}</p>
+<p>{id==='kort'?'Spar litt krefter til den siste delen av turen. Etter drikkestasjonen før Lundeheia skal du fortsatt opp på toppen. Derfra har du igjen den siste turen ned mot stadion.':'Del turen i tre. Finn en rytme frem til Linnåsen, bruk Nepstadmyra som holdepunkt på vei til Torjusheia, og spar litt til Lundeheia. Selv etter den siste drikkestasjonen venter en stigning.'}</p>
 </div>
 <div>
 <Fragment set:html={tegnProfil(r,profil,true)}/>
@@ -122,7 +122,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',',')+' km'
 <h2>Fra stadion til skogen</h2>
 <p>På Tangvall i Søgne, vest i Kristiansand, starter et terrengløp som tar deg fra idrettsanlegget og ut på skogsstiene i Agder. På en og samme tur kan du få både høstsol mellom furutrærne og vann langt opp på leggen.</p>
 {plan&&<><h3>Samme start, ulike turer</h3>
-<p>Følg løypene fra {a.sted} til Gloppa på <a href={base+'#loypekart'}>felleskartet</a>. Se hvor Langmoro drar nordover til Lindåsen og Nepstadmyra mens Kortmoro tar en kortere vei mot Lundeheia.</p>
+<p>Følg løypene fra {a.sted} til Gloppa på <a href={base+'#loypekart'}>felleskartet</a>. Se hvor Langmoro drar nordover til Linnåsen og Nepstadmyra mens Kortmoro tar en kortere vei mot Lundeheia.</p>
 <h3>Hvilken bakke husker du best?</h3><p>På Langmoro kommer Torjusheia etter en lang tur i skogen. På begge distanser får du Lundeheia mot slutten. Trykk på en topp i kartet for å se hvor i høydeprofilen du er.</p></>}
 {(d.galleri||[]).filter(b=>b.bilde!==motiv.bilde&&safeMedia(b.bilde)).slice(0,2).map(b=><figure><img src={base+safeMedia(b.bilde)} loading="lazy" alt={b.bildetekst}/><figcaption>{b.fotograf}</figcaption></figure>)}
 </>}

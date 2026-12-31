@@ -122,7 +122,7 @@ test('Samme avstand i kart og profil. To drikkestasjoner på kort og tre på lan
    }
   }
  }
- assert.deepEqual(punkter.filter(p=>p.type==='fjell').map(p=>p.navn),['Lindåsen','Torjusheia','Lundeheia'])
+ assert.deepEqual(punkter.filter(p=>p.type==='fjell').map(p=>p.navn),['Linnåsen','Torjusheia','Lundeheia'])
  for(const [p,x,y,z] of [[1,184,203,232],[3,136,336,203],[5,234,569,117]]){
   const [u,v]=posisjon('lang',punkter[p].lang)
   assert(Math.hypot(x-u,y-v)<1)
