@@ -196,5 +196,9 @@ const renderScreen=()=>{
    document.body.append(box);box.showModal();document.body.classList.add('stopp')
  }))
 }
-renderScreen()
-if(draft)window.addEventListener('storage',e=>{if(e.key==='morothon:utkast:v1')renderScreen()})
+if(!draft)renderScreen()
+else import('./tilgang.mjs').then(async({sjekkUtkast})=>{
+ if(!await sjekkUtkast()){location.replace(base+'admin/');return}
+ renderScreen()
+ window.addEventListener('storage',e=>{if(e.key==='morothon:utkast:v1')renderScreen()})
+})

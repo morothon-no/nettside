@@ -1,0 +1,50 @@
+---
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import '@fontsource-variable/dm-sans'
+import './skrift.css'
+const base=import.meta.env.BASE_URL
+const bytes=readFileSync('innhold/lop.json')
+const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')
+---
+<!doctype html>
+<html lang="nb">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="referrer" content="no-referrer"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <meta name="robots" content="noindex,nofollow"/>
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://morothon-publisering.damofra75.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"/>
+ <title>Logg inn · Søgne Morothon</title>
+ <link rel="icon" type="image/webp" href={base+'bilder/loper.webp'}/>
+</head>
+<body data-side={Astro.props.side} data-versjon={process.env.GITHUB_SHA||'lokal'} data-blob={blob}>
+ <main id="port" style={'--skog:url('+base+'bilder/skog.webp)'}>
+  <section>
+   <img src={base+'bilder/loper.webp'} alt="" width="65" height="76"/>
+   <div>Søgne Morothon</div>
+   <h1>Arrangørinnlogging</h1>
+   <p id="melding" role="status">Bruk GitHub-kontoen din med redigeringstilgang til Morothon.</p>
+   <button type="button" id="inn" disabled>Logg inn med GitHub</button>
+   <noscript>Du må slå på JavaScript for å logge inn.</noscript>
+   <a href={base}>Tilbake til nettsiden</a>
+  </section>
+ </main>
+ <script src="./adminport.js"></script>
+</body>
+</html>
+<style is:global>
+ body:has(#port){margin:0;background:#03262a}
+ #port{min-height:100vh;min-height:100svh;display:grid;place-items:center;box-sizing:border-box;padding:1rem;color:white;text-align:center;font:1rem/1.55 "DM Sans Variable",sans-serif;background:linear-gradient(180deg,#03262a99,#031c20ec),var(--skog) center / cover}
+ #port section{max-width:26rem}
+ #port img{object-fit:contain}
+ #port section div{margin:.7rem auto;color:#25efe0;font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:.93rem}
+ #port h1{margin:.6rem 0 1rem;text-transform:uppercase;font:italic 700 clamp(2.1rem,10.4vw,3.55rem)/1.1 'Morothon Display',sans-serif}
+ #port p{color:#dcf2ef;margin:0 auto 1.55rem;max-width:35ch}
+ #port button,#port a{display:block;margin:auto;font:inherit;cursor:pointer;font-weight:740}
+ #port button{border:0;border-radius:.45rem;color:#03272c;background:#25efe0;min-height:52px;width:min(100%,19rem)}
+ #port button:hover{background:#a7fff8}
+ #port button:disabled{opacity:.65;cursor:wait}
+ #port a{width:fit-content;padding:1rem 0;color:white;text-underline-offset:.24rem}
+ #port :focus-visible{outline:3px solid white;outline-offset:4px}
+</style>

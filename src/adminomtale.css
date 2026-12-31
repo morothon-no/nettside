@@ -1,0 +1,8 @@
+.pakke{max-width:50rem;margin:auto;padding:2rem 5% 5rem;overflow-wrap:anywhere}
+.pakke h2{font-size:2rem;margin:2rem 0 1rem}
+.pakke section{margin-block:1.5rem}
+.pakke textarea{display:block;width:100%;margin-block:.5rem;white-space:pre-wrap}
+.pakke label{font-weight:750}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fotos img{width:100%;aspect-ratio:1.55;object-fit:cover;display:block}
+@media(max-width:500px){.fotos{grid-template-columns:1fr}.pakke textarea{min-height:10rem}}

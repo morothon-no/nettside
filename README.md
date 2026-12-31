@@ -6,9 +6,9 @@ Dette prosjektet publiserer løpssiden på www.morothon.no. Påmeldingen hos EQ 
 
 ## Redigering
 
-- Åpne «For arrangører» for å prøve en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Verktøy» samler besøksstatistikk, bilder, kopiering av utkast og angre. «Forkast utkast» henter den innlastede versjonen på nytt.
-- Velg «Publiser». Kontroller før- og etterverdier. For eldre utkast må du velge hvilke endringer som skal bli med. Hele listen må velges samlet når rekkefølgen eller antall rader er endret.
 - Velg «Logg inn med GitHub» på https://www.morothon.no/admin/. Du må ha skrivetilgang til nettside. Økten varer i inntil tre timer i samme fane. Logg ut etter bruk. Lokale utkast blir liggende.
+- Prøv en endring på egen enhet. Den lagres i denne nettleseren. Bruk «Forhåndsvis» for å kontrollere siden på mobil og PC. «Verktøy» samler besøksstatistikk, bilder, kopiering av utkast og angre. «Forkast utkast» henter den innlastede versjonen på nytt.
+- Velg «Publiser». Kontroller før- og etterverdier. For eldre utkast må du velge hvilke endringer som skal bli med. Hele listen må velges samlet når rekkefølgen eller antall rader er endret.
 - En bekreftelse oppdaterer innhold/lop.json på main med versjonskontroll. Vent på bekreftelse fra nettsiden. Ved feil kan du følge publiseringen i Actions. En avvist endring kan kontrolleres på nytt uten å forkaste utkastet.
 - «Angre siste publisering» viser forrige versjon av innhold/lop.json og lagrer den som en ny endring etter bekreftelse. Dette gjelder også endringer fra Pages CMS og siste lagring som eventuelt feilet under bygging. Bilder, kode og andre filer endres ikke.
 - Nye filer lastes opp i Pages CMS før de velges i admin. «Ta med utkast» gir en lokal kopi. Ikke publiser hemmeligheter eller originalspor med treningsdata. GitHub-historikken er offentlig.
@@ -85,7 +85,7 @@ Sjekk alle perioder og eventuelle årstall i fritekst før publisering. Bekreft 
 
 ## Søkesider og løpskalendere
 
-Årets utgave i Pages CMS er felles kilde til løpsdato, navn, distanser, startvalg, galleri, spørsmål og praktisk informasjon. De seks undersidene ligger på faste adresser og oppdateres ved publisering. Kalendertekster, bilder, lenker til aktuelle oppføringer og søkeverktøy finnes under [Løpskalendere, bilder og søk](https://www.morothon.no/admin/omtale/). Denne siden er offentlig uten søkeindeksering. Den viser publiserte opplysninger, ikke lokale utkast. Ingen eksterne meldinger sendes automatisk.
+Årets utgave i Pages CMS er felles kilde til løpsdato, navn, distanser, startvalg, galleri, spørsmål og praktisk informasjon. De seks undersidene ligger på faste adresser og oppdateres ved publisering. Kalendertekster, bilder, lenker til aktuelle oppføringer og søkeverktøy finnes under [Løpskalendere, bilder og søk](https://www.morothon.no/admin/omtale/). Denne siden krever samme innlogging som redigering og viser siste lagrede versjon på GitHub. Admin og forhåndsvisning kontrollerer tilgang hos publiseringstjenesten før de viser data. Nettsidekoden og det publiserte løpsinnholdet er offentlig. Ingen eksterne meldinger sendes automatisk.
 
 Etter publisering, sjekk EQ Timing og kalenderne mot dato, distanser og eventuell stafett. Kontroller «Endre» mot riktig år. Bruk kun bilder dere kan viderelisensiere eller har samtykke til å distribuere. Ved endret trasé må redaksjonelle løypebeskrivelser, høydegrunnlag og GPS-punkter gjennomgås. Ved nye GPX-filnavn skjuler guiden gammel høydeprofil og punkter. Ved endring av sted utenfor Søgne må geografiske opplysninger også oppdateres.
 

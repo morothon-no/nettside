@@ -130,4 +130,9 @@ choose(valgtLoype(params.get('loype'),params.get('utkast')==='1',['kort','lang']
 new ResizeObserver(paint).observe($('graph'))
 window.addEventListener('beforeprint',paint)
 }
-if($('oppsett'))startPlan($('oppsett'))
+if(new URLSearchParams(location.search).get('utkast')==='1'){
+ import('./tilgang.mjs').then(async({sjekkUtkast})=>{
+   if(!await sjekkUtkast()){location.replace(import.meta.env.BASE_URL+'admin/');return}
+   if($('oppsett'))startPlan($('oppsett'))
+ })
+}else if($('oppsett'))startPlan($('oppsett'))

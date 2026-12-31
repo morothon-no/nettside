@@ -75,4 +75,11 @@ if(live){
  for(const p of pages)assert(sitemap.includes('<loc>'+base+p+'</loc>'))
 }
 for(const p of ['404.html','admin/index.html','admin/omtale/index.html'])assert(!read(p).includes('morothon-statistikk'))
-assert(read('admin/index.html').includes('Besøksstatistikk'))
+assert(!html.includes('For arrangører')&&!html.includes('href="'+new URL(base).pathname+'admin/"'))
+for(const p of ['admin/index.html','admin/omtale/index.html']){
+ const port=read(p)
+ assert(port.includes('Logg inn med GitHub')&&port.includes('id="inn"'))
+ for(const marker of ['data-source=','data-previous=','data-media=','data-fields=','id="editor"','id="publish"','Besøksstatistikk','Forslag til rettelse','dash.cloudflare.com','<textarea','<input']){
+  assert(!port.includes(marker),p+' inneholder '+marker)
+ }
+}

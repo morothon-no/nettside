@@ -1,0 +1,143 @@
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="__BASE__" aria-label="Se nettsiden">Søgne <strong>Morothon</strong></a>
+    <div class="actions">
+      <a href="__BASE__" class="back">Se nettsiden</a>
+      <button id="preview" class="transfer">Forhåndsvis</button>
+      <button id="publish" class="primary">Publiser<span id="changeCount" hidden></span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Slå på JavaScript i nettleseren for å redigere utkast.</noscript>
+  <div class="heading">
+    <div class="identity">
+      <h1 id="title">Morothon</h1>
+      <p id="saved" role="status">Endringer lagres automatisk i denne nettleseren.</p>
+    </div>
+    <div class="actions">
+      <button id="edition"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ny utgave</button>
+      <button id="tools" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Verktøy</button>
+      <div class="account"><small id="who" role="status"></small><button class="dark" id="login" data-compact="Logg ut">Logg ut</button></div>
+    </div>
+  </div>
+  <p id="progress" role="status" hidden></p>
+  <button id="fix" hidden></button>
+  <div class="layout">
+    <aside>
+      <label class="mobile"><span>Rediger</span><select id="sections"></select></label>
+      <nav id="nav" aria-label="Rediger innhold"></nav>
+    </aside>
+    <section class="paper" aria-labelledby="section">
+      <div class="eyebrow" id="areaName">Årets løp</div>
+      <h2 id="section" tabindex="-1">Dato og sted</h2>
+      <p id="hint"></p>
+      <div id="editor"></div>
+    </section>
+  </div>
+</main>
+<dialog id="utilities" aria-labelledby="toolTitle">
+  <div class="headrow"><h2 id="toolTitle">Verktøy</h2><button data-close>Lukk</button></div>
+  <h3>Nettsiden</h3>
+  <div class="toolset">
+    <a href="__BASE__" target="_blank" rel="noopener">Se nettsiden <span class="lenkepil" aria-hidden="true"></span></a>
+    <a href="https://dash.cloudflare.com/7abd3bf4d65ed1b4395258ef99938ee5/web-analytics/overview?siteTag~in=82d26e195b3f4f378770a7b2ea80d1f6&amp;excludeBots=Yes" target="_blank" rel="noopener noreferrer">Besøksstatistikk i Cloudflare <span class="lenkepil" aria-hidden="true"></span></a>
+    <a href="__BASE__admin/omtale/">Løpskalendere, bilder og søk <span class="lenkepil" aria-hidden="true"></span></a>
+    <a id="cms" href="https://app.pagescms.org/github/morothon-no/nettside/main/file/lop" target="_blank" rel="noopener noreferrer">Bilder og filer i Pages CMS <span class="lenkepil" aria-hidden="true"></span></a>
+  </div>
+  <h3>Utkast på denne enheten</h3>
+  <div class="toolset">
+    <button id="store">Lagre utkast</button>
+    <button id="share">Ta med utkast</button>
+    <button id="restoreEdition" hidden>Hent forrige utkast</button>
+    <button id="reset">Forkast utkast</button>
+  </div>
+  <h3>Publisert innhold</h3>
+  <div class="toolset"><button id="undo">Angre siste publisering</button></div>
+  <small>Du får se endringene før du bekrefter.</small>
+</dialog>
+<dialog id="media" aria-labelledby="mediaTitle">
+  <div class="headrow"><h2 id="mediaTitle">Velg bilde</h2><button data-close>Lukk</button></div>
+  <p>Velg en fil som allerede ligger på nettsiden. <a href="https://app.pagescms.org/github/morothon-no/nettside/main/file/lop" target="_blank" rel="noopener noreferrer">Last opp i Pages CMS <span class="lenkepil" aria-hidden="true"></span></a></p>
+  <div id="mediaList"></div>
+</dialog>
+<dialog id="view" aria-labelledby="viewtitle">
+  <div class="bar toolbar">
+    <h2 id="viewtitle">Forhåndsvisning</h2>
+    <div class="actions">
+      <button id="phone">Mobil</button><button id="desktop">PC</button>
+      <a id="previewTab" href="__BASE__?utkast=1" target="_blank" rel="noopener">Egen fane</a>
+      <button data-close>Lukk</button>
+    </div>
+  </div>
+  <div id="screen"><iframe title="Utkast til Morothons nettside" id="site" src="about:blank"></iframe></div>
+</dialog>
+<dialog id="new" aria-labelledby="newtitle">
+  <form id="newform">
+    <span class="eyebrow">Kopier årets oppsett</span>
+    <h2 id="newtitle">Ny utgave</h2>
+    <p>Vi lagrer én kopi av forrige utkast i denne nettleseren. Ingenting publiseres før du velger det selv.</p>
+    <label>Ny løpsdato<input required type="date" id="raceDate" /></label>
+    <div id="yearFields" hidden>
+      <div class="yearSummary">
+        <strong id="yearName"></strong>
+        <div id="yearDates"></div>
+        <small>Priser inkludert lisens</small><div id="yearPrices"></div>
+      </div>
+      <h3>EQ Timing</h3>
+      <small>Begge lenkene kan legges inn senere under «Årets løp» → «Påmelding». Påmeldingen åpner automatisk når datoen er nådd og felleslenken er på plass.</small>
+      <div class="grid">
+        <label>Felles påmeldingslenke<input type="url" placeholder="https://" id="yearRegistration" /></label>
+        <label>Startliste<input type="url" placeholder="https://" id="yearList" /></label>
+      </div>
+      <details><summary>Juster datoer og priser</summary>
+        <div class="grid">
+          <label>Påmelding fra<input type="date" id="yearFrom" /></label>
+          <label>Påmelding til<input type="date" id="yearUntil" /></label>
+        </div>
+        <div id="periods"></div>
+      </details>
+      <h3>Dette følger med</h3>
+      <div id="carry"></div>
+      <small>Du kan redigere alt i utkastet. Gamle påmeldingslenker, startliste, nyheter og toppbeskjed fjernes. Kontroller avtaler og fritekst før publisering.</small>
+    </div>
+    <p id="yearError" class="err" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Avbryt</button><button id="yearCreate" class="dark" disabled>Bekreft og opprett utkast</button></div>
+  </form>
+</dialog>
+<dialog id="export" aria-labelledby="exporttitle">
+  <div class="headrow"><h2 id="exporttitle">Ta med utkast</h2><button data-close>Lukk</button></div>
+  <p>Utkastet er bare lagret her. Du må ha redigeringstilgang for å endre nettsiden for andre.</p>
+  <div id="issues"></div>
+  <h3>Rediger i Pages CMS</h3>
+  <p>Bruk «Publiser» i admin for å publisere utkastet direkte. I Pages CMS kan du laste opp nye filer eller redigere feltene manuelt.</p>
+  <a class="btn dark" href="https://app.pagescms.org/github/morothon-no/nettside/main/file/lop" target="_blank" rel="noopener noreferrer">Åpne Pages CMS</a>
+  <h3>Ta vare på en kopi</h3>
+  <div class="actions"><button id="download">Last ned JSON</button><button id="copy">Kopier JSON</button></div>
+  <p role="status" id="copyfeedback"></p>
+  <details>
+    <summary>Overfør hele utkastet via GitHub</summary>
+    <p>Kopier JSON, åpne filen og sammenlign med gjeldende innhold først. Lim inn hele teksten og kontroller endringene før du lagrer. Da kan nettsiden oppdateres.</p>
+    <a target="_blank" rel="noopener noreferrer" href="https://github.com/morothon-no/nettside/edit/main/innhold/lop.json">Rediger lop.json på GitHub</a>
+    <textarea id="json" aria-label="Innhold i JSON-format" rows="5" readonly></textarea>
+  </details>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="headrow">
+    <h2 id="reviewTitle" tabindex="-1" autofocus>Publiser på nettsiden</h2>
+    <button id="cancelPublish" class="quiet" data-close>Lukk</button>
+  </div>
+  <p id="summary" role="status"></p>
+  <div id="checks"></div>
+  <div id="changes"></div>
+  <button class="dark" id="reconcile" hidden>Se gjennom valgte endringer</button>
+  <section id="authorize" hidden>
+    <p>Forrige versjon lagres automatisk i GitHub. Du kan angre fra admin.</p>
+    <p id="failure" class="warn" role="alert"></p>
+    <button class="dark" id="send">Bekreft publisering</button>
+  </section>
+</dialog>
+<dialog id="ask" aria-labelledby="question">
+  <h2 id="question">Forkaste utkastet?</h2><p id="explanation"></p>
+  <form method="dialog" class="actions"><button value="cancel" autofocus>Avbryt</button><button value="ok" id="accept" class="danger">Forkast</button></form>
+</dialog>

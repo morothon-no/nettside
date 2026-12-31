@@ -109,7 +109,7 @@ export function render(d,base,today=osloDate()){
  ${lesMer.map(g=>`<a href="${base}${g.slug}/">${esc(g.navn)}</a>`).join('')}</div>
  <div><h3>Kontakt</h3>${d.kontakt.map(k=>`<a href="${esc(kontaktlenke(k.url))}">${esc(k.navn)}</a>`).join('')}</div>
  <div><h3>Arrangører</h3><a href="${url(l.klubb)}">Søgne Friidrett</a><a href="${url(l.skiklubb)}">Søgne Skiklubb</a></div></div>
- <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><details class="om-statistikk"><summary>Besøksstatistikk</summary><p>Vi bruker Cloudflare Web Analytics for å se hvor mange som besøker sidene, hvor trafikken kommer fra og hvor raskt sidene laster. Målingen bruker ingen informasjonskapsler. Vi respekterer Do Not Track og Global Privacy Control. <a href="https://www.cloudflare.com/web-analytics/">Les om Cloudflare Web Analytics</a></p></details><a href="${base}admin/">For arrangører</a></div></footer>
+ <div class="inn fotnote"><span>© ${year} ${esc(a.navn)}</span><details class="om-statistikk"><summary>Besøksstatistikk</summary><p>Vi bruker Cloudflare Web Analytics for å se hvor mange som besøker sidene, hvor trafikken kommer fra og hvor raskt sidene laster. Målingen bruker ingen informasjonskapsler. Vi respekterer Do Not Track og Global Privacy Control. <a href="https://www.cloudflare.com/web-analytics/">Les om Cloudflare Web Analytics</a></p></details></div></footer>
  <a class="tiltopp" href="#topp" aria-label="Til toppen" title="Til toppen" hidden>${ic('opp')}</a>`
 }
 export function tegnProfil(r,profile,samkart){

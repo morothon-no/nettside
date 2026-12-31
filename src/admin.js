@@ -1,14 +1,20 @@
 import {omrader,tekster as texts,sideFor,anker} from './adminstruktur.mjs'
 import {dato,kontaktlenke,season} from './season.mjs'
-import {github,startLogin,sjekkSvar,kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
+import {kontroller,lik,endringer,valgListe,velg} from './publisering.mjs'
 import {oppgraderFakta} from './eldre-utkast.mjs'
 import {fakta,fyll} from './fakta.mjs'
 import {program,oppgraderProgram} from './program.mjs'
 import {nyUtgave,byttUtkast} from './utgave.mjs'
+import markup from './redaktor.html?raw'
+import './admin.css'
+
+export function vis({current:initial,session,api,base,logout,lukk}){
+document.title='Rediger nettsiden · Søgne Morothon'
+document.body.innerHTML=markup.replaceAll('__BASE__',base)
 const $=id=>document.getElementById(id);
-const {base,fields,source}=document.body.dataset;
-const groups=JSON.parse(fields);let original=JSON.parse(source);
-const mediafiler=new Set(JSON.parse(document.body.dataset.media))
+const groups=__MOROTHON_FIELDS__
+let original=initial.data
+const mediafiler=new Set(__MOROTHON_MEDIA__)
 const key='morothon:utkast:v1',preview=base+'?utkast=1';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const $el=(tag,text,style)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(style)e.className=style;return e};
@@ -473,6 +479,13 @@ $('preview').onclick=()=>{
   $('previewTab').href=link
   $('view').showModal();fit();$('site').src=link;
 };
+// Egen forhåndsvisning får en kopi av fanens økt uten at den havner i adressen.
+$('previewTab').onclick=e=>{
+ const dest=new URL(e.currentTarget.href)
+ if(dest.origin!==location.origin)return
+ const tab=window.open('','_blank')
+ if(tab){e.preventDefault();tab.opener=null;tab.location.replace(dest.href)}
+}
 $('view').onclose=()=>{$('site').src='about:blank'};
 new ResizeObserver(fit).observe($('screen'));
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
@@ -501,9 +514,9 @@ $('copy').onclick=async()=>{
 };
 selectPage(active,-1,'',false);status(loadError?'Kunne ikke åpne forrige utkast. Viser innholdet fra nettsiden.':'',loadError);
 
-const api=github(), review=$('review')
-let baseline={data:clone(original),sha:document.body.dataset.blob}
-let previousContent=oppgraderFakta(oppgraderProgram(JSON.parse(document.body.dataset.previous)))
+const review=$('review')
+let baseline={data:clone(original),sha:initial.sha}
+let previousContent=null
 let refreshRequired=false
 let generation=0, pending, sending=false, watching=0
 const msg=(text,warn=false)=>{
@@ -519,67 +532,11 @@ window.addEventListener('storage',e=>{
   }
 })
 $('store').onclick=()=>{if(save())status('Utkast lagret på denne enheten kl. '+new Date().toLocaleTimeString('nb-NO')+'. Ingen endringer er publisert.')}
-const authKey='morothon:okt',pendingKey='morothon:innlogging'
-const secure=window.top===window.self&&location.origin==='https://www.morothon.no'
-let session=null,expiryTimer
+$('who').textContent=session.login
+$('login').onclick=logout
 function actionLabel(undo){
-  if(!session)return 'Logg inn med GitHub'
   return refreshRequired?'Hent nyeste versjon':undo?'Gjenopprett og publiser':'Bekreft publisering'
 }
-function setSession(value){
-  clearTimeout(expiryTimer)
-  session=value?.until>Date.now()&&value?.ticket?value:null
-  if(session){
-    sessionStorage.setItem(authKey,JSON.stringify(session))
-    expiryTimer=setTimeout(()=>setSession(null),session.until-Date.now())
-  }else{
-    try{sessionStorage.removeItem(authKey)}catch{}
-  }
-  $('who').textContent=session?session.login:''
-  $('login').textContent=session?'Logg ut':'Logg inn med GitHub'
-  $('login').dataset.compact=session?'Logg ut':'Logg inn'
-  if(pending)$('send').textContent=actionLabel(pending.undo)
-}
-async function login(action){
-  if(!secure){status('Åpne admin direkte på www.morothon.no for å logge inn.',true);return}
-  if(!save())return
-  $('login').disabled=$('send').disabled=true
-  try{
-    const {id}=await api.api('config')
-    const {url,request}=await startLogin(id,action)
-    sessionStorage.setItem(pendingKey,JSON.stringify(request))
-    location.assign(url)
-  }catch(err){
-    if(review.open)$('failure').textContent=err.message
-    else status(err.message,true)
-    $('login').disabled=$('send').disabled=false
-  }
-}
-$('login').onclick=async()=>{
-  if(!session)return login('edit')
-  const ticket=session.ticket
-  setSession(null)
-  status('Logget ut. Utkastet er fortsatt lagret lokalt.')
-  try{await api.api('logout',{ticket})}catch{status('Logget ut lokalt. GitHub kunne ikke bekrefte avslutning av økten.',true)}
-}
-async function receive(){
-  const params=new URLSearchParams(location.search)
-  const callback=params.has('code')||params.has('error')
-  if(callback)history.replaceState(null,'',location.pathname)
-  if(!secure){$('login').disabled=true;$('login').dataset.compact='Logg inn';return}
-  try{
-    if(!callback){setSession(JSON.parse(sessionStorage.getItem(authKey)));return}
-    const request=JSON.parse(sessionStorage.getItem(pendingKey))
-    sessionStorage.removeItem(pendingKey)
-    const body=sjekkSvar(params,request)
-    $('login').disabled=$('publish').disabled=$('undo').disabled=true
-    $('who').textContent='Sjekker tilgang …'
-    setSession(await api.api('login',body))
-    if(['publish','undo'].includes(request.action))await prepare(request.action==='undo')
-  }catch(err){setSession(null);status(err.message,true)}
-  finally{$('login').disabled=$('publish').disabled=$('undo').disabled=false}
-}
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 review.oncancel=e=>{if(sending)e.preventDefault()}
 review.onclose=()=>{generation++;pending=null}
 
@@ -641,7 +598,7 @@ async function prepare(undo){
     }
     const current=baseline
     if(id!==generation)return
-    let target=undo?(previousContent||await api.forrige(current,session?.ticket)):clone(data)
+    let target=undo?(previousContent||oppgraderFakta(oppgraderProgram(await api.forrige(current,session.ticket)))):clone(data)
     if(id!==generation)return
     if(undo&&issues(target,true))return
     let list=endringer(current.data,target)
@@ -679,7 +636,7 @@ async function prepare(undo){
       $('send').textContent=actionLabel(undo)
       msg(undo?'Forrige versjon av løpsinnholdet publiseres på nytt. Lokale endringer beholdes i utkastet.':list.length+' '+(list.length===1?'endring blir synlig':'endringer blir synlige')+' på morothon.no når kontrollene er godkjent.')
     }
-  }catch(err){if(id===generation)msg(err.message,true)}
+  }catch(err){if(err.status===401||err.status===403)return lukk();if(id===generation)msg(err.message,true)}
 }
 $('publish').onclick=()=>prepare(false)
 $('undo').onclick=()=>prepare(true)
@@ -692,7 +649,7 @@ function progress(text){
   a.rel='noopener noreferrer';a.target='_blank'
   box.append(a)
 }
-async function monitor(commit,target){
+async function monitor(commit,blob){
   const id=++watching
   for(let i=0;i<20;i++){
     await new Promise(done=>setTimeout(done,9000))
@@ -701,7 +658,7 @@ async function monitor(commit,target){
       const r=await fetch(base+'admin/?versjon='+commit+'&sjekk='+i,{cache:'no-store',signal:AbortSignal.timeout(8000)})
       if(!r.ok)continue
       const page=new DOMParser().parseFromString(await r.text(),'text/html')
-      if(id===watching&&page.body.dataset.versjon===commit&&lik(JSON.parse(page.body.dataset.source),target)){
+      if(id===watching&&page.body.dataset.versjon===commit&&page.body.dataset.blob===blob){
         progress('Publisert på morothon.no.');return
       }
     }catch{}
@@ -715,7 +672,7 @@ $('send').onclick=async()=>{
   }
   const {target,sha,undo,partial}=pending
   if(!save()){review.close();return}
-  if(!session||session.until<=Date.now())return login(undo?'undo':'publish')
+  if(session.until<=Date.now())return lukk()
   const token=session.ticket
   sending=$('cancelPublish').disabled=$('send').disabled=true
   $('failure').textContent=''
@@ -750,9 +707,9 @@ $('send').onclick=async()=>{
     review.close()
     progress('Lagret i GitHub. Venter på at nettsiden skal bli oppdatert …')
     $('progress').scrollIntoView({block:'center'})
-    monitor(commit.revision,target)
+    monitor(commit.revision,commit.blob)
   }catch(err){
-    if(err.status===401||err.status===403)setSession(null)
+    if(err.status===401||err.status===403)return lukk()
     if(err.conflict)refreshRequired=true
     $('failure').textContent=err.message
   }
@@ -762,4 +719,4 @@ $('send').onclick=async()=>{
   }
 }
 
-receive()
+}
